@@ -73,7 +73,7 @@ Why: needs a SQL read of the indexes and one insert; no HTTP route in this story
 **When**: The backend is started again and `GET /healthz` is requested once it is up
 **Then**: The backend starts with no migration error in its log, and `GET /healthz` answers 200
 Traces: SC-7 (DATA-001 AC-1)
-Check: fetch_url — `GET /healthz` returns status 200 after the restart.
+Check: fetch_url — the healthz path answers status 200 after the restart.
 
 **Scenario**: No migration or data file inserts accounts or orders
 **Given**: The repository at the story's branch head
