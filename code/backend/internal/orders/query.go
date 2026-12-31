@@ -220,7 +220,7 @@ func (f filter) sortKey() string {
 	return f.Sort
 }
 
-// jsonOnly refuses a query string on an endpoint that defines none.
+// noParameters refuses a query string on an endpoint that defines none.
 func noParameters(r *http.Request) *apikit.Error {
 	for name := range r.URL.Query() {
 		return apikit.E(http.StatusBadRequest, apikit.CodeMalformed, "This endpoint takes no query parameters.",
