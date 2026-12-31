@@ -17,7 +17,7 @@
       { "action": "type", "selector": "#password", "value": "sample-pass" },
       { "action": "click", "selector": "[data-testid='signin-submit']" },
       { "action": "click", "selector": "#assign-ord-1211" },
-      { "action": "click", "selector": "#assign-ord-1211-list li:first-child" },
+      { "action": "click", "selector": "#assign-ord-1211-list-priya-nair" },
       { "action": "expect", "selector": "[data-testid='assigned-note']", "text": "#1211" }
     ]
   },
