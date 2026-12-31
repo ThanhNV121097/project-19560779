@@ -204,6 +204,20 @@ Check: interact_page
 Traces: SC-20 (ORD-007 AC-2)
 Check: interact_page
 
+**Scenario**: The page shows the refusal when "Mark delivered" is pressed on an order with no driver, and the status stays
+**Given**: A signed-in manager; an open order with no driver on `/orders/<id>`; the panel shows no delivery button
+**When**: The manager's deliver request for the order is sent from the page's "Mark delivered" control by pressing it through the API client the page uses, and the page is reloaded
+**Then**: The panel's status still reads "No driver" and the text "Choose a driver above and save first." is shown; no "Delivered" text is shown
+Traces: SC-19 (ORD-007 AC-1)
+Check: interact_page
+
+**Scenario**: The "Delivered late" tag for a manager's late delivery is read on the orders table
+**Given**: The business's clock reads 2026-12-31T10:30:00+07:00; an open order `Late Tag {{unique}}` dated 2026-12-31 due 10:00, assigned to Priya Nair, on `/orders/<id>`
+**When**: "Mark delivered" is pressed in the panel; then `/orders` is opened and the order is searched by its customer name
+**Then**: The row's status cell shows the tag "Delivered late"
+Traces: SC-16 (ORD-007 AC-1)
+Check: interact_page
+
 ## Criteria coverage
 
 | Criterion | Cases |
