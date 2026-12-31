@@ -16,9 +16,8 @@
       { "action": "type", "selector": "#email", "value": "mira@example.com" },
       { "action": "type", "selector": "#password", "value": "sample-pass" },
       { "action": "click", "selector": "[data-testid='signin-submit']" },
-      { "action": "press", "selector": "#assign-ord-1211", "key": "Enter" },
-      { "action": "press", "selector": "#assign-ord-1211", "key": "ArrowDown" },
-      { "action": "press", "selector": "#assign-ord-1211", "key": "Enter" },
+      { "action": "click", "selector": "#assign-ord-1211" },
+      { "action": "click", "selector": "#assign-ord-1211-list li:first-child" },
       { "action": "expect", "selector": "[data-testid='assigned-note']", "text": "#1211" }
     ]
   },
