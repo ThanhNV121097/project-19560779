@@ -193,7 +193,7 @@ func (s *Service) clearCookie(w http.ResponseWriter) {
 
 // Mount registers this package's routes. Paths start at /v1: the edge strips /api.
 func (s *Service) Mount(mux *http.ServeMux) {
-	any := RequireRole()
+	anyone := RequireRole()
 	manager := RequireRole(RoleManager)
 	mux.Handle("POST /v1/auth/sign-up", s.SignUpLimit.WrapFunc(s.signUp))
 	mux.Handle("POST /v1/auth/sign-in", s.SignInLimit.WrapFunc(s.signIn))
