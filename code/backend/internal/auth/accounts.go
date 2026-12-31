@@ -100,10 +100,11 @@ func (s *Service) list(ctx context.Context, q collections.Query, p Principal) ([
 	if p.Role != RoleManager {
 		scope = p.ID
 	}
-	args := []any{q.Q, "%" + escapeLike(q.Q) + "%", q.Searches("name"), q.Searches("email"), q.Filters["role"], scope}
-	if args[4] == nil {
-		args[4] = []string{}
+	roles := q.Filters["role"]
+	if roles == nil {
+		roles = []string{} // a nil slice is NULL to the driver, and cardinality(NULL) matches nothing
 	}
+	args := []any{q.Q, "%" + escapeLike(q.Q) + "%", q.Searches("name"), q.Searches("email"), roles, scope}
 	var total int
 	if err := s.pool.QueryRow(ctx, countSQL, args...).Scan(&total); err != nil {
 		return nil, 0, err
