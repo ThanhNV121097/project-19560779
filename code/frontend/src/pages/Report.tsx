@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { T, useContent } from "../editable";
 import { formatDate } from "../lib/format";
-import { exportWeekly, useWeeklyReport, type Week, type WeeklyReport } from "../lib/mock/weekly-report-totals-charts-and-export";
+import { exportWeekly, useWeeklyReport, type Week, type WeeklyReport } from "../lib/reports";
 import { useTableQuery } from "../lib/table";
 import { usePageMeta } from "../seo";
 import Avatar from "../components/Avatar";
@@ -42,7 +42,7 @@ function rowsOf(report: WeeklyReport, noDriverName: string, q: string, sort: str
 }
 
 /** The week in figures, driver by driver, and the file the manager takes away. */
-export default function Report({ initial }: { initial?: WeeklyReport }) {
+export default function Report() {
   usePageMeta("pages.report.title", "pages.report.description");
   const words = useContent<Record<string, string>>("pages.report");
   const t = useTableQuery({ size: 20, sort: "-delivered" });
@@ -51,8 +51,7 @@ export default function Report({ initial }: { initial?: WeeklyReport }) {
   const phone = useIsMobile();
   const [params, setParams] = useSearchParams();
   const week: Week = params.get("week") === "last" ? "last" : "this";
-  const live = useWeeklyReport(week);
-  const report = live ?? (initial?.week === week ? initial : undefined);
+  const { report, failed } = useWeeklyReport(week);
   const rows = report ? rowsOf(report, words.noDriver, t.q, t.sort) : [];
 
   function exportWeek() {
@@ -102,6 +101,8 @@ export default function Report({ initial }: { initial?: WeeklyReport }) {
           ))}
         </div>
       </header>
+
+      {failed && <T k="pages.report.loadFailed" as="p" role="status" className="text-sm text-ink-soft" />}
 
       {report && (
         <>
