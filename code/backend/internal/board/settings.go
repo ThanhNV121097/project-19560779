@@ -27,11 +27,11 @@ const (
 
 // Rules is the one late rule (services §2.7).
 type Rules struct {
-	ID          string `json:"id"`
-	GraceMinutes int   `json:"graceMinutes"`
-	DayCutoff   string `json:"dayCutoff"`
-	OrderIntake string `json:"orderIntake"`
-	UpdatedAt   string `json:"updated_at"`
+	ID           string `json:"id"`
+	GraceMinutes int    `json:"graceMinutes"`
+	DayCutoff    string `json:"dayCutoff"`
+	OrderIntake  string `json:"orderIntake"`
+	UpdatedAt    string `json:"updated_at"`
 }
 
 // Change is a partial write of the rule: a nil field is left as it is.
