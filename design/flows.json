@@ -1,0 +1,73 @@
+[
+  {
+    "name": "Manager signs in and sees today",
+    "steps": [
+      { "action": "open", "path": "/sign-in" },
+      { "action": "type", "selector": "#email", "value": "mira@example.com" },
+      { "action": "type", "selector": "#password", "value": "sample-pass" },
+      { "action": "click", "selector": "[data-testid='signin-submit']" },
+      { "action": "expect", "selector": "[data-testid='today-title']", "text": "Today" }
+    ]
+  },
+  {
+    "name": "Manager assigns a waiting order",
+    "steps": [
+      { "action": "open", "path": "/sign-in" },
+      { "action": "type", "selector": "#email", "value": "mira@example.com" },
+      { "action": "type", "selector": "#password", "value": "sample-pass" },
+      { "action": "click", "selector": "[data-testid='signin-submit']" },
+      { "action": "press", "selector": "#assign-ord-1211", "key": "Enter" },
+      { "action": "press", "selector": "#assign-ord-1211", "key": "ArrowDown" },
+      { "action": "press", "selector": "#assign-ord-1211", "key": "Enter" },
+      { "action": "expect", "selector": "[data-testid='assigned-note']", "text": "#1211" }
+    ]
+  },
+  {
+    "name": "Manager adds an order",
+    "steps": [
+      { "action": "open", "path": "/sign-in" },
+      { "action": "type", "selector": "#email", "value": "mira@example.com" },
+      { "action": "type", "selector": "#password", "value": "sample-pass" },
+      { "action": "click", "selector": "[data-testid='signin-submit']" },
+      { "action": "click", "selector": "[data-testid='new-order']" },
+      { "action": "type", "selector": "#new-customer", "value": "Harbour Cafe" },
+      { "action": "type", "selector": "#new-address", "value": "3 Quay Street" },
+      { "action": "click", "selector": "[data-testid='save-order']" },
+      { "action": "expect", "selector": "[data-testid='assigned-note']", "text": "added" }
+    ]
+  },
+  {
+    "name": "Driver marks the next stop delivered",
+    "steps": [
+      { "action": "open", "path": "/sign-in" },
+      { "action": "type", "selector": "#email", "value": "priya@example.com" },
+      { "action": "type", "selector": "#password", "value": "sample-pass" },
+      { "action": "click", "selector": "[data-testid='signin-submit']" },
+      { "action": "click", "selector": "[data-testid='deliver-next']" },
+      { "action": "expect", "selector": "[data-testid='done-count']", "text": "2" }
+    ]
+  },
+  {
+    "name": "Manager exports the weekly report",
+    "steps": [
+      { "action": "open", "path": "/sign-in" },
+      { "action": "type", "selector": "#email", "value": "mira@example.com" },
+      { "action": "type", "selector": "#password", "value": "sample-pass" },
+      { "action": "click", "selector": "[data-testid='signin-submit']" },
+      { "action": "click", "selector": "[data-testid='nav-report']" },
+      { "action": "click", "selector": "[data-testid='export-report']" },
+      { "action": "expect", "selector": "[data-testid='export-done']", "text": "downloaded" }
+    ]
+  },
+  {
+    "name": "A new driver creates an account",
+    "steps": [
+      { "action": "open", "path": "/sign-up" },
+      { "action": "type", "selector": "#name", "value": "Kit Moreno" },
+      { "action": "type", "selector": "#email", "value": "kit@example.com" },
+      { "action": "type", "selector": "#password", "value": "sample-pass" },
+      { "action": "click", "selector": "[data-testid='signup-submit']" },
+      { "action": "expect", "selector": "[data-testid='mine-title']" }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+[
+  { "path": "/", "name": "Home" },
+  { "path": "/sign-in", "name": "Sign in" },
+  { "path": "/sign-up", "name": "Create account" },
+  { "path": "/today", "name": "Today", "auth": true, "roles": ["manager"] },
+  { "path": "/my-orders", "name": "My orders", "auth": true, "roles": ["driver"] },
+  { "path": "/orders", "name": "Orders", "auth": true, "roles": ["manager"] },
+  { "path": "/orders/:id", "name": "One order", "example": "/orders/ord-1209", "auth": true, "roles": ["manager"] },
+  { "path": "/report", "name": "Weekly report", "auth": true, "roles": ["manager"] },
+  { "path": "/team", "name": "Team", "auth": true, "roles": ["manager"] },
+  { "path": "/settings", "name": "Settings", "auth": true, "roles": ["manager"] }
+]
