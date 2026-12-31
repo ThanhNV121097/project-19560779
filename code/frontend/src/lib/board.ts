@@ -1,10 +1,11 @@
 /** The records the board reads, the clock it reads them by, and the one way it changes an order. */
 import { useEffect, useState } from "react";
 import { saveRecord, useCollection, useRecord, type Row } from "../data";
+import { useContent } from "../editable";
 import { useDemo } from "./demo";
 import { businessNow, formatDate } from "./format";
 import { useSession } from "./session";
-import { DEFAULT_RULES, sampleDay, type Account, type Clock, type Order, type Rules } from "./orders";
+import { addDays, DEFAULT_RULES, sampleDay, type Account, type Clock, type DayPoint, type Order, type Rules } from "./orders";
 
 /** The hour the sample orders are read at, so the sample day has late, open and delivered ones. */
 export const SAMPLE_TIME = "13:20";
@@ -49,6 +50,24 @@ export function useMe(accounts: readonly Account[]): Account | undefined {
   const session = useSession();
   const email = session?.email.toLowerCase();
   return accounts.find((a) => a.email.toLowerCase() === email);
+}
+
+interface Sample {
+  codes: string[];
+  delivered: number[];
+  late: number[];
+  lateNow: number;
+  total: number;
+}
+
+/** Made-up days ending today, for pictures of the board shown to someone who may not read the records. */
+export function useExample(): { sample: Sample; points: DayPoint[] } {
+  const sample = useContent<Sample>("pages.home.preview.sample");
+  const { day } = businessNow();
+  const points = sample.delivered.map((delivered, i) => (
+    { day: addDays(day, i + 1 - sample.delivered.length), delivered, late: sample.late[i] ?? 0 }
+  ));
+  return { sample, points };
 }
 
 export function saveOrder(order: Order) {
