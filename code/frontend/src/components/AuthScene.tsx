@@ -13,13 +13,13 @@ export default function AuthScene({ children }: { children: ReactNode }) {
         <div className="sm:mr-40">
           <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{rules.graceMinutes} <T k="auth.scene.late" /></>} />
         </div>
+        <div className="sm:ml-24">{children}</div>
         <div className="sm:ml-32">
           <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<T k="auth.scene.delivered" />} />
         </div>
         <div className="sm:mr-24">
           <NoticeChip tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<T k="auth.scene.waiting" />} />
         </div>
-        <div className="sm:ml-24">{children}</div>
       </div>
     </div>
   );
