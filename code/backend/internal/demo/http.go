@@ -2,8 +2,10 @@ package demo
 
 import (
 	"log/slog"
+	"maps"
 	"mime"
 	"net/http"
+	"slices"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
