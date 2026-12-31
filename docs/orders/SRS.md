@@ -264,7 +264,7 @@ Behaviour:
 Behaviour:
 
 1. Pressing "Mark delivered" (the large button or a stop's own) marks that stop delivered on the server. The only write a driver can make on an order is this one, and its undo (ORD-010); every other field is refused with 403.
-2. The server records the delivery time and the delivering driver, and works out whether it was delivered late: it is "delivered late" when the delivery time is past the order's limit under the late rule (BOARD-001). The driver's device clock is never used.
+2. The server records the delivery time and the delivering driver, and works out whether it was delivered late: it is "delivered late" when the delivery time, cut to the minute, is later than the order's limit on its date (BOARD-001.2 and .6), or when the order is dated before the day it is delivered. The driver's device clock is never used.
 3. The call is idempotent: pressing twice, or a retry after a lost answer, leaves one delivery with its first delivery time and answers success.
 4. A driver delivering an order that is not theirs, or has no driver, gets 403 and nothing changes. With no session, 401.
 5. On success the stop moves to "Delivered today", "N stops left" drops by one, "Delivered — N so far today" rises by one, the ring updates, and the next open stop becomes the large card. The manager's Today board and Orders table show it "Delivered" (or "Delivered late") on their next read.
