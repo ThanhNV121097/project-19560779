@@ -261,7 +261,7 @@ func TestAnOpenLateOrderIsLateAndDriverlessOrdersHaveTheirRow(t *testing.T) {
 	e := newEnv(t, wednesday)
 	e.order(e.priya, "2026-12-30", "09:00", "open", false) // due 09:00 + 10 grace, now 10:00: late
 	for i := 0; i < 3; i++ {
-		e.order("", "2026-12-29", "", "open", false)
+		e.order("", "2026-12-30", "", "open", false) // today, no time, before the cut-off: not late
 	}
 	r := e.report("this")
 	if r.Totals.Late != 1 || r.Drivers[0].Late != 1 {
