@@ -242,10 +242,6 @@ func (d *Driver) change(w http.ResponseWriter, r *http.Request, deliver bool) {
 		apikit.Write(w, r, e)
 		return
 	}
-	if e := onlyParameters(r); e != nil {
-		apikit.Write(w, r, e)
-		return
-	}
 	p, _ := auth.From(r.Context())
 	order, err := d.apply(r.Context(), p, id, deliver)
 	if err != nil {
