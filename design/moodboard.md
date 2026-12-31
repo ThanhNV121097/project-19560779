@@ -31,8 +31,8 @@
 
 ## Look
 
-- Palette, unchanged from the template: ground `#FBFBFD`, surface `#FFFFFF`, ink `#1D1B3A`, soft ink `#6D6A8C`, accent `#6857F6`, line `#E7E5F5`, accent wash `#E9E8FB`, circle `#D9D5FC`, deep indigo `#2C18B8`, yellow `#F4C430`.
-- Faces: Poppins 600 for headings, Poppins 400 for text. Scale 40 / 28 / 20 / 15 / 12. Cards 20px, inputs 10px, buttons and chips full pills.
+- Palette, unchanged from the template: ground `#FBFBFD`, surface `#FFFFFF`, ink `#1D1B3A`, soft ink `#5F5C80` (the template's `#6D6A8C`, darkened to pass contrast on the pastels), accent `#6857F6`, line `#E7E5F5`, accent wash `#E9E8FB`, circle `#D9D5FC`, deep indigo `#2C18B8`, yellow `#F4C430`.
+- Faces: Poppins 600 for headings, Poppins 400 for text. Scale 40 / 28 / 20 / 15 / 13 (small text raised from 12 so it stays readable). Cards 20px, inputs 10px, buttons and chips full pills.
 - **Where the template stops:** the record screens (`/orders`, `/orders/:id`, `/team`, `/settings`) are the management area and use the scaffold's `DashboardLayout` with its own neutral palette, which a design does not restyle. The screens the picture shows (front page, board, report, driver phone) are lilac.
 
 ## Motion (lively)
@@ -44,7 +44,7 @@ Load: the headline's words rise, then the chart lines wipe in from the left and 
 `/sign-in`
 Who arrives: one of the eight, to get to their own screen.
 First screen: the form card on the left; the giant circle on the right is the largest thing.
-The look: GIANT CIRCLE BACKDROP holding the panel; PASTEL NOTIFICATION CHIP with today's counts; INDIGO PROMO CARD.
+The look: GIANT CIRCLE BACKDROP holding the panel; PASTEL NOTIFICATION CHIP naming what the board flags (no live figures before sign-in); INDIGO PROMO CARD.
 From what I looked at: https://dribbble.com/search/login-page (form left, product on a colour field right); https://zippykind.com/ (each driver has a login and sees only their stops).
 
 `/sign-up`
@@ -73,7 +73,7 @@ From what I looked at: https://www.shipora.com/ (driver block inside the order's
 
 `/report`
 Who arrives: the manager, at the end of a week.
-First screen: three chips, the week's chart largest, export top right.
+First screen: three chips, the week's chart largest, export on the indigo card at its right.
 The look: PASTEL NOTIFICATION CHIP, WAVY LINE CHART, GAUGE DIAL, INDIGO PROMO CARD.
 From what I looked at: https://dribbble.com/search/delivery-dashboard (totals above the chart, table under); https://zippykind.com/ (per-driver figures).
 
@@ -92,7 +92,7 @@ From what I looked at: https://www.shipora.com/ (lateness named as an alert the 
 `/my-orders`
 Who arrives: a driver on a phone, between two stops.
 First screen: stops left, then the next stop in full with Mark delivered.
-The look: INDIGO PROMO CARD as the next stop; PASTEL NOTIFICATION CHIP; GAUGE DIAL as round progress.
+The look: INDIGO PROMO CARD as the next stop; PASTEL NOTIFICATION CHIP; the task-total donut as round progress.
 From what I looked at: https://dribbble.com/search/delivery-driver-app (stops left, one big action); https://zippykind.com/ (one tap at the door).
 
 ## COMMITMENTS
