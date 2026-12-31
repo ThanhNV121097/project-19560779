@@ -2,8 +2,6 @@ package orders
 
 import (
 	"context"
-	"errors"
-	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -32,7 +30,7 @@ type Service struct {
 func New(pool *pgxpool.Pool) *Service { return &Service{pool: pool, clock: bizclock.Now} }
 
 // Mount registers the order routes. Paths start at /v1: the edge strips /api.
-// GET /v1/orders/{id} is one handler with both arms, so it is mounted here once.
+// GET /v1/orders/{id} is one handler with both arms and lives in driver.go.
 func (s *Service) Mount(mux *http.ServeMux) {
 	manager := auth.RequireRole(auth.RoleManager)
 	anyone := auth.RequireRole()
@@ -40,23 +38,8 @@ func (s *Service) Mount(mux *http.ServeMux) {
 	mux.Handle("GET /v1/orders/dates", manager(http.HandlerFunc(s.dates)))
 	mux.Handle("GET /v1/orders/next-code", manager(http.HandlerFunc(s.nextCode)))
 	mux.Handle("GET /v1/orders/export", manager(http.HandlerFunc(s.export)))
-	mux.Handle("GET /v1/orders/{id}", anyone(http.HandlerFunc(s.get)))
 	mux.Handle("POST /v1/orders", manager(http.HandlerFunc(s.create)))
 	mux.Handle("PUT /v1/orders/{id}", manager(http.HandlerFunc(s.update)))
-}
-
-// fail answers err through apikit and logs the ones that are this service's own.
-func fail(w http.ResponseWriter, r *http.Request, err error) {
-	if errors.Is(err, pgx.ErrNoRows) {
-		apikit.Write(w, r, apikit.NotFound())
-		return
-	}
-	e := apikit.Classify(err)
-	if e.Status >= http.StatusInternalServerError {
-		slog.Error("request failed", "method", r.Method, "path", r.URL.Path,
-			"request_id", w.Header().Get(apikit.RequestIDHeader), "error", err)
-	}
-	apikit.Write(w, r, e)
 }
 
 func noStore(w http.ResponseWriter) { w.Header().Set("Cache-Control", "no-store") }
@@ -146,31 +129,6 @@ func (s *Service) page(ctx context.Context, f filter) ([]Order, int, error) {
 	}
 	items, err := scanOrders(rows, m)
 	return items, total, err
-}
-
-// get is GET /v1/orders/{id}: a manager reads any order, a driver only their own.
-func (s *Service) get(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if e := noParameters(r); e != nil {
-		apikit.Write(w, r, e)
-		return
-	}
-	if !uuidForm.MatchString(id) {
-		apikit.Write(w, r, apikit.NotFound())
-		return
-	}
-	p, _ := auth.From(r.Context())
-	var only *string
-	if p.Role != auth.RoleManager {
-		only = &p.ID
-	}
-	o, err := s.readOne(r.Context(), s.pool, id, only)
-	if err != nil {
-		fail(w, r, err)
-		return
-	}
-	noStore(w)
-	apikit.JSON(w, http.StatusOK, o)
 }
 
 // dates is GET /v1/orders/dates: the Day filter's options.
