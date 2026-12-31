@@ -1,5 +1,5 @@
 import { T, useContent } from "../editable";
-import { useBoard } from "../lib/board";
+import { lateWords, useBoard } from "../lib/board";
 import { businessNow } from "../lib/format";
 import { AREAS } from "../lib/nav";
 import { addDays, figures, inWeek, onTimeRate, series, weekStart, workedDays, type DayPoint } from "../lib/orders";
@@ -109,7 +109,7 @@ function Board({ figures: f, example = false }: { figures: Figures; example?: bo
             </span>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <NoticeChip compact tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{count(f.lateNow)} <T k={f.lateNow === 1 ? "chips.late.lineOne" : "chips.late.line"} /></>} />
+            <NoticeChip compact tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{count(f.lateNow)} <T k={lateWords(f.lateNow)} /></>} />
             <NoticeChip compact tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<>{count(f.delivered)} <T k="chips.delivered.line" /></>} />
             <NoticeChip compact tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<>{count(f.waiting.length)} <T k="chips.waiting.line" /></>} />
           </div>
