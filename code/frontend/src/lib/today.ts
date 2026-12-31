@@ -3,8 +3,7 @@
  * to give an order a driver). The server decides what is late; nothing here does.
  */
 import { useCallback, useEffect, useState } from "react";
-import { track } from "./first-data";
-import { assignOrder, fetchToday } from "./mock/today-board-with-late-orders-flag-and-late-rule";
+import { ApiError, request } from "./site-data-from-the-database";
 
 export interface BoardOrder {
   id: string;
@@ -49,13 +48,17 @@ export interface TodayView {
 
 export const REFRESH_MS = 60_000;
 
+function fetchToday(): Promise<TodayView> {
+  return request<TodayView>("GET", "board/today");
+}
+
 /** The view, read again every minute and when the window is focused. A failed read leaves the last data in place. */
 export function useToday(initial?: TodayView) {
   const [view, setView] = useState<TodayView | undefined>(initial);
 
   const refresh = useCallback(async () => {
     try {
-      setView(await track(fetchToday()));
+      setView(await fetchToday());
     } catch {
       // The last data stays on screen.
     }
@@ -72,15 +75,21 @@ export function useToday(initial?: TodayView) {
     };
   }, [refresh]);
 
-  /** True when the server took it; false leaves the order where it was. */
-  const give = useCallback(async (orderId: string, driverId: string) => {
+  /**
+   * Gives a waiting order to a driver by the Orders page's own rule and reads the view again,
+   * whatever happened, so a stale queue corrects itself. Null when the server took it; else the
+   * server's refusal, or "" when it could not be reached.
+   */
+  const give = useCallback(async (orderId: string, driverId: string): Promise<string | null> => {
+    let refusal: string | null = null;
     try {
-      setView(await assignOrder(orderId, driverId));
-      return true;
-    } catch {
-      return false;
+      await request("PUT", `orders/${encodeURIComponent(orderId)}`, { body: { driverId } });
+    } catch (e) {
+      refusal = e instanceof ApiError && e.status > 0 ? e.message : "";
     }
-  }, []);
+    await refresh();
+    return refusal;
+  }, [refresh]);
 
   return { view, refresh, give };
 }
