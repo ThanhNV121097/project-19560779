@@ -3,19 +3,23 @@ import { useContent } from "../editable";
 import { useCollection, type Row } from "../data";
 import { useBoard } from "../lib/board";
 import { saveCsv } from "../lib/download";
-import { formatDate } from "../lib/format";
+import { businessNow, formatDate } from "../lib/format";
 import { useAdminNav } from "../lib/nav";
-import { addDays, isLate, statusOf, type Order } from "../lib/orders";
+import { EXPORTED, exportRows } from "../lib/orderExport";
+import { nextOrderCode } from "../lib/orderWrites";
+import { addDays, type Order } from "../lib/orders";
 import { useTableQuery } from "../lib/table";
 import { usePageMeta } from "../seo";
-import { Button, Notice } from "../components/admin";
-import ListPage from "../components/admin/ListPage";
-import { toCsv, type Column } from "../components/DataTable";
+import { Button, Empty, Notice, RowMenu } from "../components/admin";
+import DashboardLayout from "../components/DashboardLayout";
+import DataTable, { toCsv, type Column } from "../components/DataTable";
+import EditOrderDialog from "../components/EditOrderDialog";
 import Logo from "../components/Logo";
 import NewOrderDialog from "../components/NewOrderDialog";
 import OrderBadge from "../components/OrderBadge";
+import TableFilters, { FilterSelect, SearchBox } from "../components/TableFilters";
 
-const EXPORTED = ["code", "date", "dueBy", "customer", "address", "items", "driver", "status", "late", "notes"];
+const SEARCHED = ["code", "customer", "address"];
 
 /** Every order: search, filter, open, edit, add and export. */
 export default function Orders() {
@@ -24,70 +28,113 @@ export default function Orders() {
   const status = useContent<Record<string, string>>("status");
   const nav = useAdminNav();
   const { orders, accounts, rules, now } = useBoard();
-  const t = useTableQuery({ size: 20 });
-  const [adding, setAdding] = useState(false);
+  const t = useTableQuery({ size: 20, sort: "-date" });
+  // The preview code while the new-order dialog is open; null while it is shut.
+  const [adding, setAdding] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Order | null>(null);
   const [note, setNote] = useState("");
   const drivers = accounts.filter((a) => a.role === "driver");
   const driverName = (id: unknown) => accounts.find((a) => a.id === id)?.name ?? "";
-  const nextCode = `#${orders.reduce((max, o) => Math.max(max, Number(o.code.replace(/\D/g, "")) || 0), 1000) + 1}`;
   // Every day that has orders, newest first: a month of them is as far as a list stays usable.
   const dayNames: Record<string, string> = { [now.day]: words.today, [addDays(now.day, -1)]: words.yesterday };
   const days = [...new Set([...Object.keys(dayNames), ...orders.map((o) => o.date)])].filter(Boolean).sort().reverse().slice(0, 31);
 
-  // The export takes every order the filters match, not only the page on screen.
-  const matching = useCollection<Order>("orders", {
-    pageSize: 5000, q: t.q, sort: "date",
-    where: { status: t.get("status"), late: t.get("late"), driverId: t.get("driverId"), date: t.get("date") },
-  });
+  const where = {
+    status: t.get("status"), late: t.get("late"), driverId: t.get("driverId"),
+    date: t.get("date"), deliveredOn: t.get("deliveredOn"),
+  };
+  const shown = useCollection<Order>("orders", { page: t.page, pageSize: t.size, sort: t.sort, q: t.q, search: SEARCHED, where });
+  // "Export all" takes every order the filters match, not only the page on screen.
+  const matching = useCollection<Order>("orders", { pageSize: 5000, sort: t.sort, q: t.q, search: SEARCHED, where });
 
-  function exportAll() {
-    const rows = matching.items.map((o) => ({
-      code: o.code, date: o.date, dueBy: o.dueBy ?? "", customer: o.customer, address: o.address, items: o.items ?? "",
-      driver: driverName(o.driverId), status: status[statusOf(o)], late: isLate(o, rules, now) ? words.yes : words.no, notes: o.notes ?? "",
-    }));
-    saveCsv(`orders-${now.day}`, toCsv(EXPORTED.map((key) => ({ key, label: words[key] })), rows));
+  function download(list: readonly Order[]) {
+    const rows = exportRows(list, accounts, words, status, rules, now);
+    saveCsv(`orders-${businessNow().day}`, toCsv(EXPORTED.map((key) => ({ key, label: words[key] })), rows));
     setNote(`${rows.length} ${words.exported}`);
   }
 
   const columns: Column<Row>[] = [
-    { key: "code", label: words.code, sortable: true, render: (r) => <span className="tabular-nums">{String(r.code)}</span> },
-    { key: "customer", label: words.customer, sortable: true, render: (r) => <span className="block min-w-24">{String(r.customer)}</span> },
+    {
+      key: "code", label: words.code, sortable: true,
+      // Below 1024px the Status column is hidden, so the tag sits under the code, whole.
+      render: (r) => (
+        <span className="flex flex-col items-start gap-1">
+          <span className="tabular-nums">{String(r.code)}</span>
+          <span className="lg:hidden"><OrderBadge order={r as unknown as Order} rules={rules} now={now} /></span>
+        </span>
+      ),
+    },
+    { key: "customer", label: words.customer, sortable: true },
     { key: "driverId", label: words.driver, sortable: true, secondary: true, render: (r) => driverName(r.driverId) || <span className="text-ink-soft">{words.noDriver}</span> },
-    { key: "status", label: words.status, sortable: true, render: (r) => <OrderBadge order={r as unknown as Order} rules={rules} now={now} /> },
+    { key: "status", label: words.status, sortable: true, secondary: true, render: (r) => <OrderBadge order={r as unknown as Order} rules={rules} now={now} /> },
     { key: "dueBy", label: words.dueBy, secondary: true, render: (r) => String(r.dueBy || words.anyTime) },
     { key: "date", label: words.date, sortable: true, secondary: true, render: (r) => formatDate(String(r.date), "medium") },
   ];
 
+  const filters = [
+    { key: "date", label: words.day, options: days.map((d) => [d, dayNames[d] ?? formatDate(d, "medium")] as const) },
+    { key: "status", label: words.status, options: [["waiting", status.waiting], ["assigned", status.assigned], ["delivered", status.delivered]] as const },
+    { key: "late", label: words.timing, options: [["overdue", status.late], ["ok", words.onTime]] as const },
+    { key: "driverId", label: words.driver, options: drivers.map((d) => [d.id, d.name] as const) },
+  ];
+
+  const newOrder = <Button kind="primary" icon="plus" data-testid="new-order" onClick={() => setAdding(nextOrderCode())}>{words.newOrder}</Button>;
+
   return (
-    <>
-      <ListPage
-        collection="orders"
-        title={words.heading}
-        nav={nav}
-        brand={<Logo />}
-        columns={columns}
-        searchPlaceholder={words.search}
-        rowHref={(r) => `/orders/${r.id}`}
-        add={false}
-        filters={[
-          { key: "date", label: words.day, options: days.map((d) => [d, dayNames[d] ?? formatDate(d, "medium")] as const) },
-          { key: "status", label: words.status, options: [["waiting", status.waiting], ["assigned", status.assigned], ["delivered", status.delivered]] },
-          { key: "late", label: words.timing, options: [["overdue", status.late], ["ok", words.onTime]] },
-          { key: "driverId", label: words.driver, options: drivers.map((d) => [d.id, d.name] as const) },
-        ]}
-        actions={(
-          <>
-            <Button icon="download" onClick={exportAll}>{words.exportAll}</Button>
-            <Button kind="primary" icon="plus" data-testid="new-order" onClick={() => setAdding(true)}>{words.newOrder}</Button>
-          </>
-        )}
-      >
-        {note && <Notice tone="done" onClose={() => setNote("")}>{note}</Notice>}
-      </ListPage>
-      {adding && (
-        <NewOrderDialog code={nextCode} drivers={drivers} rules={rules} now={now} onClose={() => setAdding(false)}
-          onSaved={(code) => { setAdding(false); setNote(`${code} ${words.added}`); }} />
+    <DashboardLayout
+      title={words.heading}
+      nav={nav}
+      brand={<Logo />}
+      actions={(
+        <>
+          <Button icon="download" disabled={matching.total === 0} onClick={() => download(matching.items)}>{words.exportAll}</Button>
+          {newOrder}
+        </>
       )}
-    </>
+    >
+      {note && <Notice tone="done" onClose={() => setNote("")}>{note}</Notice>}
+      <TableFilters onClear={t.filtering ? t.clear : undefined}>
+        <SearchBox value={t.q} onChange={t.setQ} placeholder={words.search} />
+        {filters.map((f) => (
+          <FilterSelect key={f.key} label={f.label} value={t.get(f.key)} onChange={(v) => t.set(f.key, v)} options={f.options} />
+        ))}
+      </TableFilters>
+
+      <DataTable<Row>
+        columns={columns}
+        rows={shown.items as unknown as Row[]}
+        rowKey={(r) => r.id}
+        total={shown.total}
+        page={shown.page}
+        pages={shown.pages}
+        size={t.size}
+        sort={t.sort}
+        onSort={t.toggleSort}
+        onPage={t.setPage}
+        onSize={t.setSize}
+        loading={shown.loading}
+        caption={words.heading}
+        href={(r) => `/orders/${r.id}`}
+        onExport={() => download(shown.items)}
+        exportLabel={`${words.exportThese} ${shown.items.length}`}
+        actions={(row) => <RowMenu items={[{ label: words.edit, onClick: () => setEditing(row as unknown as Order) }]} />}
+        empty={(
+          <Empty
+            title={t.filtering ? words.noMatch : words.empty}
+            note={t.filtering ? words.noMatchNote : undefined}
+            action={t.filtering ? <Button onClick={t.clear}>{words.clear}</Button> : newOrder}
+          />
+        )}
+      />
+
+      {adding && (
+        <NewOrderDialog code={adding} drivers={drivers} rules={rules} now={now} onClose={() => setAdding(null)}
+          onSaved={(code) => { setAdding(null); setNote(`${code} ${words.added}`); }} />
+      )}
+      {editing && (
+        <EditOrderDialog key={editing.id} order={editing} drivers={drivers} rules={rules} now={now}
+          onClose={() => setEditing(null)} onSaved={() => setEditing(null)} />
+      )}
+    </DashboardLayout>
   );
 }
