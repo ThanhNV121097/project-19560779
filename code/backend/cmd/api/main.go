@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/ThanhNV121097/project-19560779/backend/internal/apikit"
+	"github.com/ThanhNV121097/project-19560779/backend/internal/auth"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/dbx"
 	"github.com/ThanhNV121097/project-19560779/backend/migrations"
 )
@@ -44,9 +45,17 @@ func run() error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
+	accounts, err := auth.New(pool)
+	if err != nil {
+		return fmt.Errorf("auth: %w", err)
+	}
+	if err := auth.EnsureStartingAccounts(ctx, pool, os.Getenv); err != nil {
+		return err
+	}
+
 	srv := &http.Server{
 		Addr:              ":" + port(os.Getenv),
-		Handler:           apikit.RequestID(apikit.PathGuard(routes(pool.Ping))),
+		Handler:           apikit.RequestID(apikit.PathGuard(routes(pool.Ping, accounts.Mount))),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -66,10 +75,13 @@ func run() error {
 	return nil
 }
 
-// routes is the whole API. Each story adds its handlers here, one line each.
-func routes(ping func(context.Context) error) http.Handler {
+// routes is the whole API. Each story adds its handlers here, one mount each.
+func routes(ping func(context.Context) error, mounts ...func(*http.ServeMux)) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /healthz", apikit.Health(ping))
+	for _, mount := range mounts {
+		mount(mux)
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		apikit.Write(w, r, apikit.NotFound())
 	})
