@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { serveSampleBoard } from "./fake-api";
 import { collections, setCollection, type Row } from "../data";
 import { deleteOrder, failureText, orderActions } from "../lib/order-record";
 import { DEFAULT_RULES, type Order } from "../lib/orders";
@@ -11,6 +12,9 @@ function seed(...orders: Order[]) {
   setCollection("orders", orders as unknown as Row[]);
 }
 const ids = () => collections().orders.map((r) => r.id);
+
+beforeEach(() => { serveSampleBoard(); });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("deleting an order", () => {
   it("removes an open order", async () => {
