@@ -2,9 +2,9 @@ package orders
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -218,20 +218,6 @@ func (s *Service) nextCode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	noStore(w)
-	apikit.JSON(w, http.StatusOK, map[string]string{"code": "#" + itoa(n)})
+	apikit.JSON(w, http.StatusOK, map[string]string{"code": "#" + strconv.FormatInt(n, 10)})
 }
 
-func itoa(n int64) string {
-	if n == 0 {
-		return "0"
-	}
-	var b [20]byte
-	i := len(b)
-	for ; n > 0; n /= 10 {
-		i--
-		b[i] = byte('0' + n%10)
-	}
-	return string(b[i:])
-}
-
-var errNoRows = errors.New("orders: no rows")
