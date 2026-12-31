@@ -39,7 +39,7 @@ export default function OrderStatePanel({ order, driverName, rules, now }: {
     <Panel title={words.state}>
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <div className="flex flex-wrap items-center gap-3">
-          <OrderBadge order={order} rules={rules} now={now} />
+          <OrderBadge order={order} />
           <span className="break-words">{driverName ?? words.noDriver}</span>
           {past !== null && <span className="tabular-nums text-ink-soft">{past} {words.past}</span>}
         </div>
