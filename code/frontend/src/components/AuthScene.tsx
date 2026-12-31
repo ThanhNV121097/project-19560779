@@ -9,17 +9,13 @@ export default function AuthScene({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-w-0">
       <div data-parallax="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-[13rem] -mt-[13rem] size-[26rem] rounded-full bg-circle lg:-ml-[17rem] lg:-mt-[17rem] lg:size-[34rem]" />
-      <div className="relative mx-auto flex max-w-xl flex-col gap-3 py-6 lg:min-h-[calc(100svh-7rem)] lg:justify-between lg:py-3">
-        <div className="sm:mr-40">
+      <div className="relative mx-auto grid max-w-xl gap-3 py-6 sm:grid-cols-2 lg:gap-4 lg:py-0">
+        <div className="sm:col-span-2 sm:mr-24">
           <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{rules.graceMinutes} <T k="auth.scene.late" /></>} />
         </div>
-        <div className="sm:ml-24">{children}</div>
-        <div className="sm:ml-32">
-          <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<T k="auth.scene.delivered" />} />
-        </div>
-        <div className="sm:mr-24">
-          <NoticeChip tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<T k="auth.scene.waiting" />} />
-        </div>
+        <div className="sm:col-span-2 sm:ml-16">{children}</div>
+        <NoticeChip tall tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<T k="auth.scene.delivered" />} />
+        <NoticeChip tall tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<T k="auth.scene.waiting" />} />
       </div>
     </div>
   );
