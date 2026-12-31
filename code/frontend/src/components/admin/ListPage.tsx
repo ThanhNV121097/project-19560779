@@ -155,17 +155,28 @@ export default function ListPage({
       <RecordDialog key={editing?.id ?? "closed"} collection={collection} specs={specs} record={editing}
         heading={title} onClose={() => setEditing(null)} />
 
-      {removeDialog
-        ? confirming && removeDialog({ row: confirming, onClose: () => setConfirming(null), onDone: () => setConfirming(null) })
-        : (
-          <Confirm
-            open={confirming !== null}
-            onClose={() => setConfirming(null)}
-            onConfirm={() => { if (confirming) void deleteRow(collection, confirming.id).catch((e: unknown) => setFailed(writeError(e))); }}
-            title={confirming ? `Delete ${titleOf(confirming)}?` : ""}
-          />
-        )}
+      <DeleteAsk collection={collection} row={confirming} removeDialog={removeDialog}
+        onClose={() => setConfirming(null)} onFailed={setFailed} />
     </DashboardLayout>
+  );
+}
+
+/** The Delete question: the page's own dialog where it has one, else the plain "Delete <name>?". */
+function DeleteAsk({ collection, row, removeDialog, onClose, onFailed }: {
+  collection: string;
+  row: Row | null;
+  removeDialog?: (p: { row: Row; onClose: () => void; onDone: () => void }) => React.ReactNode;
+  onClose: () => void;
+  onFailed: (text: string) => void;
+}) {
+  if (removeDialog) return row ? <>{removeDialog({ row, onClose, onDone: onClose })}</> : null;
+  return (
+    <Confirm
+      open={row !== null}
+      onClose={onClose}
+      onConfirm={() => { if (row) void deleteRow(collection, row.id).catch((e: unknown) => onFailed(writeError(e))); }}
+      title={row ? `Delete ${titleOf(row)}?` : ""}
+    />
   );
 }
 
