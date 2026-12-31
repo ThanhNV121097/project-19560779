@@ -2,7 +2,7 @@
  * The rules the server will own for creating and editing orders, played in the browser while there is no API.
  * The backend step deletes this file; lib/orderWrites.ts is the only importer.
  */
-import { collections, saveRecord } from "../../data";
+import { collections, saveRecord, type Row } from "../../data";
 import { assign, type Account, type Clock, type Order, type Rules } from "../orders";
 
 export interface OrderInput {
@@ -71,7 +71,7 @@ export async function createOrder(input: OrderInput, rules: Rules, now: Clock): 
   const next = tidy({ ...input, code: nextOrderCode() });
   check(next, "");
   const base: Order = { id: "", ...next, status: "waiting" };
-  return (await saveRecord("orders", assign(base, next.driverId, rules, now) as never)) as unknown as Order;
+  return (await saveRecord("orders", assign(base, next.driverId, rules, now) as unknown as Row)) as unknown as Order;
 }
 
 export async function updateOrder(id: string, input: OrderInput, rules: Rules, now: Clock): Promise<Order> {
@@ -86,5 +86,5 @@ export async function updateOrder(id: string, input: OrderInput, rules: Rules, n
   // The client never sets status or the late flag: they are worked out again here.
   const merged: Order = { ...current, ...next };
   const saved = delivered ? merged : assign(merged, next.driverId, rules, now);
-  return (await saveRecord("orders", saved as never)) as unknown as Order;
+  return (await saveRecord("orders", saved as unknown as Row)) as unknown as Order;
 }
