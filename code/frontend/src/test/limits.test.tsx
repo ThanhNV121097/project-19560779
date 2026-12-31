@@ -1,10 +1,11 @@
-import { describe, expect, it, afterEach } from "vitest";
+import { describe, expect, it, afterEach, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter, Link, Route, Routes } from "react-router-dom";
 import { act } from "react";
 import { defaultSort, limitOf, missing, type FieldSpec } from "../components/admin/fields";
 import { saveRow } from "../components/admin/store";
 import { collections, schema, setCollection } from "../data";
+import { json, stubFetch } from "./fake-api";
 import { focusFirstInvalid, MAX_LENGTH } from "../lib/forms";
 import ScrollToTop from "../lib/scroll";
 
@@ -29,7 +30,10 @@ describe("how long a typed value may be", () => {
 });
 
 describe("the record changed last", () => {
-  afterEach(() => { delete schema.collections.things; });
+  afterEach(() => {
+    delete schema.collections.things;
+    vi.unstubAllGlobals();
+  });
 
   it("is where a management list opens, when the collection keeps when", () => {
     schema.collections.things = { fields: [{ key: "name", type: "text" }, { key: "updated_at", type: "text" }] };
@@ -38,6 +42,8 @@ describe("the record changed last", () => {
   });
 
   it("is stamped by a save", async () => {
+    // The server stamps what it stores; the layer hands back its answer.
+    stubFetch((_url, init) => json(200, { id: "made", ...JSON.parse(String(init.body)), created_at: "t", updated_at: "t" }));
     setCollection("things", [{ id: "a", name: "A" }]);
     await saveRow("things", { id: "a", name: "A, edited" });
     const added = await saveRow("things", { id: "", name: "B" });

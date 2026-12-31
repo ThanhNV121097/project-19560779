@@ -1,51 +1,41 @@
 import { useSyncExternalStore } from "react";
+import { demoMode } from "./demo";
+import { track } from "./first-data";
+import { requestSession, requestSignOut } from "./account-sign-up-sign-in-and-manager-driver-roles";
 
 /**
- * The design's mock session: who is signed in, on this browser.
+ * Who is signed in, on this browser.
  *
- * For the design only. The design is the frontend on mock data, so a page
- * for a signed-in visitor — an account, a checkout, a booking's confirmation
- * — reads the visitor from here, and the sign-in form calls signIn with what
- * was typed (no password is checked). After approval the backend story
- * replaces this file with real sign-in behind the same three names, so the
- * pages do not change.
+ * On the running site the server decides: sign-in and sign-up answer the
+ * person and set an HTTP-only cookie, and every page load asks
+ * GET /v1/auth/session who that cookie belongs to (a 401 means nobody). The
+ * answer is kept in memory only; the browser stores no token and no role.
  *
- * Use it; never write another session. A page design/pages.json marks
- * "auth": true is shown in the Studio signed in, as a demo visitor, by
- * writing this key before the page starts (src/canvas-mode.ts in the Studio's
- * frame, the workspace when it draws the pages); a session kept anywhere else
- * is never signed in there, and the owner sees only a sign-in prompt.
+ * In demo mode (the Studio's preview, the walk) the design's own sample
+ * visitor is read from localStorage "agentteam:session" as {"email","name","role"},
+ * which src/canvas-mode.ts writes before the page starts.
  *
- *   useSession()          the visitor signed in, or null. Every component
- *                         that reads it draws again the moment it changes,
- *                         in this tab or another.
- *   signIn(email, name?)  signs in; the name defaults to the email's first part.
- *   signOut()
- *
- * Kept as JSON — {"email": …, "name": …} — in localStorage under
- * "agentteam:session".
+ *   useSession()         the person signed in, or null.
+ *   useSessionReady()    false until the first lookup has ended, so a page
+ *                        gated by role draws nothing rather than a refusal.
+ *   startSession(s)      keeps the person sign-in or sign-up answered.
+ *   signIn(email, name?, role?)  demo mode's local sign-in (the sample buttons).
+ *   signOut()            ends the session here at once and on the server.
+ *   useRole(), allowed() the role the person acts as, and the role check.
  */
 
 export interface Session {
   email: string;
   name: string;
-  /**
-   * Which role this visitor acts as — "buyer", "supplier", "admin", "staff",
-   * whatever the brief names. Absent on a site with one kind of visitor.
-   *
-   * A site with more than one role must gate on it: the pages of one role are
-   * not the pages of another, and a design where every signed-in visitor sees
-   * every page is a design nobody can tell is wrong by looking at it. Gate
-   * with <RequireRole> (src/components/RequireRole.tsx) and say so in
-   * design/pages.json ("roles": ["supplier"]), which is what the walk reads
-   * to open the page as somebody else and check it is refused.
-   */
+  /** The account's id, when the server made the session. */
+  id?: string;
+  /** "manager" or "driver"; absent on a visitor with none. */
   role?: string;
 }
 
 const KEY = "agentteam:session";
 
-/** Where the session is kept when the browser refuses storage: this page only. */
+/** Where the demo session is kept when the browser refuses storage: this page only. */
 let memory: string | null = null;
 
 function load(): string | null {
@@ -88,12 +78,12 @@ function parse(raw: string | null): Session | null {
   }
 }
 
-// The session as read last, kept while its text is the same: React asks for
-// it on every render and must get the same object back when nothing changed.
+// The demo session as read last, kept while its text is the same: React asks
+// for it on every render and must get the same object back when nothing changed.
 let lastRaw: string | null | undefined;
 let last: Session | null = null;
 
-function read(): Session | null {
+function readDemo(): Session | null {
   const raw = load();
   if (raw !== lastRaw) {
     lastRaw = raw;
@@ -102,10 +92,20 @@ function read(): Session | null {
   return last;
 }
 
+/** The person the server (or sign-in) named; the one source outside demo mode. */
+let server: Session | null = null;
+let ready = false;
+/** Bumped by every change made here, so a slower lookup never undoes a newer sign-in or sign-out. */
+let epoch = 0;
+
 const listeners = new Set<() => void>();
 
 function changed() {
   listeners.forEach((l) => l());
+}
+
+function read(): Session | null {
+  return demoMode() ? readDemo() : server;
 }
 
 function subscribe(onChange: () => void) {
@@ -121,14 +121,49 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** The visitor signed in, or null. */
+/** The person signed in, or null. */
 export function useSession(): Session | null {
   return useSyncExternalStore(subscribe, read, () => null);
 }
 
+const isReady = () => ready || demoMode();
+
+/** False until the first session lookup has ended; a role-gated page waits for it. */
+export function useSessionReady(): boolean {
+  return useSyncExternalStore(subscribe, isReady, () => true);
+}
+
+/** Asks the server who is signed in. A failure is a signed-out screen, never an error page. */
+async function lookup() {
+  const asked = epoch;
+  const found = await track(requestSession().catch(() => null));
+  if (asked === epoch) {
+    server = found ? { id: found.id, email: found.email, name: found.name, role: found.role } : null;
+  }
+  ready = true;
+  changed();
+}
+
+/** Keeps the person the server signed in, answered by sign-in or sign-up. */
+export function startSession(session: Session): void {
+  epoch += 1;
+  server = session;
+  ready = true;
+  changed();
+}
+
+if (typeof window !== "undefined") {
+  if (!demoMode()) void lookup();
+  // A role changed on another device, or a session that ran out, shows without a reload.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !demoMode() && server) void lookup();
+  });
+}
+
 /**
- * Signs the visitor in as email — any address: this is the design's mock.
- * `role` is the role they act as on a site that has more than one.
+ * Signs in as email without asking the server. Only demo mode's sample
+ * buttons, the Studio's frame and the tests use it: the running site signs in
+ * through requestSignIn and startSession.
  */
 export function signIn(email: string, name?: string, role?: string): void {
   const address = email.trim();
@@ -137,30 +172,33 @@ export function signIn(email: string, name?: string, role?: string): void {
   const acting = role?.trim().toLowerCase();
   if (acting) session.role = acting;
   store(JSON.stringify(session));
-  changed();
+  startSession(session);
 }
 
-/** Signs the visitor out. */
+/** Signs the person out here at once, and on the server without waiting for it. */
 export function signOut(): void {
+  const wasServer = server !== null;
   store(null);
+  epoch += 1;
+  server = null;
+  ready = true;
   changed();
+  if (wasServer && !demoMode()) requestSignOut();
 }
 
 /**
- * The role the visitor acts as, lowercased, or "" when nobody is signed in or
- * the site has one kind of visitor.
+ * The role the person acts as, lowercased, or "" when nobody is signed in.
  */
 export function useRole(): string {
   return useSession()?.role ?? "";
 }
 
 /**
- * Whether the visitor may enter an area open to `roles`.
+ * Whether the person may enter an area open to `roles`.
  *
  * An empty list is open to anyone signed in. Nobody signed in is never
  * allowed: a role check is not a sign-in check, and a page open to
- * ["supplier"] must refuse a visitor with no role exactly as it refuses a
- * buyer.
+ * ["manager"] must refuse a person with no role exactly as it refuses a driver.
  */
 export function allowed(session: Session | null, roles?: readonly string[]): boolean {
   if (!session) return false;
