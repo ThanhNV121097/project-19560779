@@ -102,7 +102,7 @@ export default function Report() {
         </div>
       </header>
 
-      {failed && <T k="pages.report.loadFailed" as="p" role="status" className="text-sm text-ink-soft" />}
+      {failed && <p role="status" className="text-sm text-ink-soft"><T k="pages.report.loadFailed" /></p>}
 
       {report && (
         <>
