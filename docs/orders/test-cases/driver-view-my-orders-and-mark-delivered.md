@@ -36,7 +36,7 @@ Traces: SC-3 (ORD-008 AC-3)
 Check: render_url
 
 **Scenario**: A stop 12 minutes past its time shows the Late chip and the card tag
-**Given**: Priya has one open order due 10:00 dated today; the business's clock reads 2026-12-31T10:22:00+07:00 (12 minutes past 10:00 plus grace is not subtracted, so the order is late with minutesPast 12 counted from the due time; grace 10 is applied by the one late rule, so the order is late from 10:10)
+**Given**: Priya has one open order due 10:00 dated today; the business's clock reads 2026-12-31T10:12:00+07:00 (the limit is 10:00 plus 10 minutes grace, so the order is past its limit; minutes past are counted from the due time, 12)
 **When**: Priya opens `/my-orders`
 **Then**: The Late chip reads "1 past its time"; the large card's status tag reads "Late" and shows "+12 min"
 Traces: SC-4 (ORD-008 AC-4)
