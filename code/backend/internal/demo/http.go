@@ -28,10 +28,11 @@ func malformed(message, field, code string) *apikit.Error {
 
 // noParameters refuses any query parameter: the contract defines none.
 func noParameters(r *http.Request) *apikit.Error {
-	for name := range r.URL.Query() {
-		return malformed("This endpoint takes no query parameters.", name, "UNKNOWN_PARAMETER")
+	names := slices.Sorted(maps.Keys(r.URL.Query()))
+	if len(names) == 0 {
+		return nil
 	}
-	return nil
+	return malformed("This endpoint takes no query parameters.", names[0], "UNKNOWN_PARAMETER")
 }
 
 func hasBody(r *http.Request) bool {
