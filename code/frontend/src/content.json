@@ -12,6 +12,13 @@
     "mine": "Go to my orders",
     "signIn": "Sign in"
   },
+  "auth": {
+    "scene": {
+      "delivered": "Marked by the driver on their phone",
+      "late": "minutes past its time turns a stop yellow",
+      "waiting": "Stays at the top until someone has it"
+    }
+  },
   "board": {
     "brand": "Delivery board",
     "menu": "Main menu",
@@ -158,6 +165,45 @@
         }
       ],
       "stepsTitle": "How a day runs"
+    },
+    "signIn": {
+      "cardLine": "The manager hands out stops. Each driver ticks them off.",
+      "cardTitle": "One board for the whole team",
+      "create": "Create an account",
+      "description": "Sign in to see today's orders, or your own stops.",
+      "email": "Email",
+      "heading": "Sign in",
+      "lede": "Managers see the whole board. Drivers see their own stops.",
+      "missingEmail": "Type your email.",
+      "missingPassword": "Type your password.",
+      "newHere": "New here?",
+      "password": "Password",
+      "sample": "Sample accounts, shown while you preview",
+      "submit": "Sign in",
+      "title": "Sign in",
+      "unknown": "No account uses that email."
+    },
+    "signUp": {
+      "cardTitle": "A driver's day, in three taps",
+      "description": "Create a driver account for the delivery board.",
+      "email": "Email",
+      "have": "Already have one?",
+      "heading": "Create your account",
+      "lede": "New accounts start as drivers. The manager can change that.",
+      "missingEmail": "Type a full email address.",
+      "missingName": "Type your name.",
+      "name": "Your name",
+      "password": "Password, 8 characters or more",
+      "shortPassword": "Use at least 8 characters.",
+      "signIn": "Sign in",
+      "steps": [
+        "Open your stops on your phone",
+        "Start with the one due first",
+        "Press Mark delivered"
+      ],
+      "submit": "Create account",
+      "taken": "That email already has an account.",
+      "title": "Create account"
     }
   },
   "site": {
