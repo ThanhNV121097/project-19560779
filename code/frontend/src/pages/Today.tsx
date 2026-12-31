@@ -49,9 +49,9 @@ export default function Today({ initial }: { initial?: TodayView }) {
   const nextCode = `#${view.orders.reduce((max, o) => Math.max(max, Number(o.code.replace(/\D/g, "")) || 0), 1000) + 1}`;
 
   async function giveTo(order: BoardOrder, driverId: string) {
-    const ok = await give(order.id, driverId);
+    const refusal = await give(order.id, driverId);
     const name = view?.drivers.find((d) => d.id === driverId)?.name ?? "";
-    setNote({ text: ok ? `${order.code} ${words.given} ${name}` : `${order.code} ${words.refused}` });
+    setNote({ text: refusal === null ? `${order.code} ${words.given} ${name}` : `${order.code} ${refusal || words.refused}` });
   }
 
   function find(e: FormEvent) {
@@ -84,7 +84,7 @@ export default function Today({ initial }: { initial?: TodayView }) {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <NoticeChip tone="sun" icon="alert" onClick={() => document.getElementById("late")?.scrollIntoView()} title={<T k="chips.late.title" />} line={<>{count(view.figures.lateNow)} <T k={lateWords(view.figures.lateNow)} /></>} />
-        <NoticeChip tone="mint" icon="done" to={`/orders?status=delivered&date=${view.today}`} title={<T k="chips.delivered.title" />} line={<>{count(view.figures.delivered)} <T k="chips.delivered.line" /></>} />
+        <NoticeChip tone="mint" icon="done" to={`/orders?status=delivered&deliveredOn=${view.today}`} title={<T k="chips.delivered.title" />} line={<>{count(view.figures.delivered)} <T k="chips.delivered.line" /></>} />
         <NoticeChip tone="lilac" icon="account" to="/orders?status=waiting" title={<T k="chips.waiting.title" />} line={<>{count(view.figures.noDriver)} <T k="chips.waiting.line" /></>} />
       </div>
 
