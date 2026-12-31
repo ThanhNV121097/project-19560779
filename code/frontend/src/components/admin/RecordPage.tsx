@@ -35,7 +35,7 @@ import { deleteRow, saveRow, writeError } from "./store";
 import { useRecord, type Row } from "../../data";
 
 export default function RecordPage({
-  collection, id, nav, title, brand, fields, backTo, remove = true, children,
+  collection, id, nav, title, brand, fields, backTo, remove = true, removeDialog, children,
 }: {
   collection: string;
   /** From useParams(). */
@@ -48,6 +48,8 @@ export default function RecordPage({
   /** The list this record belongs to, for the crumb and after a delete. */
   backTo?: string;
   remove?: boolean;
+  /** Asks the Delete question itself where deleting has rules of its own; calls onDone once the record is gone. */
+  removeDialog?: (p: { row: Row; onClose: () => void; onDone: () => void }) => React.ReactNode;
   /** Under the form: related lists, a log, whatever this record has. */
   children?: React.ReactNode;
 }) {
@@ -87,6 +89,10 @@ export default function RecordPage({
         return;
       }
     }
+    leave();
+  }
+
+  function leave() {
     // Two calls, not navigate(backTo ?? -1): the router's delta overload
     // takes a number and its address overload a string, never a union.
     if (backTo) navigate(backTo);
@@ -145,12 +151,16 @@ export default function RecordPage({
             {failed && <Notice tone="alert" onClose={() => setFailed("")}>{failed}</Notice>}
             <Panel>{form}</Panel>
             {children}
-            <Confirm
-              open={confirming}
-              onClose={() => setConfirming(false)}
-              onConfirm={destroy}
-              title={`Delete ${titleOf(item)}?`}
-            />
+            {removeDialog
+              ? confirming && removeDialog({ row: item, onClose: () => setConfirming(false), onDone: () => { setConfirming(false); leave(); } })
+              : (
+                <Confirm
+                  open={confirming}
+                  onClose={() => setConfirming(false)}
+                  onConfirm={destroy}
+                  title={`Delete ${titleOf(item)}?`}
+                />
+              )}
           </>
         )}
     </DashboardLayout>
