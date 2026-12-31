@@ -155,7 +155,7 @@ func TestFirstStartLoadsTheTeamAndTheBoard(t *testing.T) {
 	today := bizclock.Today()
 	for name, sql := range map[string]string{
 		"delivered":              "SELECT count(*) FROM orders WHERE status = 'delivered' AND date = $1::date",
-		"delivered late":         "SELECT count(*) FROM orders WHERE delivered_late",
+		"delivered late":         "SELECT count(*) FROM orders WHERE delivered_late AND date <= $1::date",
 		"assigned today":         "SELECT count(*) FROM orders WHERE status = 'assigned' AND date = $1::date",
 		"assigned with no time":  "SELECT count(*) FROM orders WHERE status = 'assigned' AND date = $1::date AND due_by IS NULL",
 		"waiting":                "SELECT count(*) FROM orders WHERE status = 'waiting' AND driver_id IS NULL AND date = $1::date",
