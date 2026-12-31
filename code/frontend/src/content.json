@@ -181,6 +181,21 @@
       ],
       "stepsTitle": "How a day runs"
     },
+    "mine": {
+      "allDone": "All done for today",
+      "anyTime": "any time today",
+      "by": "by",
+      "description": "Your own delivery stops for today.",
+      "done": "Delivered today",
+      "heading": "Your stops",
+      "later": "After that",
+      "mark": "Mark delivered",
+      "none": "No stops are assigned to you yet",
+      "stopLeft": "stop left",
+      "stopsLeft": "stops left",
+      "title": "Your stops",
+      "undo": "Undo"
+    },
     "signIn": {
       "cardLine": "The manager hands out stops. Each driver ticks them off.",
       "cardTitle": "One board for the whole team",
