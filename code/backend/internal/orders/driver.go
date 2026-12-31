@@ -6,7 +6,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"regexp"
 	"sort"
 	"time"
 
@@ -42,8 +41,6 @@ func (d *Driver) Mount(mux *http.ServeMux) {
 	mux.Handle("POST /v1/orders/{id}/deliver", anyone(http.HandlerFunc(d.deliver)))
 	mux.Handle("POST /v1/orders/{id}/undo-delivery", anyone(http.HandlerFunc(d.undo)))
 }
-
-var uuidForm = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 // fail answers err through apikit and logs the ones that are the service's own.
 func fail(w http.ResponseWriter, r *http.Request, err error) {
