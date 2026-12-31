@@ -331,12 +331,14 @@
       "sample": "Sample accounts, shown while you preview",
       "submit": "Sign in",
       "title": "Sign in",
-      "unknown": "No account uses that email."
+      "failed": "Something went wrong. Try again.",
+      "mismatch": "That email and password do not match."
     },
     "signUp": {
       "cardTitle": "A driver's day, in three taps",
       "description": "Create a driver account for the delivery board.",
       "email": "Email",
+      "failed": "Something went wrong. Try again.",
       "have": "Already have one?",
       "heading": "Create your account",
       "lede": "New accounts start as drivers. The manager can change that.",
