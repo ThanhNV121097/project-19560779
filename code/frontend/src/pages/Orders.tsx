@@ -30,6 +30,9 @@ export default function Orders() {
   const drivers = accounts.filter((a) => a.role === "driver");
   const driverName = (id: unknown) => accounts.find((a) => a.id === id)?.name ?? "";
   const nextCode = `#${orders.reduce((max, o) => Math.max(max, Number(o.code.replace(/\D/g, "")) || 0), 1000) + 1}`;
+  // Every day that has orders, newest first: a month of them is as far as a list stays usable.
+  const dayNames: Record<string, string> = { [now.day]: words.today, [addDays(now.day, -1)]: words.yesterday };
+  const days = [...new Set([...Object.keys(dayNames), ...orders.map((o) => o.date)])].filter(Boolean).sort().reverse().slice(0, 31);
 
   // The export takes every order the filters match, not only the page on screen.
   const matching = useCollection<Order>("orders", {
@@ -67,7 +70,7 @@ export default function Orders() {
         rowHref={(r) => `/orders/${r.id}`}
         add={false}
         filters={[
-          { key: "date", label: words.day, options: [[now.day, words.today], [addDays(now.day, -1), words.yesterday]] },
+          { key: "date", label: words.day, options: days.map((d) => [d, dayNames[d] ?? formatDate(d, "medium")] as const) },
           { key: "status", label: words.status, options: [["waiting", status.waiting], ["assigned", status.assigned], ["delivered", status.delivered]] },
           { key: "late", label: words.timing, options: [["overdue", status.late], ["ok", words.onTime]] },
           { key: "driverId", label: words.driver, options: drivers.map((d) => [d.id, d.name] as const) },
