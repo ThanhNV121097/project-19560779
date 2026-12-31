@@ -107,29 +107,30 @@ func (s *Service) signUp(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, err)
 		return
 	}
-	sess, err := s.createAccount(r.Context(), w, name, email, hash)
+	sess, cookie, err := s.createAccount(r.Context(), name, email, hash)
 	if err != nil {
 		fail(w, r, err)
 		return
 	}
+	http.SetCookie(w, cookie)
 	noStore(w)
 	apikit.JSON(w, http.StatusCreated, sess)
 }
 
-func (s *Service) createAccount(ctx context.Context, w http.ResponseWriter, name, email, hash string) (Session, error) {
+func (s *Service) createAccount(ctx context.Context, name, email, hash string) (Session, *http.Cookie, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
-		return Session{}, err
+		return Session{}, nil, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	if err := lockRoles(ctx, tx); err != nil {
-		return Session{}, err
+		return Session{}, nil, err
 	}
 	// ERD Q6: is there a manager who can sign in?
 	var managed bool
 	if err := tx.QueryRow(ctx,
 		`SELECT EXISTS (SELECT 1 FROM accounts WHERE role = 'manager' AND password_hash IS NOT NULL)`).Scan(&managed); err != nil {
-		return Session{}, err
+		return Session{}, nil, err
 	}
 	role := RoleDriver
 	if !managed {
@@ -140,15 +141,19 @@ func (s *Service) createAccount(ctx context.Context, w http.ResponseWriter, name
 		`INSERT INTO accounts (name, email, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING id::text`,
 		name, email, role, hash).Scan(&sess.ID)
 	if isUnique(err, "uq_accounts_email") {
-		return Session{}, conflict("EMAIL_TAKEN", "That email already has an account.", "email")
+		return Session{}, nil, conflict("EMAIL_TAKEN", "That email already has an account.", "email")
 	}
 	if err != nil {
-		return Session{}, err
+		return Session{}, nil, err
 	}
-	if err := s.startSession(ctx, tx, w, sess.ID); err != nil {
-		return Session{}, err
+	cookie, err := s.startSession(ctx, tx, sess.ID)
+	if err != nil {
+		return Session{}, nil, err
 	}
-	return sess, tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return Session{}, nil, err
+	}
+	return sess, cookie, nil
 }
 
 // lockRoles serialises every flow that counts managers (merged ERD §3.1).
@@ -182,23 +187,24 @@ func (s *Service) signIn(w http.ResponseWriter, r *http.Request) {
 		apikit.Write(w, r, apikit.Invalid(bad...))
 		return
 	}
-	sess, err := s.authenticate(r.Context(), w, email, body.Password)
+	sess, cookie, err := s.authenticate(r.Context(), email, body.Password)
 	if err != nil {
 		fail(w, r, err)
 		return
 	}
+	http.SetCookie(w, cookie)
 	noStore(w)
 	apikit.JSON(w, http.StatusOK, sess)
 }
 
-func (s *Service) authenticate(ctx context.Context, w http.ResponseWriter, email, plain string) (Session, error) {
+func (s *Service) authenticate(ctx context.Context, email, plain string) (Session, *http.Cookie, error) {
 	var sess Session
 	var hash *string
 	err := s.pool.QueryRow(ctx,
 		`SELECT id::text, name, email, role, password_hash FROM accounts WHERE email = $1`, email,
 	).Scan(&sess.ID, &sess.Name, &sess.Email, &sess.Role, &hash)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return Session{}, err
+		return Session{}, nil, err
 	}
 	check := s.dummyHash
 	if hash != nil {
@@ -206,16 +212,17 @@ func (s *Service) authenticate(ctx context.Context, w http.ResponseWriter, email
 	}
 	matched := password.Check(check, plain)
 	if errors.Is(err, pgx.ErrNoRows) || hash == nil || !matched {
-		return Session{}, apikit.E(http.StatusUnauthorized, apikit.CodeUnauth, Mismatch)
+		return Session{}, nil, apikit.E(http.StatusUnauthorized, apikit.CodeUnauth, Mismatch)
 	}
-	if err := s.startSession(ctx, s.pool, w, sess.ID); err != nil {
-		return Session{}, err
+	cookie, err := s.startSession(ctx, s.pool, sess.ID)
+	if err != nil {
+		return Session{}, nil, err
 	}
 	// ERD Q5: best effort, never a reason to fail a sign-in.
 	if _, err := s.pool.Exec(ctx, `DELETE FROM sessions WHERE expires_at < now()`); err != nil {
 		slog.Warn("purging expired sessions failed", "error", err)
 	}
-	return sess, nil
+	return sess, cookie, nil
 }
 
 // signOut is POST /v1/auth/sign-out: it ends the session the cookie names and
