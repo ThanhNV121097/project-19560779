@@ -11,8 +11,12 @@ export interface Order {
   date: string;
   dueBy?: string;
   driverId?: string;
+  /** Read-only, from the server: the driver's name. */
+  driverName?: string | null;
   status?: Status;
   late?: "overdue" | "ok";
+  /** Read-only, from the server: minutes past the deliver-by time of an open late order of today. */
+  minutesPast?: number | null;
   updated_at?: string;
   _source?: "owner" | "assumed" | `web:${string}`;
 }
