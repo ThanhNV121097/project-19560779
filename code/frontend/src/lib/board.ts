@@ -30,12 +30,16 @@ function useClock(orders: readonly Order[]): Clock {
   return useSample ? { day: sample, time: SAMPLE_TIME } : real;
 }
 
+export function useAccounts() {
+  return useCollection<Account>("accounts", { pageSize: 500 }).items;
+}
+
 export function useBoard() {
   const orders = useCollection<Order>("orders", { pageSize: 5000 });
-  const accounts = useCollection<Account>("accounts", { pageSize: 500 });
+  const accounts = useAccounts();
   const rules = useRules();
   const now = useClock(orders.items);
-  return { orders: orders.items, accounts: accounts.items, rules, now, loading: orders.loading };
+  return { orders: orders.items, accounts, rules, now, loading: orders.loading };
 }
 
 /** The account of whoever is signed in. */
