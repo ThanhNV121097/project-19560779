@@ -9,12 +9,13 @@ const TONES = {
 };
 
 /** The template's pastel notification chip: a round icon, a bold title, a grey count line. */
-export default function NoticeChip({ tone, icon, title, line, to, compact = false }: {
+export default function NoticeChip({ tone, icon, title, line, to, onClick, compact = false }: {
   tone: keyof typeof TONES;
   icon: IconName;
   title: ReactNode;
   line: ReactNode;
   to?: string;
+  onClick?: () => void;
   compact?: boolean;
 }) {
   const body = (
@@ -29,6 +30,7 @@ export default function NoticeChip({ tone, icon, title, line, to, compact = fals
     </>
   );
   const look = `flex h-full items-center rounded-chip ${TONES[tone].box} ${compact ? "gap-2 px-2.5 py-2" : "gap-3 px-4 py-3"}`;
+  if (onClick) return <button type="button" onClick={onClick} data-tilt="" className={`${look} w-full text-left`}>{body}</button>;
   return to
     ? <Link to={to} data-tilt="" className={look}>{body}</Link>
     : <div data-tilt="" className={look}>{body}</div>;
