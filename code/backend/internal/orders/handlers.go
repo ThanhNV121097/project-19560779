@@ -39,6 +39,7 @@ func (s *Service) Mount(mux *http.ServeMux) {
 	mux.Handle("GET /v1/orders/export", manager(http.HandlerFunc(s.export)))
 	mux.Handle("POST /v1/orders", manager(http.HandlerFunc(s.create)))
 	mux.Handle("PUT /v1/orders/{id}", manager(http.HandlerFunc(s.update)))
+	mux.Handle("DELETE /v1/orders/{id}", manager(http.HandlerFunc(s.remove)))
 }
 
 func noStore(w http.ResponseWriter) { w.Header().Set("Cache-Control", "no-store") }
