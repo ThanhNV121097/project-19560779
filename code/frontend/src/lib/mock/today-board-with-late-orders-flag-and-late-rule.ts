@@ -19,17 +19,19 @@ const names: Record<string, string> = {
 type Seed = [id: string, code: string, customer: string, address: string, driverId: string | null, dueBy: string | null, status: BoardOrder["status"], late: BoardOrder["late"], minutesPast: number | null, date?: string];
 
 const seeds: Seed[] = [
-  ["o-1198", "#1198", "Orchard House Clinic", "2 Church Walk", "ben-achterberg", "16:00", "assigned", "overdue", null, "2026-12-30"],
-  ["o-1204", "#1204", "Northgate Library", "63 Northgate", "aisha-bello", "10:15", "delivered", "overdue", null],
-  ["o-1205", "#1205", "Marlow Dental", "14 Harbour Street", "sam-whitfield", "09:30", "delivered", "ok", null],
-  ["o-1206", "#1206", "The Corner Bakery", "27 Orchard Road", "leo-marchetti", "11:00", "delivered", "ok", null],
-  ["o-1207", "#1207", "Bluebird Florist", "88 Kingsway", "ben-achterberg", "12:00", "delivered", "ok", null],
-  ["o-1208", "#1208", "Greenfield Pharmacy", "5 Station Parade", "nadia-kowalski", "15:00", "assigned", "ok", null],
-  ["o-1209", "#1209", "R. Delacroix", "Flat 2, 9 Quarry Hill", "priya-nair", "12:00", "assigned", "overdue", 80],
-  ["o-1210", "#1210", "Marlow Dental", "14 Harbour Street", "jonah-reyes", "12:45", "assigned", "overdue", 35],
-  ["o-1211", "#1211", "Kingsway Opticians", "92 Kingsway", null, "13:00", "waiting", "overdue", 20],
-  ["o-1212", "#1212", "Harbour Print Co", "Unit 7, Foundry Yard", null, null, "waiting", "ok", null],
-  ["o-1213", "#1213", "Mill Lane Vets", "Unit 3, Mill Lane", "sam-whitfield", "16:30", "assigned", "ok", null],
+  ["ord-1198", "#1198", "Orchard House Clinic", "2 Church Walk", "ben-achterberg", "16:00", "assigned", "overdue", null, "2026-12-30"],
+  ["ord-1204", "#1204", "Northgate Library", "63 Northgate", "aisha-bello", "10:15", "delivered", "overdue", null],
+  ["ord-1205", "#1205", "Marlow Dental", "14 Harbour Street", "sam-whitfield", "09:30", "delivered", "ok", null],
+  ["ord-1206", "#1206", "The Corner Bakery", "27 Orchard Road", "leo-marchetti", "11:00", "delivered", "ok", null],
+  ["ord-1207", "#1207", "Bluebird Florist", "88 Kingsway", "ben-achterberg", "12:00", "delivered", "ok", null],
+  ["ord-1208", "#1208", "Greenfield Pharmacy", "5 Station Parade", "nadia-kowalski", "15:00", "assigned", "ok", null],
+  ["ord-1209", "#1209", "R. Delacroix", "Flat 2, 9 Quarry Hill", "priya-nair", "12:00", "assigned", "overdue", 80],
+  ["ord-1210", "#1210", "Marlow Dental", "14 Harbour Street", "jonah-reyes", "12:45", "assigned", "overdue", 35],
+  ["ord-1211", "#1211", "Kingsway Opticians", "92 Kingsway", null, "13:00", "waiting", "overdue", 20],
+  ["ord-1212", "#1212", "Harbour Print Co", "Unit 7, Foundry Yard", null, null, "waiting", "ok", null],
+  ["ord-1213", "#1213", "Mill Lane Vets", "Unit 3, Mill Lane", "sam-whitfield", "16:30", "assigned", "ok", null],
+  ["ord-1214", "#1214", "Parkside Nursery", "41 Park Avenue", null, "17:00", "waiting", "ok", null],
+  ["ord-1215", "#1215", "Copperfield Books", "19 Bridge Street", "priya-nair", "10:30", "delivered", "ok", null],
 ];
 
 let orders: BoardOrder[] = seeds.map(([id, code, customer, address, driverId, dueBy, status, late, minutesPast, date]) => (
