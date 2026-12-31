@@ -85,6 +85,18 @@ describe("App", () => {
     expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
   });
 
+  it("keeps the assign list open while the page scrolls under it", async () => {
+    manager();
+    open("/today");
+    await shows(/Waiting for a driver/);
+    const button = document.getElementById("assign-ord-1214")!;
+    fireEvent.click(button);
+    // Scrolling an option into view moves the button before the option is pressed.
+    vi.spyOn(button.parentElement!, "getBoundingClientRect").mockReturnValue({ top: -40, left: 0, bottom: 0 } as DOMRect);
+    fireEvent.scroll(window);
+    expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
+  });
+
   it("lists each driver's stops on the board", async () => {
     manager();
     open("/today");
