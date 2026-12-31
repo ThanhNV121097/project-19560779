@@ -170,7 +170,7 @@ const (
 	countSQL = `SELECT count(*) FROM orders o` + whereSQL
 	// $26 limit (NULL: every row), $27 offset.
 	pageSQL = ` LIMIT $26 OFFSET $27`
-	head    = `SELECT ` + rowColumns + rowFrom + whereSQL + ` ORDER BY `
+	head    = `SELECT ` + Columns + ` FROM ` + From + whereSQL + ` ORDER BY `
 
 	ordCode         = `CASE WHEN o.code ~ '^#[0-9]{1,10}$' THEN substring(o.code from 2)::bigint END NULLS LAST, o.code, o.id`
 	ordCodeDesc     = `CASE WHEN o.code ~ '^#[0-9]{1,10}$' THEN substring(o.code from 2)::bigint END DESC NULLS LAST, o.code DESC, o.id`
