@@ -44,6 +44,12 @@ const open = (path: string) =>
 
 const manager = () => signIn("mira@example.com", "Mira Okafor", "manager");
 const driver = () => signIn("priya@example.com", "Priya Nair", "driver");
+// The queue's heading is drawn before its orders arrive, so a click waits for the control itself.
+const control = (id: string) => vi.waitFor(() => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} is not drawn yet`);
+  return el;
+}, { timeout: 8000 });
 const shows = async (text: RegExp) => expect((await screen.findAllByText(text, {}, { timeout: 8000 })).length).toBeGreaterThan(0);
 
 describe("App", () => {
@@ -76,8 +82,8 @@ describe("App", () => {
     manager();
     open("/today");
     await shows(/Waiting for a driver/);
-    fireEvent.click(document.getElementById("assign-ord-1211")!);
-    fireEvent.click(document.getElementById("assign-ord-1211-list-priya-nair")!);
+    fireEvent.click(await control("assign-ord-1211"));
+    fireEvent.click(await control("assign-ord-1211-list-priya-nair"));
     expect((await screen.findByTestId("assigned-note")).textContent).toContain("#1211");
     expect(document.getElementById("assign-ord-1211")).toBeNull();
   });
@@ -86,8 +92,8 @@ describe("App", () => {
     manager();
     open("/today");
     await shows(/Waiting for a driver/);
-    fireEvent.click(document.getElementById("assign-ord-1214")!);
-    fireEvent.scroll(document.getElementById("assign-ord-1214-list")!);
+    fireEvent.click(await control("assign-ord-1214"));
+    fireEvent.scroll(await control("assign-ord-1214-list"));
     expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
   });
 
@@ -95,7 +101,7 @@ describe("App", () => {
     manager();
     open("/today");
     await shows(/Waiting for a driver/);
-    const button = document.getElementById("assign-ord-1214")!;
+    const button = await control("assign-ord-1214");
     fireEvent.click(button);
     // Scrolling an option into view moves the button before the option is pressed.
     vi.spyOn(button.parentElement!, "getBoundingClientRect").mockReturnValue({ top: -40, left: 0, bottom: 0 } as DOMRect);
