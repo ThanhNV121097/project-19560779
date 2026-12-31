@@ -1,6 +1,8 @@
 import { Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
 import OrderKeeper from "./components/OrderKeeper";
 import PublicShell from "./components/PublicShell";
 import { Motion } from "./motion";
@@ -14,6 +16,8 @@ export default function App() {
       <Routes>
         <Route element={<PublicShell />}>
           <Route path="/" element={<Home />} />
+          <Route path="/sign-in" element={<SignIn />} />
+          <Route path="/sign-up" element={<SignUp />} />
           {/* An address the site does not have: keep this the last route. */}
           <Route path="*" element={<NotFound />} />
         </Route>
