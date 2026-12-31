@@ -1,42 +1,57 @@
-import { lazy, Suspense, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { T, useContent } from "../editable";
-import { lateWords, saveOrder, useBoard } from "../lib/board";
-import { formatDate } from "../lib/format";
-import { assign, byDeadline, figures, isLate, statusOf, type Order } from "../lib/orders";
+import { lateWords, useRules } from "../lib/board";
+import { businessNow, formatDate } from "../lib/format";
+import { useToday, type BoardOrder, type TodayView } from "../lib/today";
 import { usePageMeta } from "../seo";
+import BoardStatusTag from "../components/BoardStatusTag";
 import DriverCards from "../components/DriverCards";
 import Icon from "../components/Icon";
 import NoticeChip from "../components/NoticeChip";
 import OrderQueue from "../components/OrderQueue";
 import Select from "../components/Select";
-import StatusTag from "../components/StatusTag";
 import TodayCharts from "../components/TodayCharts";
 
 const NewOrderDialog = lazy(() => import("../components/NewOrderDialog"));
 
-export default function Today() {
+/** How long the note at the bottom stays. */
+export const NOTE_MS = 4000;
+
+const byLimit = (a: BoardOrder, b: BoardOrder) =>
+  a.date.localeCompare(b.date) || (a.dueBy ?? "99:99").localeCompare(b.dueBy ?? "99:99") || a.code.localeCompare(b.code);
+
+/** `initial` is the first read of the view, when the page is given it. */
+export default function Today({ initial }: { initial?: TodayView }) {
   usePageMeta("pages.today.title", "pages.today.description");
-  const { orders, accounts, rules, now } = useBoard();
+  const { view, refresh, give } = useToday(initial);
   const words = useContent<Record<string, string>>("pages.today");
+  const status = useContent<Record<string, string>>("status");
+  const rules = useRules();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const [note, setNote] = useState("");
+  // An object, so the same words twice in a row start the clock again.
+  const [note, setNote] = useState<{ text: string } | null>(null);
 
-  // Today's orders, and anything older that never arrived.
-  const day = orders.filter((o) => o.date === now.day || (o.date < now.day && statusOf(o) !== "delivered"));
-  const open = day.filter((o) => statusOf(o) !== "delivered").sort(byDeadline(rules));
-  const late = open.filter((o) => isLate(o, rules, now));
+  useEffect(() => {
+    if (!note) return;
+    const timer = window.setTimeout(() => setNote(null), NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [note]);
+
+  if (!view) return null;
+
+  const open = view.orders.filter((o) => o.status !== "delivered").sort(byLimit);
+  const late = open.filter((o) => o.late === "overdue");
   const waiting = open.filter((o) => !o.driverId);
-  const totals = figures(day, rules, now);
-  const drivers = accounts.filter((a) => a.role === "driver");
-  const options = drivers.map((d) => ({ value: d.id, label: `${d.name} · ${open.filter((o) => o.driverId === d.id).length} ${words.openShort}` }));
-  const nextCode = `#${orders.reduce((max, o) => Math.max(max, Number(o.code.replace(/\D/g, "")) || 0), 1000) + 1}`;
+  const options = view.drivers.map((d) => ({ value: d.id, label: `${d.name} · ${d.open} ${words.openShort}` }));
+  const nextCode = `#${view.orders.reduce((max, o) => Math.max(max, Number(o.code.replace(/\D/g, "")) || 0), 1000) + 1}`;
 
-  function give(order: Order, driverId: string) {
-    void saveOrder(assign(order, driverId, rules, now));
-    setNote(`${order.code} ${words.given} ${drivers.find((d) => d.id === driverId)?.name ?? ""}`);
+  async function giveTo(order: BoardOrder, driverId: string) {
+    const ok = await give(order.id, driverId);
+    const name = view?.drivers.find((d) => d.id === driverId)?.name ?? "";
+    setNote({ text: ok ? `${order.code} ${words.given} ${name}` : `${order.code} ${words.refused}` });
   }
 
   function find(e: FormEvent) {
@@ -51,7 +66,7 @@ export default function Today() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 data-testid="today-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.today.heading" /></h1>
-          <p className="mt-3 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
+          <p className="mt-3 text-sm text-ink-soft">{formatDate(view.today, "long")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <form role="search" onSubmit={find} className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
@@ -68,26 +83,26 @@ export default function Today() {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <NoticeChip tone="sun" icon="alert" onClick={() => document.getElementById("late")?.scrollIntoView()} title={<T k="chips.late.title" />} line={<>{count(totals.lateNow)} <T k={lateWords(totals.lateNow)} /></>} />
-        <NoticeChip tone="mint" icon="done" to={`/orders?status=delivered&date=${now.day}`} title={<T k="chips.delivered.title" />} line={<>{count(totals.delivered)} <T k="chips.delivered.line" /></>} />
-        <NoticeChip tone="lilac" icon="account" to="/orders?status=waiting" title={<T k="chips.waiting.title" />} line={<>{count(totals.waiting)} <T k="chips.waiting.line" /></>} />
+        <NoticeChip tone="sun" icon="alert" onClick={() => document.getElementById("late")?.scrollIntoView()} title={<T k="chips.late.title" />} line={<>{count(view.figures.lateNow)} <T k={lateWords(view.figures.lateNow)} /></>} />
+        <NoticeChip tone="mint" icon="done" to={`/orders?status=delivered&date=${view.today}`} title={<T k="chips.delivered.title" />} line={<>{count(view.figures.delivered)} <T k="chips.delivered.line" /></>} />
+        <NoticeChip tone="lilac" icon="account" to="/orders?status=waiting" title={<T k="chips.waiting.title" />} line={<>{count(view.figures.noDriver)} <T k="chips.waiting.line" /></>} />
       </div>
 
-      <TodayCharts orders={orders} day={day} waiting={waiting.length} rules={rules} now={now} />
+      <TodayCharts view={view} />
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <OrderQueue id="late" title={<T k="pages.today.lateTitle" />} empty={<T k="pages.today.lateEmpty" />} orders={late}
           aside={(o) => (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[length:var(--size-small)] text-ink-soft">{drivers.find((d) => d.id === o.driverId)?.name}</span>
-              <StatusTag order={o} rules={rules} now={now} />
+              <span className="text-[length:var(--size-small)] text-ink-soft">{o.driverName ?? status.waiting}</span>
+              <BoardStatusTag order={o} />
             </div>
           )} />
         <OrderQueue id="waiting" title={<T k="pages.today.waitingTitle" />} empty={<T k="pages.today.allGiven" />} orders={waiting}
           aside={(o) => (
             <div className="flex w-full items-center gap-3 sm:w-auto">
               <span className="whitespace-nowrap text-[length:var(--size-small)] tabular-nums text-ink-soft">{o.dueBy ? `${words.due} ${o.dueBy}` : words.anyTime}</span>
-              <Select id={`assign-${o.id}`} aria-label={`${words.driverFor} ${o.code}`} placeholder={words.giveTo} value="" options={options} onChange={(id) => give(o, id)} className="min-w-0 flex-1 sm:w-48 sm:flex-none" />
+              <Select id={`assign-${o.id}`} aria-label={`${words.driverFor} ${o.code}`} placeholder={words.giveTo} value="" options={options} onChange={(id) => void giveTo(o, id)} className="min-w-0 flex-1 sm:w-48 sm:flex-none" />
             </div>
           )} />
       </div>
@@ -99,18 +114,20 @@ export default function Today() {
           <T k="pages.today.allOrders" />
         </Link>
       </div>
-      <DriverCards orders={day} accounts={accounts} rules={rules} now={now} />
+      <DriverCards view={view} />
 
       {note && (
         <p role="status" data-testid="assigned-note" className="fixed bottom-4 left-1/2 z-30 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm text-surface shadow-card">
           <Icon name="done" size={16} />
-          {note}
+          {note.text}
         </p>
       )}
       {adding && (
         <Suspense fallback={null}>
-          <NewOrderDialog code={nextCode} drivers={drivers} rules={rules} now={now} onClose={() => setAdding(false)}
-            onSaved={(code) => { setAdding(false); setNote(`${code} ${words.added}`); }} />
+          <NewOrderDialog code={nextCode} rules={rules} now={{ day: view.today, time: businessNow().time }}
+            drivers={view.drivers.map((d) => ({ id: d.id, name: d.name, email: "", role: "driver" as const }))}
+            onClose={() => setAdding(false)}
+            onSaved={(code) => { setAdding(false); setNote({ text: `${code} ${words.added}` }); void refresh(); }} />
         </Suspense>
       )}
     </div>
