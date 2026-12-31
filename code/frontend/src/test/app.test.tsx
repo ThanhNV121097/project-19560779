@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { signIn, signOut } from "../lib/session";
+import { serveSampleBoard } from "./fake-api";
 
 // jsdom has none of these, and the motion kit and the management kit ask for them.
 beforeAll(() => {
@@ -24,6 +25,11 @@ beforeAll(() => {
   window.scrollTo = () => undefined;
 });
 
+// The records come from the API; each test gets a fresh sample team and board to ask.
+beforeEach(() => {
+  serveSampleBoard();
+});
+
 afterEach(() => {
   cleanup();
   signOut();
@@ -38,6 +44,12 @@ const open = (path: string) =>
 
 const manager = () => signIn("mira@example.com", "Mira Okafor", "manager");
 const driver = () => signIn("priya@example.com", "Priya Nair", "driver");
+// The queue's heading is drawn before its orders arrive, so a click waits for the control itself.
+const control = (id: string) => vi.waitFor(() => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} is not drawn yet`);
+  return el;
+}, { timeout: 8000 });
 const shows = async (text: RegExp) => expect((await screen.findAllByText(text, {}, { timeout: 8000 })).length).toBeGreaterThan(0);
 
 describe("App", () => {
@@ -89,18 +101,19 @@ describe("App", () => {
     manager();
     open("/today");
     await shows(/Waiting for a driver/);
-    fireEvent.click(document.getElementById("assign-ord-1211")!);
-    fireEvent.click(document.getElementById("assign-ord-1211-list-priya-nair")!);
+    fireEvent.click(await control("assign-ord-1211"));
+    fireEvent.click(await control("assign-ord-1211-list-priya-nair"));
     expect((await screen.findByTestId("assigned-note")).textContent).toContain("#1211");
-    expect(document.getElementById("assign-ord-1211")).toBeNull();
-  });
+    // The order leaves the queue once the save lands and the list is read again.
+    await vi.waitFor(() => expect(document.getElementById("assign-ord-1211")).toBeNull(), { timeout: 8000 });
+  }, 20000);
 
   it("keeps the assign list open while the list scrolls", async () => {
     manager();
     open("/today");
     await shows(/Waiting for a driver/);
-    fireEvent.click(document.getElementById("assign-ord-1214")!);
-    fireEvent.scroll(document.getElementById("assign-ord-1214-list")!);
+    fireEvent.click(await control("assign-ord-1214"));
+    fireEvent.scroll(await control("assign-ord-1214-list"));
     expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
   });
 
@@ -108,7 +121,7 @@ describe("App", () => {
     manager();
     open("/today");
     await shows(/Waiting for a driver/);
-    const button = document.getElementById("assign-ord-1214")!;
+    const button = await control("assign-ord-1214");
     fireEvent.click(button);
     // Scrolling an option into view moves the button before the option is pressed.
     vi.spyOn(button.parentElement!, "getBoundingClientRect").mockReturnValue({ top: -40, left: 0, bottom: 0 } as DOMRect);
