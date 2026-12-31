@@ -51,13 +51,31 @@ describe("App", () => {
     ["/report", /By driver/],
     ["/orders", /Export all/],
     ["/orders/ord-1209", /Where it stands/],
-    ["/team", /Priya Nair/],
     ["/settings", /When an order is late/],
   ])("draws %s for the manager", async (path, text) => {
     manager();
     open(path);
     await shows(text);
   }, 15000);
+
+  it("draws /team from the accounts the server answers", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", (url: string) => {
+      asked.push(String(url));
+      if (!String(url).includes("/v1/accounts")) return Promise.resolve(new Response("{}", { status: 401 }));
+      const items = [{ id: "a1", name: "Server Sam", email: "sam@example.com", role: "manager" }];
+      return Promise.resolve(new Response(JSON.stringify({ items, total: 1, page: 1, limit: 20 }), { status: 200 }));
+    });
+    try {
+      manager();
+      open("/team");
+      await shows(/Server Sam/);
+      expect(asked.some((u) => u.includes("/v1/accounts?"))).toBe(true);
+      expect(screen.queryByText(/Priya Nair/)).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it("draws the driver's own stops and no one else's", async () => {
     driver();
