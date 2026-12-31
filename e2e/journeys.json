@@ -88,6 +88,115 @@
         }
       ],
       "story": "Weekly report: totals, charts and export"
+    },
+    {
+      "name": "Manager signs in and reaches the orders list",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:MANAGER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:MANAGER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/orders"
+        },
+        {
+          "action": "expect",
+          "path": "/orders",
+          "text": "New order"
+        }
+      ],
+      "story": "Manager orders: add, edit and assign to drivers"
+    },
+    {
+      "name": "An unknown order opens the not-here page",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:MANAGER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:MANAGER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/orders/00000000-0000-4000-8000-000000000000"
+        },
+        {
+          "action": "expect",
+          "text": "This record is not here"
+        }
+      ],
+      "story": "Manager orders: add, edit and assign to drivers"
+    },
+    {
+      "name": "A driver opening the manager list sees the access notice",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:DRIVER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:DRIVER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/orders"
+        },
+        {
+          "action": "expect",
+          "text": "This page is for the manager"
+        }
+      ],
+      "story": "Manager orders: add, edit and assign to drivers"
     }
   ]
 }
