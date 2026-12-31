@@ -67,6 +67,8 @@ Behaviour:
 | AC-9 | `week=next` | Read | 422 naming `week` |
 | AC-10 | An open order that is late today | `this` is read | It is in the late total |
 | AC-11 | Driver with 4 orders, 3 delivered (1 of those late), 1 open and not late | Read | Row: total 4, delivered 3, late 1, on-time 67 |
+| AC-12 | An order dated Sunday 27 Dec and delivered on time on Monday 28 Dec | `last` and `this` are read | It is in `last` (delivered 1, on the Sunday point of the series) and not in `this`, though the Today board counted it "delivered today" on the Monday |
+| AC-13 | The same orders | `this` is read, and the Today view is read | The on-time rate and the per-day delivered and late counts are identical on both |
 
 **Requirement REP-002 — The report screen**
 
