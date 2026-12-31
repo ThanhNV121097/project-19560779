@@ -196,6 +196,55 @@
       "title": "Your stops",
       "undo": "Undo"
     },
+    "order": {
+      "mark": "Mark delivered",
+      "needsDriver": "Choose a driver above and save first.",
+      "noDriver": "No driver yet",
+      "past": "minutes past its time",
+      "state": "Where it stands",
+      "title": "Orders",
+      "undo": "Undo delivered"
+    },
+    "orders": {
+      "added": "added to the board",
+      "address": "Address",
+      "anyTime": "Any time",
+      "code": "Order",
+      "customer": "Customer",
+      "date": "Date",
+      "day": "Day",
+      "description": "Search, filter, edit and export every order.",
+      "driver": "Driver",
+      "dueBy": "Deliver by",
+      "exportAll": "Export all",
+      "exported": "orders downloaded",
+      "heading": "Orders",
+      "items": "What is in it",
+      "late": "Late",
+      "newOrder": "New order",
+      "no": "No",
+      "noDriver": "No driver yet",
+      "notes": "Note",
+      "onTime": "On time",
+      "search": "Search customer, address or order",
+      "status": "Status",
+      "title": "Orders",
+      "today": "Today",
+      "yes": "Yes",
+      "yesterday": "Yesterday"
+    },
+    "settings": {
+      "cutoff": "Cut-off for an order with no time",
+      "cutoffHint": "24-hour time, e.g. 18:00",
+      "description": "When an order counts as late.",
+      "grace": "Minutes of grace after the deliver-by time",
+      "heading": "Settings",
+      "intake": "Where orders come from",
+      "intakeGroup": "Orders",
+      "lateGroup": "When an order is late",
+      "lateNote": "A stop turns yellow once this time has passed.",
+      "title": "Settings"
+    },
     "signIn": {
       "cardLine": "The manager hands out stops. Each driver ticks them off.",
       "cardTitle": "One board for the whole team",
@@ -234,6 +283,13 @@
       "submit": "Create account",
       "taken": "That email already has an account.",
       "title": "Create account"
+    },
+    "team": {
+      "description": "The people who sign in, and their roles.",
+      "heading": "Team",
+      "role": "Role",
+      "search": "Search names and emails",
+      "title": "Team"
     },
     "today": {
       "added": "added to the board",
