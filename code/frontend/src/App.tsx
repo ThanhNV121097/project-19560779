@@ -8,6 +8,7 @@ import BoardShell from "./components/BoardShell";
 import OrderKeeper from "./components/OrderKeeper";
 import PublicShell from "./components/PublicShell";
 import RequireRole from "./components/RequireRole";
+import MyOrders from "./pages/MyOrders";
 import Today from "./pages/Today";
 import { Motion } from "./motion";
 
@@ -21,6 +22,7 @@ export default function App() {
         <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><BoardShell /></RequireRole>}>
           <Route path="/today" element={<Today />} />
         </Route>
+        <Route path="/my-orders" element={<RequireRole roles={["driver"]} fallback={<AccessNotice role="driver" />}><MyOrders /></RequireRole>} />
         <Route element={<PublicShell />}>
           <Route path="/" element={<Home />} />
           <Route path="/sign-in" element={<SignIn />} />
