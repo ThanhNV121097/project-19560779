@@ -10,11 +10,11 @@ import OrderKeeper from "./components/OrderKeeper";
 import PublicShell from "./components/PublicShell";
 import RequireRole from "./components/RequireRole";
 import MyOrders from "./pages/MyOrders";
-import Report from "./pages/Report";
 import Today from "./pages/Today";
 import { Motion } from "./motion";
 
 // The management screens carry the whole kit: a visitor who never signs in does not download it.
+const Report = lazy(() => import("./pages/Report"));
 const Orders = lazy(() => import("./pages/Orders"));
 const OrderRecord = lazy(() => import("./pages/OrderRecord"));
 const Team = lazy(() => import("./pages/Team"));
@@ -29,7 +29,7 @@ export default function App() {
       <Routes>
         <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><BoardShell /></RequireRole>}>
           <Route path="/today" element={<Today />} />
-          <Route path="/report" element={<Report />} />
+          <Route path="/report" element={<Suspense fallback={null}><Report /></Suspense>} />
         </Route>
         <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
           <Route path="/orders" element={<Orders />} />
