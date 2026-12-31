@@ -4,16 +4,14 @@
  * that would leave nobody able to sign in; this only carries its answers.
  */
 import { useCallback, useEffect, useState } from "react";
+import type { Row } from "../data";
 import { track } from "./first-data";
 import { ApiError, failure, send } from "./account-sign-up-sign-in-and-manager-driver-roles";
 
-export interface TeamAccount {
-  id: string;
+export interface TeamAccount extends Row {
   name: string;
   email: string;
   role: string;
-  updated_at?: string;
-  [field: string]: unknown;
 }
 
 export interface TeamQuery {
