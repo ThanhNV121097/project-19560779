@@ -66,7 +66,7 @@ Behaviour:
 | AC-8 | No session | Read | 401 |
 | AC-9 | `week=next` | Read | 422 naming `week` |
 | AC-10 | An open order that is late today | `this` is read | It is in the late total |
-| AC-11 | Driver with 4 orders, 3 delivered, 1 of those late | Read | Row: total 4, delivered 3, late 1 (plus any open late), on-time 67 |
+| AC-11 | Driver with 4 orders, 3 delivered (1 of those late), 1 open and not late | Read | Row: total 4, delivered 3, late 1, on-time 67 |
 
 **Requirement REP-002 — The report screen**
 
