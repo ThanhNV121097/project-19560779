@@ -2,8 +2,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { T, useList } from "../editable";
 import { focusFirstInvalid } from "../lib/forms";
-import { requestSignUp } from "../lib/mock/account-sign-up-sign-in-and-manager-driver-roles";
-import { signIn } from "../lib/session";
+import { requestSignUp } from "../lib/account-sign-up-sign-in-and-manager-driver-roles";
+import { startSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import AuthScene from "../components/AuthScene";
 import DeepCard from "../components/DeepCard";
@@ -42,7 +42,7 @@ export default function SignUp() {
     try {
       const result = await requestSignUp(name, typed, password);
       if ("error" in result) return refuse({ email: result.error });
-      signIn(result.account.email, result.account.name, result.account.role);
+      startSession(result.account);
       navigate(result.account.role === "manager" ? "/today" : "/my-orders");
     } catch {
       refuse({ name: "failed" });
