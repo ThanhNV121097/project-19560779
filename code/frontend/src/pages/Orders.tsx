@@ -12,6 +12,7 @@ import { Button, Notice } from "../components/admin";
 import ListPage from "../components/admin/ListPage";
 import { toCsv, type Column } from "../components/DataTable";
 import Logo from "../components/Logo";
+import DeleteOrderDialog from "../components/DeleteOrderDialog";
 import NewOrderDialog from "../components/NewOrderDialog";
 import OrderBadge from "../components/OrderBadge";
 
@@ -69,6 +70,10 @@ export default function Orders() {
         searchPlaceholder={words.search}
         rowHref={(r) => `/orders/${r.id}`}
         add={false}
+        removeDialog={(p) => (
+          <DeleteOrderDialog row={p.row} onClose={p.onClose}
+            onDone={() => { p.onDone(); setNote(`${String(p.row.code)} ${words.deleted}`); }} />
+        )}
         filters={[
           { key: "date", label: words.day, options: days.map((d) => [d, dayNames[d] ?? formatDate(d, "medium")] as const) },
           { key: "status", label: words.status, options: [["waiting", status.waiting], ["assigned", status.assigned], ["delivered", status.delivered]] },
