@@ -26,10 +26,10 @@ export default function Settings() {
           description: words.lateNote,
           fields: [
             { key: "graceMinutes", label: words.grace, type: "number", required: true },
-            { key: "dayCutoff", label: words.cutoff, type: "text", required: true, max: 5, hint: words.cutoffHint },
+            { key: "dayCutoff", label: words.cutoff, type: "time", required: true, max: 5 },
           ],
         },
-        { title: words.intakeGroup, fields: [{ key: "orderIntake", label: words.intake, type: "text", max: 80 }] },
+        { title: words.intakeGroup, fields: [{ key: "orderIntake", label: words.intake, type: "text", max: 80, hint: words.intakeHint }] },
       ]}
     />
   );
