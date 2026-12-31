@@ -64,6 +64,7 @@ Behaviour:
 | AC-10 | Filters that match nothing | The list is shown | "Nothing matches those filters" and "Clear filters" are shown; the button restores the list |
 | AC-11 | A driver | Opens `/orders` | The access notice for managers is shown, and the API answers 403 |
 | AC-12 | No orders in the database | The list is shown | "Nothing here yet" is shown |
+| AC-13 | An order dated yesterday, delivered today | `/orders?status=delivered&deliveredOn=<today>` is opened | The order is listed |
 
 **Requirement ORD-002 — Export the orders as CSV**
 
