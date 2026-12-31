@@ -327,7 +327,7 @@ Check: fetch_url
 - **SC-36, the SQL-aggregate shape.** That counts are SQL aggregates and not a Go count over a page is a property of the code, not of any response. Only the timed read above is observed. Reviewer checks the query in the backend review.
 - **SC-36, a true p95.** Three timed calls are a sample, not a p95. A load run against 10,000 orders is needed to confirm the percentile; no instrument in this task runs one.
 - **Driver-side proof and delivered stamp.** Writing `delivered_late` at the moment of delivery is the `orders` story's case, not this one; the report reads it and the cases here set it through `set_db_state`.
-- **The Today board's own figures** beyond the comparison in case 13 — `board` story.
+- **The Today board's own figures** beyond the comparison in the Today-view backend case — `board` story.
 
 ## Ambiguities found in the requirements
 
