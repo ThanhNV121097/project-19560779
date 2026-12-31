@@ -19,7 +19,7 @@ func TestHealthzFollowsTheDatabase(t *testing.T) {
 		{"database does not", errors.New("refused"), http.StatusServiceUnavailable},
 	}
 	for _, c := range cases {
-		h := routes(func(context.Context) error { return c.ping }, nil)
+		h := routes(func(context.Context) error { return c.ping })
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
 		if rec.Code != c.want {
