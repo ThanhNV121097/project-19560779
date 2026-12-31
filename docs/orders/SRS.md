@@ -284,6 +284,8 @@ Behaviour:
 | AC-8 | No session | Deliver is sent | 401 |
 | AC-9 | A 390px phone | The large button is measured | At least 44 × 44 px |
 | AC-10 | An order with no driver | A driver sends deliver | 403 |
+| AC-11 | An open order dated yesterday, and the manager's Today board open | The driver presses "Mark delivered" | It is under "Delivered today" on the phone, the phone's delivered count rises by one, and on the board's next read the "Delivered" chip rises by one and the order is listed as delivered |
+| AC-12 | An order dated yesterday and due 10:00 | A driver delivers it today at 08:00 | It shows "Delivered late" (dated before the day it was delivered) |
 
 **Requirement ORD-010 — Undo a delivery**
 
