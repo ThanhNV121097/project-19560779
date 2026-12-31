@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { T, useContent, useList } from "../editable";
+import Icon, { iconFor } from "./Icon";
 import Logo from "./Logo";
 import MenuToggle from "./MenuToggle";
 import MobileMenu from "./MobileMenu";
@@ -19,7 +20,8 @@ export default function PublicShell() {
         <Link to="/" aria-label={name} onClick={close}><Logo /></Link>
         <nav className="hidden items-center gap-2 lg:flex">
           {links.map((l, i) => (
-            <Link key={l.href} to={l.href} className="rounded-full bg-surface px-5 py-2 text-sm font-medium shadow-soft transition-colors hover:text-accent">
+            <Link key={l.href} to={l.href} className="inline-flex items-center gap-2 rounded-full bg-surface px-5 py-2 text-sm font-medium shadow-soft transition-colors hover:text-accent">
+              <Icon name={iconFor(l.label) ?? "arrow"} size={15} />
               <T k={`nav.links.${i}.label`} />
             </Link>
           ))}
@@ -28,7 +30,8 @@ export default function PublicShell() {
       </header>
       <MobileMenu open={open} onClose={close}>
         {links.map((l, i) => (
-          <Link key={l.href} to={l.href} onClick={close} className="font-display text-2xl font-semibold">
+          <Link key={l.href} to={l.href} onClick={close} className="flex items-center gap-3 font-display text-2xl font-semibold">
+            <Icon name={iconFor(l.label) ?? "arrow"} size={22} />
             <T k={`nav.links.${i}.label`} />
           </Link>
         ))}
