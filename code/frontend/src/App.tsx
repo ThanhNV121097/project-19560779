@@ -3,8 +3,12 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import AccessNotice from "./components/AccessNotice";
+import BoardShell from "./components/BoardShell";
 import OrderKeeper from "./components/OrderKeeper";
 import PublicShell from "./components/PublicShell";
+import RequireRole from "./components/RequireRole";
+import Today from "./pages/Today";
 import { Motion } from "./motion";
 
 export default function App() {
@@ -14,6 +18,9 @@ export default function App() {
       <Motion />
       <OrderKeeper />
       <Routes>
+        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><BoardShell /></RequireRole>}>
+          <Route path="/today" element={<Today />} />
+        </Route>
         <Route element={<PublicShell />}>
           <Route path="/" element={<Home />} />
           <Route path="/sign-in" element={<SignIn />} />
