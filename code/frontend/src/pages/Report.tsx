@@ -15,6 +15,7 @@ import Icon from "../components/Icon";
 import LineChart from "../components/LineChart";
 import NoticeChip from "../components/NoticeChip";
 import TableFilters, { SearchBox } from "../components/TableFilters";
+import { useIsMobile } from "../hooks/use-mobile";
 
 const FIELDS = ["name", "total", "delivered", "late", "onTime"] as const;
 
@@ -25,6 +26,8 @@ export default function Report() {
   const words = useContent<Record<string, string>>("pages.report");
   const t = useTableQuery({ size: 20, sort: "-delivered" });
   const [done, setDone] = useState("");
+  // A phone has no room for five columns; a tablet has.
+  const phone = useIsMobile();
   const last = t.get("week") === "last";
   const start = addDays(weekStart(now.day), last ? -7 : 0);
   const week = orders.filter((o) => inWeek(o, start) && o.date <= now.day);
@@ -58,10 +61,10 @@ export default function Report() {
         <span className="min-w-0">{r.name}</span>
       </Link>
     ) },
-    { key: "total", label: words.total, sortable: true, align: "right", secondary: true, render: (r) => r.total },
+    { key: "total", label: words.total, sortable: true, align: "right", secondary: phone, render: (r) => r.total },
     { key: "delivered", label: words.delivered, sortable: true, align: "right", render: (r) => r.delivered },
     { key: "late", label: words.late, sortable: true, align: "right", render: (r) => r.late },
-    { key: "onTime", label: words.onTime, sortable: true, align: "right", secondary: true, render: (r) => (r.onTime === null ? "—" : `${r.onTime}%`) },
+    { key: "onTime", label: words.onTime, sortable: true, align: "right", secondary: phone, render: (r) => (r.onTime === null ? "—" : `${r.onTime}%`) },
   ];
 
   const count = (n: number) => <span key={n} data-count="" className="tabular-nums">{n}</span>;
