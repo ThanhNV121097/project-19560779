@@ -13,17 +13,12 @@ import MyOrders from "./pages/MyOrders";
 import Report from "./pages/Report";
 import Today from "./pages/Today";
 import { Motion } from "./motion";
-import { signIn } from "./lib/session"; // TEMPORARY-PREVIEW
 
 // The management screens carry the whole kit: a visitor who never signs in does not download it.
 const Orders = lazy(() => import("./pages/Orders"));
 const OrderRecord = lazy(() => import("./pages/OrderRecord"));
 const Team = lazy(() => import("./pages/Team"));
 const Settings = lazy(() => import("./pages/Settings"));
-
-// TEMPORARY-PREVIEW
-if (window.location.pathname === "/my-orders") signIn("priya@example.com", "Priya Nair", "driver");
-else signIn("mira@example.com", "Mira Okafor", "manager");
 
 export default function App() {
   return (
