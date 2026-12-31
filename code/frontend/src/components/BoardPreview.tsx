@@ -52,7 +52,7 @@ export default function BoardPreview() {
             <NoticeChip compact tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<>{count(today.waiting)} <T k="chips.waiting.line" /></>} />
           </div>
           <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_10.5rem]">
-            <div className={`${card} flex flex-col`}>
+            <div className={card}>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <T k="pages.home.preview.chart" as="p" className="text-[length:var(--size-small)] font-semibold" />
                 <span className="flex gap-3 text-[length:0.625rem] text-ink-soft">
