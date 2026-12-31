@@ -790,8 +790,12 @@ func TestOneOrderIsReadByTheManagerAndByItsOwnDriverOnly(t *testing.T) {
 	want(t, e.do("GET", "/v1/orders/"+mine, "", driver), 200)
 	for _, id := range []string{theirs, free, "00000000-0000-4000-8000-000000000000", "not-a-uuid"} {
 		refusal(t, e.do("GET", "/v1/orders/"+id, "", driver), 404, "NOT_FOUND")
-		refusal(t, e.do("GET", "/v1/orders/"+id, "", manager), map[bool]int{true: 200, false: 404}[id == theirs || id == free], "NOT_FOUND")
 	}
+	for _, id := range []string{"00000000-0000-4000-8000-000000000000", "not-a-uuid"} {
+		refusal(t, e.do("GET", "/v1/orders/"+id, "", manager), 404, "NOT_FOUND")
+	}
+	refusal(t, e.do("GET", "/v1/orders/"+mine+"?x=1", "", manager), 400, "MALFORMED_REQUEST")
+	refusal(t, e.do("GET", "/v1/orders/"+mine, "", nil), 401, "UNAUTHENTICATED")
 }
 
 func TestADatabaseThatRefusesAnswers503(t *testing.T) {
