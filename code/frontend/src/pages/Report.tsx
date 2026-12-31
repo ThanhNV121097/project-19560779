@@ -72,7 +72,7 @@ export default function Report() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <T k="pages.report.heading" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
-          <p className="text-sm text-ink-soft">{formatDate(start, "medium")} {words.to} {formatDate(addDays(start, 6), "medium")}</p>
+          <p className="mt-3 text-sm text-ink-soft">{formatDate(start, "medium")} {words.to} {formatDate(addDays(start, 6), "medium")}</p>
         </div>
         <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
           {[false, true].map((back) => (
