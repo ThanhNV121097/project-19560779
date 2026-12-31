@@ -137,6 +137,11 @@
     appearance: none;
     min-height: 2.5rem;
   }
+  /* The same for a number field (Settings): drawn by the site, at the field's own height. */
+  input[type="number"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
   /* A PAGE HOLDS A SCREEN BEFORE ITS RECORDS ARRIVE. Records come from the
      API after the page is drawn, so <main> starts empty and the footer is
      drawn under the header, at the top of the screen; then the records land
