@@ -8,6 +8,7 @@ import { signOut, useSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import Avatar from "../components/Avatar";
 import DeepCard from "../components/DeepCard";
+import Donut from "../components/Donut";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import NoticeChip from "../components/NoticeChip";
@@ -41,7 +42,7 @@ export default function MyOrders() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex h-[var(--header-h)] max-w-4xl items-center justify-between gap-3 px-5">
+      <header className="mx-auto flex h-[var(--header-h)] max-w-5xl items-center justify-between gap-3 px-5">
         <Link to="/" aria-label={name}><Logo /></Link>
         <div className="flex min-w-0 items-center gap-2">
           <Avatar name={me?.name ?? session?.name ?? ""} />
@@ -53,9 +54,14 @@ export default function MyOrders() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 pb-16 pt-2">
-        <h1 data-testid="mine-title" className="text-[length:var(--size-h2)] leading-tight"><T k="pages.mine.heading" /></h1>
-        <p className="mt-1 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
+      <main className="mx-auto max-w-5xl px-5 pb-16 pt-2">
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <h1 data-testid="mine-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.mine.heading" /></h1>
+            <p className="mt-1 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
+          </div>
+          {mine.length > 0 && <Donut done={done.length} total={mine.length} className="size-20 lg:size-28" />}
+        </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k="chips.late.line" /></>} />
