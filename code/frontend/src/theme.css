@@ -5,7 +5,7 @@
   --ground: #FBFBFD;
   --surface: #FFFFFF;
   --ink: #1D1B3A;
-  --ink-soft: #6D6A8C;
+  --ink-soft: #5F5C80;
   --accent: #6857F6;
   --accent-ink: #FFFFFF;
   /* The one band of colour, and the fill of the lilac chip. */
@@ -34,11 +34,11 @@
   --font-body: "Poppins";
   --weight-display: 600;
   --tracking-display: 0em;
-  --size-h1: clamp(2rem, 3.2vw, 2.5rem);
+  --size-h1: clamp(2.25rem, 3.2vw, 2.5rem);
   --size-h2: clamp(1.5rem, 2.2vw, 1.75rem);
   --size-h3: 1.25rem;
   --size-body: 0.9375rem;
-  --size-small: 0.75rem;
+  --size-small: 0.8125rem;
 
   --radius: 20px;
   --radius-sm: 10px;
