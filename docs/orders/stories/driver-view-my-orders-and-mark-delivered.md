@@ -10,10 +10,10 @@ As a **driver**, I want to see only my own stops on my phone and mark each one d
 
 - `/my-orders` ("Your stops", `MyOrders.tsx`) wired to the server: header (logo, name from 640px, sign-out), date, "N stops left", delivered ring, Late and Delivered chips, large next-stop card, "After that" list, "Delivered today" list with "Undo", "No stops are assigned to you yet" and "All done for today" states.
 - Backend endpoints, built and tested here:
-  - `GET /v1/my-orders` — only orders whose driver is the session account (never taken from the request); open orders dated today or earlier, plus delivered orders dated today or delivered today; ordered earliest date then earliest limit; each carries code, customer, address, dueBy, items, notes, date, status, late flag, minutes past.
+  - `GET /v1/me/stops` — only orders whose driver is the session account (never taken from the request); open orders dated today or earlier, plus delivered orders dated today or delivered today; ordered earliest date then earliest limit; each carries code, customer, address, dueBy, items, notes, date, status, late flag, minutes past.
   - `GET /v1/orders/{id}` for a driver — own order only, otherwise 404.
   - `POST /v1/orders/{id}/deliver` — driver (own order) or manager (any order with a driver); server stamps delivery time and delivering driver, decides delivered-late, idempotent.
-  - `POST /v1/orders/{id}/undeliver` — driver (own order) or manager; returns to Assigned, clears delivery time and delivered-late mark.
+  - `POST /v1/orders/{id}/undo-delivery` — driver (own order) or manager; returns to Assigned, clears delivery time and delivered-late mark.
   - Any other order write by a driver answers 403.
 - Pending state on the pressed button, failure/offline message, retry, loading state with no stop card.
 - Manager's Today board and Orders table show the delivery on their next read (they read the same server data; no change to those screens).
