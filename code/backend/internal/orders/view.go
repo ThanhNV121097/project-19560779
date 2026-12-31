@@ -28,12 +28,12 @@ func NewMoment(rules Rules, now time.Time) Moment {
 
 // Row is one order as the SELECT of rowColumns reads it.
 type Row struct {
-	ID, Code, Customer, Address   string
-	DriverID, DriverName, DueBy   *string
-	Date, Status                  string
-	DeliveredLate                 bool
-	Items, Notes                  string
-	UpdatedAt                     time.Time
+	ID, Code, Customer, Address string
+	DriverID, DriverName, DueBy *string
+	Date, Status                string
+	DeliveredLate               bool
+	Items, Notes                string
+	UpdatedAt                   time.Time
 }
 
 // rowColumns is the column list every order read selects, in Row's order. The
