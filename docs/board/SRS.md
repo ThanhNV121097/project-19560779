@@ -92,7 +92,7 @@ Behaviour:
 | AC-3c | An open order dated tomorrow | Read | It is not in the list and not in any chart |
 | AC-4 | 7 drivers, one with no stops | Read | 7 per-driver entries, the idle one with 0 open and 0 delivered |
 | AC-5 | Orders on 12 different days | Read | The line chart series has the last 9 days with orders |
-| AC-6 | 8 delivered this week, 2 of them delivered late | Read | On-time rate 75 |
+| AC-6 | 8 delivered orders dated this week, 2 of them delivered late | Read | On-time rate 75, equal to the report's rate for `this` |
 | AC-7 | Nothing delivered this week | Read | No rate; the gauge reads 0% |
 | AC-8 | A driver session | Read | 403 |
 | AC-9 | No session | Read | 401 |
