@@ -2,6 +2,7 @@ package orders
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -46,6 +47,10 @@ func (s *Service) Mount(mux *http.ServeMux) {
 
 // fail answers err through apikit and logs the ones that are this service's own.
 func fail(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, pgx.ErrNoRows) {
+		apikit.Write(w, r, apikit.NotFound())
+		return
+	}
 	e := apikit.Classify(err)
 	if e.Status >= http.StatusInternalServerError {
 		slog.Error("request failed", "method", r.Method, "path", r.URL.Path,
