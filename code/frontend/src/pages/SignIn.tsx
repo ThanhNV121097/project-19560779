@@ -4,6 +4,7 @@ import { T } from "../editable";
 import { useAccounts } from "../lib/board";
 import { useDemo } from "../lib/demo";
 import { focusFirstInvalid } from "../lib/forms";
+import { requestSignIn } from "../lib/mock/account-sign-up-sign-in-and-manager-driver-roles";
 import { signIn } from "../lib/session";
 import { usePageMeta } from "../seo";
 import type { Account } from "../lib/orders";
@@ -12,15 +13,18 @@ import DeepCard from "../components/DeepCard";
 import Icon from "../components/Icon";
 import TextField from "../components/TextField";
 
+type Errors = { email?: "missingEmail" | "mismatch" | "failed"; password?: boolean };
+
 export default function SignIn() {
   usePageMeta("pages.signIn.title", "pages.signIn.description");
   const accounts = useAccounts();
   const navigate = useNavigate();
   const demo = useDemo();
   const form = useRef<HTMLFormElement>(null);
+  const busy = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: "missing" | "unknown"; password?: boolean }>({});
+  const [errors, setErrors] = useState<Errors>({});
   const samples = [accounts.find((a) => a.role === "manager"), accounts.find((a) => a.id === "priya-nair")];
 
   function enter(account: Account) {
@@ -28,13 +32,26 @@ export default function SignIn() {
     navigate(account.role === "driver" ? "/my-orders" : "/today");
   }
 
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const typed = email.trim().toLowerCase();
-    const account = accounts.find((a) => a.email.toLowerCase() === typed);
-    if (account && password) return enter(account);
-    setErrors({ email: !typed ? "missing" : account ? undefined : "unknown", password: !password });
+  function refuse(next: Errors) {
+    setErrors(next);
     window.requestAnimationFrame(() => focusFirstInvalid(form.current));
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (busy.current) return;
+    const typed = email.trim();
+    if (!typed || !password) return refuse({ email: typed ? undefined : "missingEmail", password: !password });
+    busy.current = true;
+    try {
+      const result = await requestSignIn(typed, password);
+      if ("account" in result) enter(result.account);
+      else refuse({ email: result.error });
+    } catch {
+      refuse({ email: "failed" });
+    } finally {
+      busy.current = false;
+    }
   }
 
   return (
@@ -43,10 +60,10 @@ export default function SignIn() {
         <div className="relative z-10 rounded bg-surface p-6 shadow-card sm:p-8">
           <T k="pages.signIn.heading" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
           <T k="pages.signIn.lede" as="p" className="mt-2 text-sm text-ink-soft" />
-          <form ref={form} noValidate onSubmit={submit} className="mt-6 flex flex-col gap-4">
+          <form ref={form} noValidate onSubmit={(e) => void submit(e)} className="mt-6 flex flex-col gap-4">
             <TextField id="email" type="email" max={100} autoComplete="username" value={email} onChange={setEmail}
               label={<T k="pages.signIn.email" />}
-              error={errors.email && <T k={errors.email === "missing" ? "pages.signIn.missingEmail" : "pages.signIn.unknown"} />} />
+              error={errors.email && <T k={`pages.signIn.${errors.email}`} />} />
             <TextField id="password" type="password" max={100} autoComplete="current-password" value={password} onChange={setPassword}
               label={<T k="pages.signIn.password" />}
               error={errors.password && <T k="pages.signIn.missingPassword" />} />
