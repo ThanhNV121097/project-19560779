@@ -176,8 +176,3 @@ export function driverRows(orders: readonly Order[], accounts: readonly Account[
       return { id: a.id, name: a.name, onTime: onTimeRate(own), ...figures(own, rules, now) };
     });
 }
-
-/** The day the sample records were written for: the newest date among those marked as samples. */
-export function sampleDay(orders: readonly Order[]): string {
-  return orders.reduce((max, o) => (o._source === "assumed" && o.date > max ? o.date : max), "");
-}

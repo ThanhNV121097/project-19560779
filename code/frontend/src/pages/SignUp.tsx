@@ -1,45 +1,54 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { T, useList } from "../editable";
-import { saveRecord } from "../data";
-import { useAccounts } from "../lib/board";
 import { focusFirstInvalid } from "../lib/forms";
-import { signIn } from "../lib/session";
+import { requestSignUp } from "../lib/account-sign-up-sign-in-and-manager-driver-roles";
+import { startSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import AuthScene from "../components/AuthScene";
 import DeepCard from "../components/DeepCard";
 import Icon from "../components/Icon";
 import TextField from "../components/TextField";
 
-type Errors = { name?: boolean; email?: "missing" | "taken"; password?: boolean };
+type Errors = { name?: "missingName" | "failed"; email?: "missingEmail" | "taken"; password?: boolean };
 
 export default function SignUp() {
   usePageMeta("pages.signUp.title", "pages.signUp.description");
-  const accounts = useAccounts();
   const steps = useList<string>("pages.signUp.steps");
   const navigate = useNavigate();
   const form = useRef<HTMLFormElement>(null);
+  const busy = useRef(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
+  function refuse(next: Errors) {
+    setErrors(next);
+    window.requestAnimationFrame(() => focusFirstInvalid(form.current));
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const typed = email.trim().toLowerCase();
+    if (busy.current) return;
+    const typed = email.trim();
     const next: Errors = {
-      name: !name.trim(),
-      email: !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(typed) ? "missing" : accounts.some((a) => a.email.toLowerCase() === typed) ? "taken" : undefined,
+      name: name.trim() ? undefined : "missingName",
+      email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(typed) ? undefined : "missingEmail",
       password: password.length < 8,
     };
-    setErrors(next);
-    if (next.name || next.email || next.password) {
-      window.requestAnimationFrame(() => focusFirstInvalid(form.current));
-      return;
+    if (next.name || next.email || next.password) return refuse(next);
+    busy.current = true;
+    try {
+      const result = await requestSignUp(name, typed, password);
+      if ("error" in result) return refuse({ email: result.error });
+      startSession(result.account);
+      navigate(result.account.role === "manager" ? "/today" : "/my-orders");
+    } catch {
+      refuse({ name: "failed" });
+    } finally {
+      busy.current = false;
     }
-    await saveRecord("accounts", { id: "", name: name.trim(), email: typed, role: "driver" });
-    signIn(typed, name.trim(), "driver");
-    navigate("/my-orders");
   }
 
   return (
@@ -51,10 +60,10 @@ export default function SignUp() {
           <form ref={form} noValidate onSubmit={(e) => void submit(e)} className="mt-5 flex flex-col gap-3.5">
             <TextField id="name" max={60} autoComplete="name" value={name} onChange={setName}
               label={<T k="pages.signUp.name" />}
-              error={errors.name && <T k="pages.signUp.missingName" />} />
+              error={errors.name && <T k={`pages.signUp.${errors.name}`} />} />
             <TextField id="email" type="email" max={100} autoComplete="email" value={email} onChange={setEmail}
               label={<T k="pages.signUp.email" />}
-              error={errors.email && <T k={errors.email === "missing" ? "pages.signUp.missingEmail" : "pages.signUp.taken"} />} />
+              error={errors.email && <T k={`pages.signUp.${errors.email}`} />} />
             <TextField id="password" type="password" max={100} autoComplete="new-password" value={password} onChange={setPassword}
               label={<T k="pages.signUp.password" />}
               error={errors.password && <T k="pages.signUp.shortPassword" />} />

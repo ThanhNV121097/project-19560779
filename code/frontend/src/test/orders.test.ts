@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  assign, deliver, driverRows, figures, isLate, minutesOver, normalise, onTimeRate, sampleDay,
+  assign, deliver, driverRows, figures, isLate, minutesOver, normalise, onTimeRate,
   series, undoDeliver, weekStart, workedDays, type Account, type Order, type Rules,
 } from "../lib/orders";
 import { niceMax, smoothPath, toPoints } from "../lib/chart";
@@ -74,10 +74,6 @@ describe("figures", () => {
     expect(weekStart("2027-01-03")).toBe("2026-12-28");
     expect(workedDays(list, "2026-12-31", 5)).toEqual(["2026-12-31"]);
     expect(series(list, ["2026-12-30"], rules, now)).toEqual([{ day: "2026-12-30", delivered: 0, late: 0 }]);
-  });
-  it("takes the sample day from sample records only", () => {
-    expect(sampleDay([order({ _source: "assumed" }), order({ date: "2027-02-01" })])).toBe("2026-12-31");
-    expect(sampleDay([])).toBe("");
   });
 });
 

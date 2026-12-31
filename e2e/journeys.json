@@ -1,0 +1,56 @@
+{
+  "journeys": [
+    {
+      "name": "Sign-up with empty fields shows the field errors",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-up"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 500
+        },
+        {
+          "action": "expect",
+          "path": "/sign-up",
+          "text": "Type your name."
+        }
+      ],
+      "story": "Account sign-up, sign-in and manager/driver roles"
+    },
+    {
+      "name": "Access notice on Today for a signed-out visitor",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/today"
+        },
+        {
+          "action": "expect",
+          "path": "/today",
+          "text": "This page is for the manager"
+        }
+      ],
+      "story": "Account sign-up, sign-in and manager/driver roles"
+    },
+    {
+      "name": "Signed-out visitor to /my-orders is asked to sign in as a driver",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/my-orders"
+        },
+        {
+          "action": "expect",
+          "text": "Sign in with a driver account to see its orders"
+        }
+      ],
+      "story": "Driver view: my orders and mark delivered"
+    }
+  ]
+}

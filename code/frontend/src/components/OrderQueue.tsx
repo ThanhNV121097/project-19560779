@@ -1,14 +1,14 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { Order } from "../lib/orders";
+import type { BoardOrder } from "../lib/today";
 
 /** A short list of orders that need something done, with that something at the end of each row. */
 export default function OrderQueue({ id, title, empty, orders, aside }: {
   id: string;
   title: ReactNode;
   empty: ReactNode;
-  orders: readonly Order[];
-  aside: (order: Order) => ReactNode;
+  orders: readonly BoardOrder[];
+  aside: (order: BoardOrder) => ReactNode;
 }) {
   return (
     <section id={id} className="rounded bg-surface p-5 shadow-soft">
