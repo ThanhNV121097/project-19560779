@@ -59,6 +59,7 @@
 
   --radius: var(--radius);
   --radius-sm: var(--radius-sm);
+  --radius-chip: var(--radius-chip);
 
   --container-page: var(--page);
 }
