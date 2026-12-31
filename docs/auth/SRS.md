@@ -142,7 +142,7 @@ Behaviour:
 2. A row's menu offers "Edit" and "Delete". Edit opens a dialog with name, email and role (Manager, Driver) and "Save changes"; the change shows in the table at once and holds after sign-out and sign-in.
 3. Changing a role is manager-only. A manager promoted becomes able to open manager pages on their next request; a manager demoted loses them the same way.
 4. The last manager that can sign in cannot be demoted or deleted; the dialog shows the server's message and nothing changes.
-5. Delete asks "Delete <name>?" for confirmation. An account that owns orders (as driver) cannot be deleted; the server answers 409 and the page shows its message. A manager cannot delete their own account.
+5. Delete asks "Delete <name>?" for confirmation. An account that owns orders (as driver) cannot be deleted; the server answers 409 and the page shows its message. A manager cannot delete their own account: the server answers 409 "You cannot delete your own account." (checked before the last-manager rule), the row stays and the page shows that message.
 6. Searching by part of a name or email, and filtering by role, are answered by the database for any number of accounts.
 7. An email changed to one that another account has is refused with 422 naming `email`.
 
