@@ -54,7 +54,7 @@ export default function MyOrders() {
       </header>
 
       <main className="mx-auto max-w-5xl px-5 pb-16 pt-2">
-        <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
           <div className="min-w-0">
             <h1 data-testid="mine-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.mine.heading" /></h1>
             <p className="mt-3 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
@@ -67,11 +67,10 @@ export default function MyOrders() {
               </div>
             </div>
           )}
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={lateWords(late)} /></>} />
-          <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<><span data-testid="done-count" className="tabular-nums">{done.length}</span> <T k="chips.delivered.line" /></>} />
+          <div className="grid w-full grid-cols-2 gap-3 lg:ml-auto lg:flex lg:w-auto">
+            <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={lateWords(late)} /></>} />
+            <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<><span data-testid="done-count" className="tabular-nums">{done.length}</span> <T k="chips.delivered.line" /></>} />
+          </div>
         </div>
 
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
