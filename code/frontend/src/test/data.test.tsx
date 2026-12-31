@@ -147,6 +147,22 @@ describe("useRecord", () => {
   });
 });
 
+describe("a write's body", () => {
+  it("never carries the late flag or updated_at, on a change or an add", async () => {
+    const stub = stubFetch((_url, init) => json(init.method === "POST" ? 201 : 200, { id: "o1" }));
+    const row = { id: "o1", code: "#1", customer: "Cafe", late: "overdue", updated_at: "2026-12-31T08:00:00+00:00" };
+    await saveRecord("orders", row);
+    await saveRecord("orders", { ...row, id: "" });
+    const sent = stub.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>);
+    expect(stub.mock.calls.map(([, init]) => init?.method)).toEqual(["PUT", "POST"]);
+    for (const body of sent) {
+      expect(body).not.toHaveProperty("late");
+      expect(body).not.toHaveProperty("updated_at");
+      expect(body).toHaveProperty("customer", "Cafe");
+    }
+  });
+});
+
 describe("a refused write", () => {
   it("carries the server's words, status and code", async () => {
     stubFetch(() => json(401, { error: { code: "UNAUTHENTICATED", message: "Sign in to do this." } }));
