@@ -69,7 +69,7 @@ export default function Orders() {
         filters={[
           { key: "date", label: words.day, options: [[now.day, words.today], [addDays(now.day, -1), words.yesterday]] },
           { key: "status", label: words.status, options: [["waiting", status.waiting], ["assigned", status.assigned], ["delivered", status.delivered]] },
-          { key: "late", label: words.late, options: [["overdue", status.late], ["ok", words.onTime]] },
+          { key: "late", label: words.timing, options: [["overdue", status.late], ["ok", words.onTime]] },
           { key: "driverId", label: words.driver, options: drivers.map((d) => [d.id, d.name] as const) },
         ]}
         actions={(
