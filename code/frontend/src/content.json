@@ -252,7 +252,7 @@
       "undo": "Undo"
     },
     "order": {
-<<<<<<< refs/heads/feature/order-record-delete-and-delivery-panel-ui
+      "back": "Back to the list",
       "cancel": "Cancel",
       "delete": "Delete",
       "deleteNote": "This cannot be undone.",
@@ -260,12 +260,8 @@
       "failed": "That did not work. Nothing was changed; try again.",
       "mark": "Mark delivered",
       "marking": "Marking…",
-=======
-      "back": "Back to the list",
-      "mark": "Mark delivered",
       "missing": "This record is not here",
       "missingNote": "It may have been deleted since the link was made.",
->>>>>>> refs/heads/main
       "needsDriver": "Choose a driver above and save first.",
       "noDriver": "No driver yet",
       "past": "minutes past its time",
