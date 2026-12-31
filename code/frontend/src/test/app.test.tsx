@@ -121,6 +121,19 @@ describe("App", () => {
     expect(screen.queryByText("overdue")).not.toBeInTheDocument();
   }, 15000);
 
+  it.each([
+    [820, false],
+    [390, true],
+  ])("at %ipx wide hides the report's extra columns only on a phone", async (width, hidden) => {
+    const was = window.innerWidth;
+    window.innerWidth = width;
+    manager();
+    open("/report");
+    const head = await screen.findByRole("columnheader", { name: /On time/ }, { timeout: 8000 });
+    expect(head.classList.contains("hidden")).toBe(hidden);
+    window.innerWidth = was;
+  }, 15000);
+
   it("keeps a driver off the manager's board", async () => {
     driver();
     open("/today");
