@@ -346,7 +346,7 @@ func (s *Service) insert(ctx context.Context, d draft) (Order, error) {
 }
 
 // lockSQL reads the order and holds its row until the transaction ends.
-const lockSQL = `SELECT ` + rowColumns + rowFrom + ` WHERE o.id = $1::uuid FOR UPDATE OF o`
+const lockSQL = `SELECT ` + Columns + ` FROM ` + From + ` WHERE o.id = $1::uuid FOR UPDATE OF o`
 
 const updateSQL = `UPDATE orders SET code = $2::text, customer = $3::text, address = $4::text,
 	driver_id = $5::text::uuid, due_by = $6::text::time, date = $7::text::date, status = $8::text,
