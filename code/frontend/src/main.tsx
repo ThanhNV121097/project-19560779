@@ -11,6 +11,11 @@ import { RouteTitle } from "./seo";
 
 installEditor();
 
+// REVIEW ONLY, never merge: ?as=manager or ?as=driver signs a sample account in for screenshots.
+const as = new URLSearchParams(window.location.search).get("as");
+if (as === "manager") signIn("mira@example.com", "Mira Okafor", "manager");
+if (as === "driver") signIn("priya@example.com", "Priya Nair", "driver");
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
