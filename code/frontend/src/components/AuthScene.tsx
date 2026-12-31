@@ -14,8 +14,8 @@ export default function AuthScene({ children }: { children: ReactNode }) {
           <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{rules.graceMinutes} <T k="auth.scene.late" /></>} />
         </div>
         <div className="sm:col-span-2 sm:ml-16">{children}</div>
-        <NoticeChip tall tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<T k="auth.scene.delivered" />} />
-        <NoticeChip tall tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<T k="auth.scene.waiting" />} />
+        <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<T k="auth.scene.delivered" />} />
+        <NoticeChip tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<T k="auth.scene.waiting" />} />
       </div>
     </div>
   );
