@@ -338,7 +338,6 @@ func TestSignInGivesOneMessageForEveryWayToBeWrong(t *testing.T) {
 	e := setup(t)
 	e.seed(t, "Priya Nair", "priya@example.com", "driver", true)
 	e.seed(t, "Sam Whitfield", "sam@demo.example.com", "driver", false)
-	var messages []string
 	for _, body := range []string{
 		`{"email":"priya@example.com","password":"wrong password"}`,
 		`{"email":"nobody@example.com","password":"correct horse"}`,
@@ -350,9 +349,7 @@ func TestSignInGivesOneMessageForEveryWayToBeWrong(t *testing.T) {
 		if code != "UNAUTHENTICATED" || msg != "That email and password do not match." || cookieOf(rec) != nil {
 			t.Errorf("%s: %s", body, rec.Body.String())
 		}
-		messages = append(messages, rec.Body.String())
 	}
-	_ = messages
 
 	rec := e.do("POST", "/v1/auth/sign-in", `{"email":" PRIYA@Example.com","password":"correct horse"}`, nil)
 	wantStatus(t, rec, 200)
@@ -569,7 +566,7 @@ func TestOnlyAManagerChangesAnAccountAndTheLastManagerStays(t *testing.T) {
 	wantStatus(t, e.do("PUT", "/v1/accounts/"+priya, `[1]`, mc), 400)
 	wantStatus(t, e.do("PUT", "/v1/accounts/"+priya, `{"name":"a"} {"name":"b"}`, mc), 400)
 
-	// Sam is a signable-less manager, Mira the only one who can sign in.
+	// Sam and the demo manager cannot sign in, so Mira is the only manager who can.
 	last := e.do("PUT", "/v1/accounts/"+manager, `{"role":"driver"}`, mc)
 	wantStatus(t, last, 409)
 	if code, _, _, detail := errorOf(t, last); code != "CONFLICT" || detail != "LAST_MANAGER" || e.roleOf(t, manager) != "manager" {
