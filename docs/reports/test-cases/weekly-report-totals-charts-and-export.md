@@ -316,7 +316,7 @@ Check: fetch_url
 
 ## Automated and interaction coverage
 
-- `fetch_url`: the backend cases (1 to 16, and 41).
+- `fetch_url`: every case in the Backend section and the driver-403 export case.
 - `render_url`: the page's visible text cases (chips, empty week, 150-order chip, access notices).
 - `interact_page`: every case where the manager presses, types, switches the week, sorts or downloads, and every file read.
 - `measure_styles`: the 390px column visibility and the no-horizontal-scroll reading.
