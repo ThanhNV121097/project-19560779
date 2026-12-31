@@ -48,6 +48,7 @@
     },
     "late": {
       "line": "past their time",
+      "lineOne": "past its time",
       "title": "Late"
     },
     "waiting": {
@@ -78,7 +79,7 @@
     "zalo": ""
   },
   "credits": {
-    "label": "Photos"
+    "label": "Link preview photo"
   },
   "footer": {
     "line": "Runsheet, the delivery board for one team."
@@ -156,10 +157,44 @@
       "preview": {
         "alt": "A picture of the manager's board: late, delivered and waiting orders, a line chart and a gauge",
         "chart": "Deliveries",
+        "exampleAlt": "An example of the manager's board with made-up figures: late, delivered and waiting orders, a line chart and a gauge",
+        "exampleTag": "Example",
         "onTime": "On time this week",
         "promo": "Give the waiting orders a driver",
         "promoMany": "orders have no driver yet.",
         "promoOne": "order has no driver yet.",
+        "sample": {
+          "codes": [
+            "#2041",
+            "#2042",
+            "#2043"
+          ],
+          "delivered": [
+            9,
+            11,
+            8,
+            12,
+            10,
+            13,
+            9,
+            11,
+            7
+          ],
+          "late": [
+            1,
+            2,
+            0,
+            1,
+            1,
+            3,
+            0,
+            1,
+            1
+          ],
+          "lateNow": 1,
+          "onTime": 92,
+          "total": 14
+        },
         "search": "Search orders",
         "title": "Today",
         "total": "Orders today",
@@ -229,6 +264,7 @@
       "onTime": "On time",
       "search": "Search orders",
       "status": "Status",
+      "timing": "Timing",
       "title": "Orders",
       "today": "Today",
       "yes": "Yes",
@@ -266,6 +302,7 @@
       "heading": "Settings",
       "intake": "Where orders come from",
       "intakeGroup": "Orders",
+      "intakeHint": "A note for the team. Orders are still typed in on the board.",
       "lateGroup": "When an order is late",
       "lateNote": "A stop turns yellow once this time has passed.",
       "title": "Settings"
@@ -325,11 +362,10 @@
       "assignNow": "Assign now",
       "assignTitle": "Give the waiting orders a driver",
       "card": {
+        "anyTime": "Any time",
         "by": "by",
-        "clear": "No open stops",
+        "clear": "No stops today",
         "delivered": "delivered",
-        "late": "late",
-        "next": "Next:",
         "open": "open"
       },
       "chart": "Delivered and late, last working days",
