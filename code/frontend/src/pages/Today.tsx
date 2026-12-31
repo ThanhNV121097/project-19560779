@@ -16,7 +16,7 @@ import TodayCharts from "../components/TodayCharts";
 const NewOrderDialog = lazy(() => import("../components/NewOrderDialog"));
 
 /** How long the note at the bottom stays. */
-export const NOTE_MS = 4000;
+const NOTE_MS = 4000;
 
 const byLimit = (a: BoardOrder, b: BoardOrder) =>
   a.date.localeCompare(b.date) || (a.dueBy ?? "99:99").localeCompare(b.dueBy ?? "99:99") || a.code.localeCompare(b.code);
