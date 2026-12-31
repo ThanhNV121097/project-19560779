@@ -69,7 +69,7 @@ export default function Team() {
           <Empty
             title={t.filtering ? "Nothing matches those filters" : "Nothing here yet"}
             note={t.filtering ? "Clear a filter to see more." : undefined}
-            action={t.filtering ? <Button onClick={t.clear}>Clear filters</Button> : undefined}
+            action={t.filtering ? <Button onClick={t.clear}>{words.clear}</Button> : undefined}
           />
         }
       />
@@ -97,6 +97,7 @@ function EditDialog({ account, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const words = useContent<Record<string, string>>("pages.team");
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...(account ?? {}) }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState("");
@@ -139,8 +140,8 @@ function EditDialog({ account, onClose, onSaved }: {
       description="Changes take effect on the person's next request."
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button kind="primary" onClick={() => void save()} disabled={saving}>Save changes</Button>
+          <Button onClick={onClose}>{words.cancel}</Button>
+          <Button kind="primary" onClick={() => void save()} disabled={saving}>{words.save}</Button>
         </>
       }
     >
