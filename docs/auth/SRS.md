@@ -160,6 +160,7 @@ Behaviour:
 | AC-8 | The text "ben" in search | Typed | Only accounts whose name or email contains "ben" (case and accents ignored) are listed |
 | AC-9 | Role filter set to Driver | Applied | Only drivers are listed |
 | AC-10 | An email already used by another account | Saved in Edit | 422 naming `email`, shown in the dialog |
+| AC-11 | A manager, with another manager also able to sign in | They choose "Delete" on their own row and confirm | 409 "You cannot delete your own account."; the row stays, the message is shown and they remain signed in |
 
 **Failure, boundary and permission behaviour**
 
