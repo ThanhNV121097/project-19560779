@@ -114,6 +114,7 @@ Behaviour:
 | AC-7 | A driver session | An order is added | 403; no session → 401 |
 | AC-8 | The dialog with entries | "Cancel" | Dialog closes, no order added |
 | AC-9 | An order with a "Deliver by" of "25:99" sent directly | The request is made | 422 naming `dueBy` |
+| AC-10 | Two managers open the dialog when the highest code is #1210 (both previews read #1211) | Both press "Add order", one after the other | The first order is #1211 and the second #1212; the second manager's notice reads "#1212 added to the board"; no code is used twice |
 
 **Requirement ORD-004 — Edit an order**
 
