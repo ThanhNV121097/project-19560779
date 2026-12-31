@@ -217,7 +217,7 @@ Behaviour:
 
 | Open question | Proposed default | Who decides |
 |---|---|---|
-| Which time zone is "now"? | The time zone of the site's country (Vietnam, from the site language setting), changeable by the owner in the site settings | Stakeholder |
+| Which time zone is "now"? | `site.timeZone` in `content.json`, else the country of the site language, else `Asia/Ho_Chi_Minh` (BOARD-001.1); not a Settings page field | Stakeholder |
 | What does the board show when the server cannot be reached? | The last data stays on screen; nothing new is drawn | Stakeholder |
 
 ## 8. Traceability
