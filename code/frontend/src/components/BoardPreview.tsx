@@ -15,7 +15,9 @@ import NoticeChip from "./NoticeChip";
 export default function BoardPreview() {
   const { orders, rules, now } = useBoard();
   const onTimeWord = useContent("pages.home.preview.onTime");
-  const today = figures(orders.filter((o) => o.date === now.day), rules, now);
+  const todays = orders.filter((o) => o.date === now.day);
+  const today = figures(todays, rules, now);
+  const waiting = todays.filter((o) => !o.driverId && o.status !== "delivered");
   const week = orders.filter((o) => inWeek(o, weekStart(now.day)));
   const points = series(orders, workedDays(orders, now.day, 9), rules, now);
   const bars = series(orders, workedDays(week, now.day, 7), rules, now);
@@ -50,7 +52,7 @@ export default function BoardPreview() {
             <NoticeChip compact tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<>{count(today.waiting)} <T k="chips.waiting.line" /></>} />
           </div>
           <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_10.5rem]">
-            <div className={card}>
+            <div className={`${card} flex flex-col`}>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <T k="pages.home.preview.chart" as="p" className="text-[length:var(--size-small)] font-semibold" />
                 <span className="flex gap-3 text-[length:0.625rem] text-ink-soft">
@@ -61,7 +63,13 @@ export default function BoardPreview() {
               <LineChart compact points={points} />
             </div>
             <DeepCard compact title={<T k="pages.home.preview.promo" />}
-              line={<>{today.waiting} <T k={today.waiting === 1 ? "pages.home.preview.promoOne" : "pages.home.preview.promoMany"} /></>} />
+              line={<>{today.waiting} <T k={today.waiting === 1 ? "pages.home.preview.promoOne" : "pages.home.preview.promoMany"} /></>}>
+              <span className="mt-3 flex flex-wrap gap-1">
+                {waiting.slice(0, 6).map((o) => (
+                  <span key={o.id} className="rounded-full bg-deep-ink/15 px-2 py-1 text-[length:0.625rem] font-medium tabular-nums">{o.code}</span>
+                ))}
+              </span>
+            </DeepCard>
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10.5rem]">
             {/* Room for the gauge card, which lies over the board's lower left. */}
@@ -80,7 +88,7 @@ export default function BoardPreview() {
           </div>
         </div>
       </div>
-      <div className="mx-auto -mt-6 w-44 rounded bg-surface p-4 text-center shadow-card sm:absolute sm:-bottom-8 sm:-left-8 sm:mt-0 md:left-6">
+      <div className="mx-auto -mt-6 w-44 rounded bg-surface p-4 text-center shadow-card sm:absolute sm:-bottom-8 sm:-left-8 sm:mt-0 md:left-12 md:w-56">
         <Gauge value={onTime} label={onTimeWord} />
         <p className="mt-1 font-display text-xl font-semibold leading-none">{count(onTime ?? 0)}%</p>
         <T k="pages.home.preview.onTime" as="p" className="mt-1 text-[length:0.6875rem] text-ink-soft" />
