@@ -67,6 +67,9 @@ func limit(dueMin *int, r Rules) int {
 	return r.CutoffMin
 }
 
+// Limit is limit for callers outside the package (the board's late-now sort).
+func (r Rules) Limit(dueMin *int) int { return limit(dueMin, r) }
+
 // Evaluate is the verdict on an OPEN order dated date: late, and by how many
 // minutes past its time (not past its grace) when it is late today. An earlier
 // date is always late and has no figure; a later one never is.
@@ -89,7 +92,8 @@ func Evaluate(date string, dueMin *int, today string, nowMin int, r Rules) (late
 }
 
 // DeliveredLate is the verdict stored at delivery: dated before the day it was
-// delivered, or delivered after its limit on its own day.
+// delivered, or delivered after its limit on its own day. It is stored and
+// never rewritten, so a later change of the rule leaves old deliveries as they were.
 func DeliveredLate(date string, dueMin *int, deliveredAt time.Time, r Rules) bool {
 	day := bizclock.Day(deliveredAt)
 	switch {
@@ -99,4 +103,22 @@ func DeliveredLate(date string, dueMin *int, deliveredAt time.Time, r Rules) boo
 		return false
 	}
 	return MinuteOf(deliveredAt) > limit(dueMin, r)
+}
+
+// OnTimeRate is the share of delivered orders dated from..through (order
+// date) that were not delivered late, as a whole percentage rounded half up;
+// nil when none was delivered. The board and the weekly report both call it.
+func OnTimeRate(ctx context.Context, q Querier, from, through string) (*int, error) {
+	var ok, n int
+	err := q.QueryRow(ctx, `SELECT count(*) FILTER (WHERE NOT delivered_late), count(*)
+		FROM orders WHERE status = 'delivered' AND date BETWEEN $1::text::date AND $2::text::date`,
+		from, through).Scan(&ok, &n)
+	if err != nil {
+		return nil, fmt.Errorf("on-time rate: %w", err)
+	}
+	if n == 0 {
+		return nil, nil
+	}
+	rate := (200*ok + n) / (2 * n)
+	return &rate, nil
 }
