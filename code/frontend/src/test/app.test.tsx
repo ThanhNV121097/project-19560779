@@ -1,0 +1,142 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import { signIn, signOut } from "../lib/session";
+
+// jsdom has none of these, and the motion kit and the management kit ask for them.
+beforeAll(() => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("reduce"),
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  }));
+  class Watcher {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  vi.stubGlobal("IntersectionObserver", Watcher);
+  vi.stubGlobal("ResizeObserver", Watcher);
+  window.scrollTo = () => undefined;
+});
+
+afterEach(() => {
+  cleanup();
+  signOut();
+});
+
+const open = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+
+const manager = () => signIn("mira@example.com", "Mira Okafor", "manager");
+const driver = () => signIn("priya@example.com", "Priya Nair", "driver");
+const shows = async (text: RegExp) => expect((await screen.findAllByText(text, {}, { timeout: 8000 })).length).toBeGreaterThan(0);
+
+describe("App", () => {
+  it("draws the home page with its headline", async () => {
+    open("/");
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["/today", /Waiting for a driver/],
+    ["/report", /By driver/],
+    ["/orders", /Export all/],
+    ["/orders/ord-1209", /Where it stands/],
+    ["/team", /Priya Nair/],
+    ["/settings", /When an order is late/],
+  ])("draws %s for the manager", async (path, text) => {
+    manager();
+    open(path);
+    await shows(text);
+  }, 15000);
+
+  it("draws the driver's own stops and no one else's", async () => {
+    driver();
+    open("/my-orders");
+    await shows(/#1209/);
+    expect(screen.queryByText(/#1210/)).not.toBeInTheDocument();
+  });
+
+  it("gives a waiting order to a driver from the board", async () => {
+    manager();
+    open("/today");
+    await shows(/Waiting for a driver/);
+    fireEvent.click(document.getElementById("assign-ord-1211")!);
+    fireEvent.click(document.getElementById("assign-ord-1211-list-priya-nair")!);
+    expect((await screen.findByTestId("assigned-note")).textContent).toContain("#1211");
+    expect(document.getElementById("assign-ord-1211")).toBeNull();
+  });
+
+  it("keeps the assign list open while the list scrolls", async () => {
+    manager();
+    open("/today");
+    await shows(/Waiting for a driver/);
+    fireEvent.click(document.getElementById("assign-ord-1214")!);
+    fireEvent.scroll(document.getElementById("assign-ord-1214-list")!);
+    expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
+  });
+
+  it("keeps the assign list open while the page scrolls under it", async () => {
+    manager();
+    open("/today");
+    await shows(/Waiting for a driver/);
+    const button = document.getElementById("assign-ord-1214")!;
+    fireEvent.click(button);
+    // Scrolling an option into view moves the button before the option is pressed.
+    vi.spyOn(button.parentElement!, "getBoundingClientRect").mockReturnValue({ top: -40, left: 0, bottom: 0 } as DOMRect);
+    fireEvent.scroll(window);
+    expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
+  });
+
+  it("lists each driver's stops on the board", async () => {
+    manager();
+    open("/today");
+    const card = await screen.findByTestId("driver-priya-nair");
+    expect(card.querySelectorAll("li").length).toBeGreaterThan(1);
+    expect(card.querySelector("a")?.getAttribute("href")).toMatch(/date=\d{4}-\d{2}-\d{2}/);
+  });
+
+  it("shows a visitor an example board, never the team's orders", async () => {
+    open("/");
+    await shows(/#2041/);
+    expect(screen.queryByText(/#1211/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/people on the team/)).not.toBeInTheDocument();
+  });
+
+  it("edits an order's date and time with native inputs and no raw flag", async () => {
+    manager();
+    open("/orders/ord-1209");
+    await shows(/Where it stands/);
+    expect(document.querySelector('input[type="date"]')).not.toBeNull();
+    expect(document.querySelector('input[type="time"]')).not.toBeNull();
+    expect(screen.queryByText("overdue")).not.toBeInTheDocument();
+  }, 15000);
+
+  it.each([
+    [820, false],
+    [390, true],
+  ])("at %ipx wide hides the report's extra columns only on a phone", async (width, hidden) => {
+    const was = window.innerWidth;
+    window.innerWidth = width;
+    manager();
+    open("/report");
+    const head = await screen.findByRole("columnheader", { name: /On time/ }, { timeout: 8000 });
+    expect(head.classList.contains("hidden")).toBe(hidden);
+    window.innerWidth = was;
+  }, 15000);
+
+  it("keeps a driver off the manager's board", async () => {
+    driver();
+    open("/today");
+    await shows(/This page is for the manager/);
+  });
+});

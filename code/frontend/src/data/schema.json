@@ -1,3 +1,39 @@
 {
-  "collections": {}
+  "collections": {
+    "accounts": {
+      "label": "Team",
+      "fields": [
+        { "key": "name", "label": "Name", "type": "text", "required": true, "max": 60 },
+        { "key": "email", "label": "Email", "type": "text", "required": true, "max": 100 },
+        { "key": "role", "label": "Role", "type": "text", "required": true, "max": 10, "options": [["manager", "Manager"], ["driver", "Driver"]] },
+        { "key": "updated_at", "label": "Changed", "type": "text", "max": 32 }
+      ]
+    },
+    "orders": {
+      "label": "Orders",
+      "fields": [
+        { "key": "code", "label": "Order", "type": "text", "required": true, "max": 12 },
+        { "key": "customer", "label": "Customer", "type": "text", "required": true, "max": 60 },
+        { "key": "address", "label": "Address", "type": "text", "required": true, "max": 120 },
+        { "key": "driverId", "label": "Driver", "type": "ref:accounts" },
+        { "key": "dueBy", "label": "Deliver by", "type": "time", "max": 5, "hint": "Leave empty for any time that day" },
+        { "key": "status", "label": "Status", "type": "text", "max": 10, "options": [["waiting", "No driver"], ["assigned", "Assigned"], ["delivered", "Delivered"]] },
+        { "key": "late", "label": "Late", "type": "text", "max": 8, "readonly": true, "hidden": true, "options": [["overdue", "Late"], ["ok", "On time"]] },
+        { "key": "date", "label": "Delivery date", "type": "date", "required": true, "max": 10 },
+        { "key": "items", "label": "What is in it", "type": "text", "max": 80 },
+        { "key": "notes", "label": "Note for the driver", "type": "longtext", "max": 200 },
+        { "key": "updated_at", "label": "Changed", "type": "text", "max": 32 }
+      ]
+    },
+    "settings": {
+      "label": "Late rule",
+      "master": true,
+      "fields": [
+        { "key": "graceMinutes", "label": "Minutes of grace after the deliver-by time", "type": "number", "required": true },
+        { "key": "dayCutoff", "label": "Cut-off for an order with no time", "type": "time", "required": true, "max": 5 },
+        { "key": "orderIntake", "label": "Where orders come from", "type": "text", "max": 80 },
+        { "key": "updated_at", "label": "Changed", "type": "text", "max": 32 }
+      ]
+    }
+  }
 }

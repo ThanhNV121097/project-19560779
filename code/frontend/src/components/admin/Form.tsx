@@ -161,6 +161,9 @@ function ReadOnly({ spec, value }: ControlProps) {
   );
 }
 
+/** The field types the browser has its own input for. */
+const NATIVE: Record<string, string> = { number: "number", url: "url", date: "date", time: "time" };
+
 /** One control, chosen by what the field is. */
 function Control(props: ControlProps) {
   const { spec, value, error, onChange } = props;
@@ -190,7 +193,7 @@ function Control(props: ControlProps) {
   const numeric = spec.type === "number";
   return (
     <Field label={spec.label} hint={spec.hint} error={error}>
-      <Input type={numeric ? "number" : spec.type === "url" ? "url" : "text"} value={text(value)}
+      <Input type={NATIVE[spec.type] ?? "text"} value={text(value)}
         maxLength={numeric ? undefined : limitOf(spec) || undefined}
         className={numeric ? "tabular-nums" : undefined}
         onChange={(e) => onChange(numeric && e.target.value !== "" ? Number(e.target.value) : e.target.value)} />

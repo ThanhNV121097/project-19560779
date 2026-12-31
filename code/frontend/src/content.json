@@ -1,72 +1,417 @@
 {
-  "site": {
-    "name": "Your business",
-    "logo": "",
-    "description": "One sentence on what the business is, for search results and shared links.",
-    "locale": "vi-VN",
-    "soon": "Coming soon"
-  },
-  "nav": {
-    "links": [
-      {
-        "label": "Home",
-        "href": "/"
-      }
-    ],
-    "cta": {
-      "label": "Get in touch",
-      "href": "#contact"
+  "_invented": [
+    "pages.home.preview.sample.codes.0",
+    "pages.home.preview.sample.codes.1",
+    "pages.home.preview.sample.codes.2",
+    "pages.home.preview.sample.delivered",
+    "pages.home.preview.sample.late",
+    "pages.home.preview.sample.lateNow",
+    "pages.home.preview.sample.total"
+  ],
+  "access": {
+    "board": "Go to the board",
+    "driver": {
+      "line": "Sign in with a driver account to see its orders.",
+      "title": "This page is for drivers"
     },
-    "menu": {
-      "open": "Open menu",
-      "close": "Close menu"
+    "manager": {
+      "line": "Drivers see their own orders only.",
+      "title": "This page is for the manager"
+    },
+    "mine": "Go to my orders",
+    "signIn": "Sign in"
+  },
+  "auth": {
+    "scene": {
+      "chart": "Deliveries, day by day",
+      "delivered": "Marked by the driver on their phone",
+      "example": "Example",
+      "late": "minutes past its time turns a stop yellow",
+      "waiting": "Stays at the top until someone has it"
     }
   },
-  "hero": {
-    "eyebrow": "",
-    "headline": "A headline of a few words",
-    "sub": "One line under it, and no more.",
-    "cta": {
-      "label": "Get in touch",
-      "href": "#contact"
+  "board": {
+    "brand": "Delivery board",
+    "menu": "Main menu",
+    "nav": {
+      "orders": "Orders",
+      "report": "Weekly report",
+      "settings": "Settings",
+      "team": "Team",
+      "today": "Today"
+    },
+    "roles": {
+      "driver": "Driver",
+      "manager": "Manager"
+    },
+    "signOut": "Sign out"
+  },
+  "chart": {
+    "bars": "Delivered and late orders on each day this week",
+    "delivered": "Delivered",
+    "label": "Delivered and late orders, day by day",
+    "late": "Late"
+  },
+  "chips": {
+    "delivered": {
+      "line": "so far today",
+      "title": "Delivered"
+    },
+    "late": {
+      "line": "past their time",
+      "lineOne": "past its time",
+      "title": "Late"
+    },
+    "waiting": {
+      "line": "still waiting",
+      "title": "No driver"
     }
-  },
-  "footer": {
-    "line": "Your business · District 1, Saigon"
-  },
-  "credits": {
-    "label": "Photos"
   },
   "contact": {
-    "heading": "Get in touch",
-    "phone": "",
-    "zalo": "",
-    "email": "",
     "address": "",
-    "hours": "",
     "dock": {
       "call": "Call us",
       "zalo": "Message us on Zalo"
     },
+    "email": "",
     "form": {
-      "name": "Your name",
-      "reply_to": "Phone or email",
+      "fields": {},
       "message": "Your message",
+      "name": "Your name",
+      "offline": "This form is not connected yet — call or message us instead.",
+      "reply_to": "Phone or email",
       "send": "Send",
       "sending": "Sending…",
-      "sent": "Thank you — we have your message and will answer soon.",
-      "offline": "This form is not connected yet — call or message us instead.",
-      "fields": {}
-    }
+      "sent": "Thank you — we have your message and will answer soon."
+    },
+    "heading": "Get in touch",
+    "hours": "",
+    "phone": "",
+    "zalo": ""
+  },
+  "credits": {
+    "label": "Link preview photo"
+  },
+  "footer": {
+    "line": "Runsheet, the delivery board for one team."
+  },
+  "hero": {
+    "cta": {
+      "href": "#contact",
+      "label": "Get in touch"
+    },
+    "eyebrow": "",
+    "headline": "A headline of a few words",
+    "sub": "One line under it, and no more."
   },
   "legal": {
     "name": "",
     "registration": "",
     "registration_label": "Business registration no."
   },
+  "nav": {
+    "cta": {
+      "href": "/sign-in",
+      "label": "Sign in"
+    },
+    "links": [
+      {
+        "href": "/sign-in",
+        "label": "Sign in"
+      },
+      {
+        "href": "/sign-up",
+        "label": "Create account"
+      }
+    ],
+    "menu": {
+      "close": "Close menu",
+      "open": "Open menu"
+    }
+  },
+  "newOrder": {
+    "address": "Address",
+    "cancel": "Cancel",
+    "customer": "Customer",
+    "date": "Delivery date",
+    "driver": "Driver",
+    "dueBy": "Deliver by",
+    "dueHint": "Leave empty for any time that day",
+    "items": "What is in it",
+    "noDriver": "No driver yet",
+    "notes": "Note for the driver",
+    "required": "This is needed",
+    "save": "Add order",
+    "title": "New order"
+  },
   "notFound": {
-    "title": "This page is not here",
+    "home": "Back to the home page",
     "lede": "The address may be mistyped, or the page has moved. Everything else is where it was.",
-    "home": "Back to the home page"
+    "title": "This page is not here"
+  },
+  "pages": {
+    "home": {
+      "createAccount": "Create account",
+      "driver": "driver",
+      "drivers": "drivers",
+      "headline": "Every stop, on one board.",
+      "lede": "Today's orders, who has each one, and what is running late.",
+      "manager": "manager",
+      "managers": "managers",
+      "onTeam": "people on the team",
+      "openBoard": "Open your board",
+      "points": [
+        "Each driver sees only their own stops",
+        "Late orders flagged in yellow",
+        "Weekly totals you can export"
+      ],
+      "preview": {
+        "alt": "A picture of the manager's board: late, delivered and waiting orders, a line chart and a gauge",
+        "chart": "Deliveries",
+        "exampleAlt": "An example of the manager's board with made-up figures: late, delivered and waiting orders, a line chart and a gauge",
+        "exampleTag": "Example",
+        "onTime": "On time this week",
+        "promo": "Give the waiting orders a driver",
+        "promoMany": "orders have no driver yet.",
+        "promoOne": "order has no driver yet.",
+        "sample": {
+          "codes": [
+            "#2041",
+            "#2042",
+            "#2043"
+          ],
+          "delivered": [
+            9,
+            11,
+            8,
+            12,
+            10,
+            13,
+            9,
+            11,
+            7
+          ],
+          "late": [
+            1,
+            2,
+            0,
+            1,
+            1,
+            3,
+            0,
+            1,
+            1
+          ],
+          "lateNow": 1,
+          "total": 14
+        },
+        "search": "Search orders",
+        "title": "Today",
+        "total": "Orders today",
+        "week": "This week"
+      },
+      "signIn": "Sign in",
+      "steps": [
+        {
+          "line": "Each one gets an address, a time and a driver.",
+          "title": "The manager puts orders in"
+        },
+        {
+          "line": "Each phone shows only that driver's stops, earliest first.",
+          "title": "Drivers see their own list"
+        },
+        {
+          "line": "Mark it delivered and the board updates. Late ones stay flagged.",
+          "title": "One tap when it is done"
+        }
+      ],
+      "stepsTitle": "How a day runs"
+    },
+    "mine": {
+      "allDone": "All done for today",
+      "anyTime": "any time today",
+      "by": "by",
+      "description": "Your own delivery stops for today.",
+      "done": "Delivered today",
+      "heading": "Your stops",
+      "later": "After that",
+      "mark": "Mark delivered",
+      "none": "No stops are assigned to you yet",
+      "stopLeft": "stop left",
+      "stopsLeft": "stops left",
+      "title": "Your stops",
+      "undo": "Undo"
+    },
+    "order": {
+      "mark": "Mark delivered",
+      "needsDriver": "Choose a driver above and save first.",
+      "noDriver": "No driver yet",
+      "past": "minutes past its time",
+      "state": "Where it stands",
+      "title": "Orders",
+      "undo": "Undo delivered"
+    },
+    "orders": {
+      "added": "added to the board",
+      "address": "Address",
+      "anyTime": "Any time",
+      "code": "Order",
+      "customer": "Customer",
+      "date": "Date",
+      "day": "Day",
+      "description": "Search, filter, edit and export every order.",
+      "driver": "Driver",
+      "dueBy": "Deliver by",
+      "exportAll": "Export all",
+      "exported": "orders downloaded",
+      "heading": "Orders",
+      "items": "What is in it",
+      "late": "Late",
+      "newOrder": "New order",
+      "no": "No",
+      "noDriver": "No driver yet",
+      "notes": "Note",
+      "onTime": "On time",
+      "search": "Search orders",
+      "status": "Status",
+      "timing": "Timing",
+      "title": "Orders",
+      "today": "Today",
+      "yes": "Yes",
+      "yesterday": "Yesterday"
+    },
+    "report": {
+      "all": "All drivers",
+      "byDriver": "By driver",
+      "chart": "Delivered and late, by day",
+      "delivered": "Delivered",
+      "description": "Orders, deliveries and late stops for the week, by driver.",
+      "downloaded": "downloaded",
+      "empty": "No driver matches that name.",
+      "export": "Export report",
+      "exportLine": "One row a driver, as a spreadsheet file.",
+      "exportTitle": "Take the week with you",
+      "heading": "Weekly report",
+      "inWeek": "in the week",
+      "lastWeek": "Last week",
+      "late": "Late",
+      "name": "Driver",
+      "noDriver": "No driver",
+      "onTime": "On time",
+      "search": "Search drivers",
+      "thisWeek": "This week",
+      "title": "Weekly report",
+      "to": "to",
+      "total": "Orders"
+    },
+    "settings": {
+      "cutoff": "Cut-off for an order with no time",
+      "description": "When an order counts as late.",
+      "grace": "Minutes of grace after the deliver-by time",
+      "heading": "Settings",
+      "intake": "Where orders come from",
+      "intakeGroup": "Orders",
+      "intakeHint": "A note for the team. Orders are still typed in on the board.",
+      "lateGroup": "When an order is late",
+      "lateNote": "A stop turns yellow once this time has passed.",
+      "title": "Settings"
+    },
+    "signIn": {
+      "cardLine": "The manager hands out stops. Each driver ticks them off.",
+      "cardTitle": "One board for the whole team",
+      "create": "Create an account",
+      "description": "Sign in to see today's orders, or your own stops.",
+      "email": "Email",
+      "heading": "Sign in",
+      "lede": "Managers see the whole board. Drivers see their own stops.",
+      "missingEmail": "Type your email.",
+      "missingPassword": "Type your password.",
+      "newHere": "New here?",
+      "password": "Password",
+      "sample": "Sample accounts, shown while you preview",
+      "submit": "Sign in",
+      "title": "Sign in",
+      "unknown": "No account uses that email."
+    },
+    "signUp": {
+      "cardTitle": "A driver's day, in three taps",
+      "description": "Create a driver account for the delivery board.",
+      "email": "Email",
+      "have": "Already have one?",
+      "heading": "Create your account",
+      "lede": "New accounts start as drivers. The manager can change that.",
+      "missingEmail": "Type a full email address.",
+      "missingName": "Type your name.",
+      "name": "Your name",
+      "password": "Password, 8 characters or more",
+      "shortPassword": "Use at least 8 characters.",
+      "signIn": "Sign in",
+      "steps": [
+        "Open your stops on your phone",
+        "Start with the one due first",
+        "Press Mark delivered"
+      ],
+      "submit": "Create account",
+      "taken": "That email already has an account.",
+      "title": "Create account"
+    },
+    "team": {
+      "description": "The people who sign in, and their roles.",
+      "heading": "Team",
+      "role": "Role",
+      "search": "Search names and emails",
+      "title": "Team"
+    },
+    "today": {
+      "added": "added to the board",
+      "allGiven": "Nothing is waiting for a driver.",
+      "allGivenTitle": "Every order has a driver",
+      "allOrders": "All orders",
+      "anyTime": "Any time today",
+      "assignNow": "Assign now",
+      "assignTitle": "Give the waiting orders a driver",
+      "card": {
+        "anyTime": "Any time",
+        "by": "by",
+        "clear": "No stops today",
+        "delivered": "delivered",
+        "open": "open"
+      },
+      "chart": "Delivered and late, last working days",
+      "description": "Today's orders, who has each one and what is late.",
+      "done": "Delivered today",
+      "driverFor": "Driver for order",
+      "due": "Due",
+      "giveTo": "Give to…",
+      "given": "is now with",
+      "heading": "Today",
+      "lateEmpty": "Nothing is running late.",
+      "lateTitle": "Late now",
+      "newOrder": "New order",
+      "onTime": "On time this week",
+      "openShort": "open",
+      "search": "Search orders",
+      "stillOpen": "still to deliver",
+      "title": "Today",
+      "total": "Orders today",
+      "waitingTitle": "Waiting for a driver",
+      "week": "This week",
+      "who": "Who has what"
+    }
+  },
+  "site": {
+    "description": "Runsheet is the delivery board for one team: today's orders, who has which, what is late, and weekly totals.",
+    "locale": "vi-VN",
+    "logo": "",
+    "name": "Runsheet",
+    "soon": "Coming soon"
+  },
+  "status": {
+    "assigned": "Assigned",
+    "delivered": "Delivered",
+    "deliveredLate": "Delivered late",
+    "late": "Late",
+    "minutes": "min",
+    "waiting": "No driver"
   }
 }

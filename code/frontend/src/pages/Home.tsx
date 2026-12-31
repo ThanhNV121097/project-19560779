@@ -1,26 +1,76 @@
-import { T, useContent } from "../editable";
-import ContactForm from "../components/ContactForm";
+import { Link } from "react-router-dom";
+import { T, useList } from "../editable";
+import { SplitHeading } from "../motion";
+import { useSession } from "../lib/session";
+import BoardPreview from "../components/BoardPreview";
+import Icon, { type IconName } from "../components/Icon";
+import TeamCard from "../components/TeamCard";
 
-/**
- * The home page. Every other page goes beside it in src/pages/, one file each.
- *
- * The hero's button and the header's both point at `nav.cta.href`, and the
- * section that answers it is below with that id on it. The scaffold used to
- * ship `href="#contact"` with no element of that id anywhere — a dead link in
- * the one thing a visitor is asked to press — and a design that moved contact
- * onto a page of its own kept the dead anchor. A link to #something with no
- * #something is now a walk defect (dead-anchor), so neither can ship again.
- */
+const STEPS: [IconName, string][] = [["edit", "bg-accent-soft"], ["list", "bg-sun-soft"], ["done", "bg-mint-soft"]];
+
 export default function Home() {
-  const cta = useContent("nav.cta.href") || "#contact";
+  const session = useSession();
+  const points = useList<string>("pages.home.points");
+  const steps = useList<{ title: string; line: string }>("pages.home.steps");
+  const own = session?.role === "driver" ? "/my-orders" : "/today";
+  const primary = "inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink shadow-card";
   return (
     <>
-      <T k="hero.headline" as="h1" className="text-[length:var(--size-h1)] leading-[1.05] max-w-[16ch]" />
-      <T k="hero.sub" as="p" className="mt-6 text-xl text-ink-soft max-w-[48ch]" />
-      <T k="hero.cta.label" as="a" href={cta} className="mt-10 inline-block rounded bg-accent px-6 py-3 text-accent-ink" />
-      <section id={cta.startsWith("#") ? cta.slice(1) : "contact"} className="mt-24 border-t border-line pt-16">
-        <T k="contact.heading" as="h2" className="text-[length:var(--size-h2)]" />
-        <ContactForm className="mt-8 max-w-[40rem]" />
+      <section className="relative overflow-x-clip">
+        <div className="mx-auto grid max-w-page gap-12 px-[var(--gutter)] pb-20 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:pb-16 lg:pt-0">
+          {/* Above the circle, which reaches up over this column once the two stack. */}
+          <div className="relative z-10">
+            <SplitHeading k="pages.home.headline" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
+            <T k="pages.home.lede" as="p" className="mt-4 max-w-[36ch] text-ink-soft" />
+            <ul className="mt-6 flex flex-col gap-2.5">
+              {points.map((_, i) => (
+                <li key={i} className="flex items-center gap-3 text-sm font-semibold">
+                  <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent"><Icon name="check" size={12} /></span>
+                  <T k={`pages.home.points.${i}`} />
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {session ? (
+                <Link to={own} data-magnetic="" data-testid="home-primary" className={primary}>
+                  <Icon name="dashboard" size={16} />
+                  <T k="pages.home.openBoard" />
+                </Link>
+              ) : (
+                <>
+                  <Link to="/sign-in" data-magnetic="" data-testid="home-primary" className={primary}>
+                    <Icon name="login" size={16} />
+                    <T k="pages.home.signIn" />
+                  </Link>
+                  <Link to="/sign-up" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-6 py-3 text-sm font-medium transition-colors hover:border-accent">
+                    <Icon name="plus" size={16} />
+                    <T k="pages.home.createAccount" />
+                  </Link>
+                </>
+              )}
+            </div>
+            {session?.role === "manager" && <TeamCard />}
+          </div>
+          <div className="relative min-w-0 lg:-mr-8">
+            <div data-parallax="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-[21rem] -mt-[21rem] size-[42rem] rounded-full bg-circle lg:-ml-[17rem]" />
+            <div className="relative sm:pb-12">
+              <BoardPreview />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-page px-[var(--gutter)] py-16 lg:py-24">
+        <T k="pages.home.stepsTitle" as="h2" className="text-[length:var(--size-h2)] leading-tight" />
+        <ol className="mt-10 grid gap-4 md:grid-cols-[1fr_1fr_1.15fr]">
+          {steps.map((_, i) => (
+            <li key={i} className={`rounded p-6 ${STEPS[i % 3][1]}`}>
+              <span className="inline-flex size-10 items-center justify-center rounded-full bg-surface"><Icon name={STEPS[i % 3][0]} size={18} /></span>
+              <T k={`pages.home.steps.${i}.title`} as="h3" className="mt-4 text-[length:var(--size-h3)] leading-snug" />
+              <T k={`pages.home.steps.${i}.line`} as="p" className="mt-2 max-w-[36ch] text-sm text-ink-soft" />
+            </li>
+          ))}
+        </ol>
       </section>
     </>
   );
