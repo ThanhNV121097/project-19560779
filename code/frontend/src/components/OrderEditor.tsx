@@ -8,9 +8,10 @@ import OrderFields, {
 } from "./OrderFields";
 
 /** One order's fields on its own page, with the Save that writes them. */
-export default function OrderEditor({ item, drivers }: {
+export default function OrderEditor({ item, drivers, onDelete }: {
   item: Order;
   drivers: readonly Account[];
+  onDelete: () => void;
 }) {
   const words = useContent<Record<string, string>>("pages.order");
   const status = useContent<Record<string, string>>("status");
@@ -40,7 +41,12 @@ export default function OrderEditor({ item, drivers }: {
   return (
     <form noValidate onSubmit={(e) => void save(e)} className="grid gap-4">
       <PageHeader title={item.code}
-        actions={<Button kind="primary" type="submit" icon="check">{words.save}</Button>} />
+        actions={(
+          <>
+            <Button kind="danger" type="button" icon="remove" data-testid="delete-order" onClick={onDelete}>{words.delete}</Button>
+            <Button kind="primary" type="submit" icon="check">{words.save}</Button>
+          </>
+        )} />
       {saved && <Notice tone="done" onClose={() => setSaved(false)}>{words.saved}</Notice>}
       {failed && <Notice tone="alert" onClose={() => setFailed("")}>{failed}</Notice>}
       <Panel>
