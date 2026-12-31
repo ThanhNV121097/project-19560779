@@ -83,7 +83,7 @@ export default function ListPage({
   const specs = fields ?? fieldsOf(collection);
   const where: Record<string, Filter | undefined> = {};
   for (const f of filters) where[f.key] = t.get(f.key);
-  const { items, total, pages, page, loading } = useCollection(collection, {
+  const { items, total, pages, page, loading, error } = useCollection(collection, {
     page: t.page, pageSize: t.size, sort: t.sort, q: t.q, where,
   });
 
@@ -99,6 +99,7 @@ export default function ListPage({
     <DashboardLayout title={title} nav={nav} brand={brand} actions={<>{actions}{addButton}</>}>
       {children}
       <Failed text={failed} onClose={() => setFailed("")} />
+      {error && <Notice tone="alert">{error.message}</Notice>}
       {(search || filters.length > 0) && (
         <TableFilters onClear={t.filtering ? t.clear : undefined}>
           {search && <SearchBox value={t.q} onChange={t.setQ} placeholder={searchPlaceholder} />}
