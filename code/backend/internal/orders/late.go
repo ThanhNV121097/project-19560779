@@ -1,5 +1,6 @@
 // Package orders owns the order's wire shape (view.go), the one late rule
-// (late.go) and the driver's reads and writes (driver.go).
+// (late.go), the driver's reads and writes (driver.go) and the manager's list,
+// record, create, update and CSV export.
 package orders
 
 import (

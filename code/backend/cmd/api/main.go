@@ -71,6 +71,7 @@ func run() error {
 		Addr:              ":" + port(os.Getenv),
 		Handler: apikit.RequestID(apikit.PathGuard(routes(pool.Ping,
 			accounts.Mount,
+			orders.New(pool).Mount,
 			func(mux *http.ServeMux) { demo.Mount(mux, pool, auth.RequireRole("manager")) },
 			func(mux *http.ServeMux) { board.Mount(mux, pool, auth.RequireRole("manager"), nil) },
 			orders.NewDriver(pool, nil).Mount,

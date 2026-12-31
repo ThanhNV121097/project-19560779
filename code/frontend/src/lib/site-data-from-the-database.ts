@@ -114,6 +114,30 @@ export function request<T>(method: string, path: string, opts: Options = {}): Pr
   return track(send<T>(method, path, opts));
 }
 
+/** A file the server answers with: its bytes untouched (a CSV's byte-order mark must survive), its name and its row count. */
+export interface Download {
+  blob: Blob;
+  filename: string;
+  rows: number;
+}
+
+/** GET <path> as a file, with the session and the same error mapping as request(). */
+export function download(path: string): Promise<Download> {
+  return track(
+    (async () => {
+      let res: Response;
+      try {
+        res = await fetch(`${base}/v1/${path}`, { credentials: "include" });
+      } catch {
+        throw new ApiError(UNREACHABLE, 0, "UNREACHABLE");
+      }
+      if (!res.ok) throw await failure(res);
+      const named = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "");
+      return { blob: await res.blob(), filename: named?.[1] ?? "download.csv", rows: Number(res.headers.get("X-Row-Count")) || 0 };
+    })(),
+  );
+}
+
 function addFilter(params: URLSearchParams, field: string, filter: Filter | undefined) {
   if (filter === undefined || filter === "") return;
   if (Array.isArray(filter)) {

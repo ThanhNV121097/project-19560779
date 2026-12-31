@@ -11,8 +11,6 @@ var fixture = Rules{GraceMinutes: 10, CutoffMin: 18 * 60}
 
 func mins(h, m int) int { return h*60 + m }
 
-func ptr(n int) *int { return &n }
-
 const today = "2026-12-31"
 
 func TestEvaluate(t *testing.T) {

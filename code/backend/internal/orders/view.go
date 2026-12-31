@@ -7,6 +7,13 @@ import (
 	"github.com/ThanhNV121097/project-19560779/backend/internal/bizclock"
 )
 
+// The three states an order is stored in; the server alone moves it.
+const (
+	StatusWaiting   = "waiting"
+	StatusAssigned  = "assigned"
+	StatusDelivered = "delivered"
+)
+
 // Moment is one request's reading of the rule and the clock, so a list never
 // mixes two instants.
 type Moment struct {
@@ -90,7 +97,7 @@ func (m Moment) View(r Row) Order {
 		Date: r.Date, Status: r.Status, Late: "ok", Items: r.Items, Notes: r.Notes,
 		UpdatedAt: r.UpdatedAt,
 	}
-	if r.Status == "delivered" {
+	if r.Status == StatusDelivered {
 		if r.DeliveredLate {
 			o.Late = "overdue"
 		}
