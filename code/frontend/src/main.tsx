@@ -8,14 +8,8 @@ import { PageViews } from "./site";
 import ScrollToTop from "./lib/scroll";
 import { firstRendered } from "./lib/first-data";
 import { RouteTitle } from "./seo";
-import { signIn } from "./lib/session";
 
 installEditor();
-
-// REVIEW PEEK ONLY, never merge: ?as=manager|driver signs in so screenshots can see gated pages.
-const as = new URLSearchParams(window.location.search).get("as");
-if (as === "manager") signIn("mira@example.com", "Mira", "manager");
-if (as === "driver") signIn("priya@example.com", "Priya Nair", "driver");
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
