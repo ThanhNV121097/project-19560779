@@ -19,7 +19,12 @@ export default function Settings() {
       nav={nav}
       brand={<Logo />}
       values={item ?? {}}
-      onSave={(values) => void saveRecord("settings", { ...values, id: "rules" } as Row)}
+      onSave={(values) => saveRecord("settings", {
+        id: "rules",
+        graceMinutes: Number(values.graceMinutes),
+        dayCutoff: values.dayCutoff,
+        orderIntake: values.orderIntake ?? "",
+      } as Row)}
       groups={[
         {
           title: words.lateGroup,
