@@ -29,6 +29,8 @@ export default function Orders() {
   const t = useTableQuery({ size: 20, sort: "-date" });
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
+  const [deleting, setDeleting] = useState<Row | null>(null);
+  const record = useContent<Record<string, string>>("pages.order");
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState("");
   const drivers = useCollection<Account>("accounts", { where: { role: "driver" }, pageSize: 100 }).items;
@@ -107,26 +109,6 @@ export default function Orders() {
 
       <DataTable<Row>
         columns={columns}
-<<<<<<< refs/heads/feature/order-record-delete-and-delivery-panel-ui
-        searchPlaceholder={words.search}
-        rowHref={(r) => `/orders/${r.id}`}
-        add={false}
-        removeDialog={(p) => (
-          <DeleteOrderDialog row={p.row} onClose={p.onClose}
-            onDone={() => { p.onDone(); setNote(`${String(p.row.code)} ${words.deleted}`); }} />
-        )}
-        filters={[
-          { key: "date", label: words.day, options: days.map((d) => [d, dayNames[d] ?? formatDate(d, "medium")] as const) },
-          { key: "status", label: words.status, options: [["waiting", status.waiting], ["assigned", status.assigned], ["delivered", status.delivered]] },
-          { key: "late", label: words.timing, options: [["overdue", status.late], ["ok", words.onTime]] },
-          { key: "driverId", label: words.driver, options: drivers.map((d) => [d.id, d.name] as const) },
-        ]}
-        actions={(
-          <>
-            <Button icon="download" onClick={exportAll}>{words.exportAll}</Button>
-            <Button kind="primary" icon="plus" data-testid="new-order" onClick={() => setAdding(true)}>{words.newOrder}</Button>
-          </>
-=======
         rows={shown.items as unknown as Row[]}
         rowKey={(r) => r.id}
         total={shown.total}
@@ -142,20 +124,28 @@ export default function Orders() {
         href={(r) => `/orders/${r.id}`}
         onExport={() => void download({ page: shown.page, size: t.size })}
         exportLabel={`${words.exportThese} ${shown.items.length}`}
-        actions={(row) => <RowMenu items={[{ label: words.edit, onClick: () => setEditing(row as unknown as Order) }]} />}
+        actions={(row) => (
+          <RowMenu items={[
+            { label: words.edit, onClick: () => setEditing(row as unknown as Order) },
+            { label: record.delete, danger: true, onClick: () => setDeleting(row) },
+          ]} />
+        )}
         empty={(
           <Empty
             title={t.filtering ? words.noMatch : words.empty}
             note={t.filtering ? words.noMatchNote : undefined}
             action={t.filtering ? <Button onClick={t.clear}>{words.clear}</Button> : newOrder}
           />
->>>>>>> refs/heads/main
         )}
       />
 
       {adding && (
         <NewOrderDialog drivers={drivers} onClose={() => setAdding(false)}
           onSaved={(code) => { setAdding(false); setNote(`${code} ${words.added}`); }} />
+      )}
+      {deleting && (
+        <DeleteOrderDialog row={deleting} onClose={() => setDeleting(null)}
+          onDone={() => { setNote(`${String(deleting.code)} ${words.deleted}`); setDeleting(null); }} />
       )}
       {editing && (
         <EditOrderDialog key={editing.id} order={editing} drivers={drivers}
