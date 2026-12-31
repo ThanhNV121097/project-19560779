@@ -56,8 +56,8 @@ Traces: SC-3 (AUTH-001 AC-3); contract §3.2
 Check: fetch_url
 
 **Scenario**: The sign-up boundary values are accepted: name 60, email 100, password 100 characters
-**Given**: no account exists with the email made of the local part "b" repeated to fill 100 characters in total, ending "@example.com" and including "{{unique}}"
-**When**: `POST /v1/auth/sign-up` is sent with a name of 60 characters, that email of 100 characters, and a password of 100 characters
+**Given**: no account exists with an email of exactly 100 characters, built as a local part of letters followed by "{{unique}}@example.com" and padded with letters so the total is 100 characters
+**When**: `POST /v1/auth/sign-up` is sent with a name of exactly 60 characters, that 100-character email, and a password of exactly 100 characters
 **Then**: the answer is 201 and the stored name is the 60 characters unchanged
 Traces: SC-8 (AUTH-001 AC-8, boundary)
 Check: fetch_url
