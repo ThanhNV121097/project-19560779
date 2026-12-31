@@ -60,12 +60,13 @@ describe("App", () => {
 
   it("draws /team from the accounts the server answers", async () => {
     const asked: string[] = [];
-    vi.stubGlobal("fetch", (url: string) => {
+    const real = globalThis.fetch;
+    globalThis.fetch = ((url: string) => {
       asked.push(String(url));
       if (!String(url).includes("/v1/accounts")) return Promise.resolve(new Response("{}", { status: 401 }));
       const items = [{ id: "a1", name: "Server Sam", email: "sam@example.com", role: "manager" }];
       return Promise.resolve(new Response(JSON.stringify({ items, total: 1, page: 1, limit: 20 }), { status: 200 }));
-    });
+    }) as typeof fetch;
     try {
       manager();
       open("/team");
@@ -73,7 +74,7 @@ describe("App", () => {
       expect(asked.some((u) => u.includes("/v1/accounts?"))).toBe(true);
       expect(screen.queryByText(/Priya Nair/)).not.toBeInTheDocument();
     } finally {
-      vi.unstubAllGlobals();
+      globalThis.fetch = real;
     }
   });
 
