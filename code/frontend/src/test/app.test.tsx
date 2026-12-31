@@ -85,8 +85,9 @@ describe("App", () => {
     fireEvent.click(await control("assign-ord-1211"));
     fireEvent.click(await control("assign-ord-1211-list-priya-nair"));
     expect((await screen.findByTestId("assigned-note")).textContent).toContain("#1211");
-    expect(document.getElementById("assign-ord-1211")).toBeNull();
-  });
+    // The order leaves the queue once the save lands and the list is read again.
+    await vi.waitFor(() => expect(document.getElementById("assign-ord-1211")).toBeNull(), { timeout: 8000 });
+  }, 20000);
 
   it("keeps the assign list open while the list scrolls", async () => {
     manager();
