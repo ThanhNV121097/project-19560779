@@ -56,7 +56,7 @@ No decision above was left as a default: each had a named alternative the SRS ru
 - **Handler** = `RequestID(PathGuard(mux))`. `GET /healthz` is `apikit.Health(pool.Ping)`: 200 `{"status":"ok"}` only after migrations ran.
 - **Time**: the server is UTC, the business is `BUSINESS_TIMEZONE` (default `Asia/Ho_Chi_Minh`). Use `bizclock.Now/Today/Day/At`; never `time.Now()` or SQL `now()`/`current_date` for a business day. Moments leave the API as RFC 3339 with offset. Tests pin the clock with `BUSINESS_NOW`.
 - **Passwords**: `password.Hash` / `password.Check` only; never in a response or a log.
-- **Rate limits**: `ratelimit.New` wraps unauthenticated writes only — sign-up 10/hour, sign-in its own limiter. No route behind a session is limited.
+- **Rate limits**: `internal/limits` holds `SignUp` (10/hour) and `SignIn` (20/hour, its own allowance); wrap the two public writes with them. No route behind a session is limited — orders are manager-only, so there is no public order write.
 - **Migrations**: new file per change, `YYYYMMDDHHMMSS_<snake_name>.up.sql` + `.down.sql`; never edit an applied file. A file with `CREATE INDEX CONCURRENTLY` holds that one statement alone (runs outside a transaction).
 - **Naming**: Go packages lower-case singular; SQL `snake_case` plural tables; JSON keys as `src/data/schema.json` names them (`driverId`, `dueBy`, `updated_at`) — the API adapts the columns, not the frontend.
 - **SQL**: parameters only (`$1`); identifiers from a whitelist built from the schema, never from the request. golangci (`.golangci.yml`) rejects `Sprintf` SQL.
