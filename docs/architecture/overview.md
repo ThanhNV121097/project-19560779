@@ -44,7 +44,7 @@ Stories add packages beside these, one per concern: `internal/auth` (sessions, m
 | Counts | Always `GROUP BY` in SQL (board, report) | Counting in Go over a page: REP-001.4 requires 150 orders to count as 150. |
 | Roles | `manager` / `driver` enforced in the API by middleware, then again in the SQL (`WHERE driver_id = session account`) | Filtering in the browser: AUTH-004 says a driver never receives another's order. |
 | Order code | Allocated inside the insert transaction under a transaction-scoped advisory lock: `#` + (highest number + 1), starting `#1001` | Preview code reserved at dialog open: ORD-003.3 says never reserved. |
-| Accent-insensitive search | `unaccent` extension (baseline migration `20260101000000_extensions`) with `ILIKE` | Python-style normalisation in Go: cannot page or count in the database. |
+| Accent-insensitive search | `unaccent` extension (baseline migration `20260101000000_extensions`) with `ILIKE` | Normalising text in Go: cannot page or count in the database. |
 | CSV | Quoted, UTF-8 BOM, `=`/`+`/`-`/`@` prefixed with `'` | Plain `encoding/csv` output: ORD-002.4. |
 
 No decision above was left as a default: each had a named alternative the SRS rules out.
