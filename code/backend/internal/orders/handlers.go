@@ -33,7 +33,6 @@ func New(pool *pgxpool.Pool) *Service { return &Service{pool: pool, clock: bizcl
 // GET /v1/orders/{id} is one handler with both arms and lives in driver.go.
 func (s *Service) Mount(mux *http.ServeMux) {
 	manager := auth.RequireRole(auth.RoleManager)
-	anyone := auth.RequireRole()
 	mux.Handle("GET /v1/orders", manager(http.HandlerFunc(s.list)))
 	mux.Handle("GET /v1/orders/dates", manager(http.HandlerFunc(s.dates)))
 	mux.Handle("GET /v1/orders/next-code", manager(http.HandlerFunc(s.nextCode)))
