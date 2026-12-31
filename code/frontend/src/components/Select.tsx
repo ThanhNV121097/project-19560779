@@ -18,8 +18,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
  *
  * WHAT IT IS. A button that says the chosen option, and a listbox under it.
  * The keyboard works the way a listbox is expected to (arrows, Home, End,
- * Enter, Escape, type-ahead), the open list closes on an outside click or when
- * the page moves it, and the button carries the combobox roles a screen reader needs.
+ * Enter, Escape, type-ahead), the open list closes on an outside click, and the
+ * button carries the combobox roles a screen reader needs.
  *
  * WHAT IT IS NOT. It does not reach for a portal, a popper or a focus trap:
  * a site's select sits in the flow of its own section, and a dependency per
@@ -68,24 +68,16 @@ export default function Select({
     setUp(open && !!at && at.bottom + tall > window.innerHeight && at.top > tall);
   }, [open]);
 
-  // Closing: an outside click, the page moving the button, or Escape. The list's
-  // own scrolling, and a late scroll event from bringing the button into view,
-  // leave the button where it was and the list open.
+  // Never closed by scrolling: the list lies inside the button's own box and
+  // moves with it, and closing it there loses the press on an option.
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
-    const at = box.current?.getBoundingClientRect();
-    const shut = () => {
-      const now = box.current?.getBoundingClientRect();
-      if (at && now && (Math.abs(now.top - at.top) > 4 || Math.abs(now.left - at.left) > 4)) setOpen(false);
-    };
     document.addEventListener("pointerdown", away);
-    window.addEventListener("scroll", shut, true);
     return () => {
       document.removeEventListener("pointerdown", away);
-      window.removeEventListener("scroll", shut, true);
     };
   }, [open]);
 
