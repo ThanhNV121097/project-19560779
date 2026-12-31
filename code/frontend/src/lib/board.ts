@@ -55,6 +55,9 @@ export function saveOrder(order: Order) {
   return saveRecord("orders", order as unknown as Row);
 }
 
+/** The words after a late count: "1 past its time", "2 past their time". */
+export const lateWords = (n: number) => (n === 1 ? "chips.late.lineOne" : "chips.late.line");
+
 /** "31 Dec" and "Thu", for a chart's axis. */
 export const shortDay = (day: string) => formatDate(day, "medium").replace(/\s\d{4}$/, "");
 export const weekday = (day: string) => formatDate(day, "long").slice(0, 3);
