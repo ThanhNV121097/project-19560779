@@ -6,7 +6,6 @@ import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import AccessNotice from "./components/AccessNotice";
 import BoardShell from "./components/BoardShell";
-import OrderKeeper from "./components/OrderKeeper";
 import PublicShell from "./components/PublicShell";
 import RequireRole from "./components/RequireRole";
 import MyOrders from "./pages/MyOrders";
@@ -30,7 +29,7 @@ export default function App() {
           <Route path="/today" element={<Today />} />
           <Route path="/report" element={<Suspense fallback={null}><Report /></Suspense>} />
         </Route>
-        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><OrderKeeper /><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
+        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderRecord />} />
           <Route path="/team" element={<Team />} />
