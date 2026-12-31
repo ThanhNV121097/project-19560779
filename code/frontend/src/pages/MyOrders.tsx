@@ -1,9 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { T, useContent } from "../editable";
-import { lateWords, saveOrder, useBoard, useMe } from "../lib/board";
+import { useStopSave } from "../hooks/useStopSave";
+import { lateWords, useBoard, useMe } from "../lib/board";
 import { useDemo } from "../lib/demo";
 import { formatDate } from "../lib/format";
-import { byDeadline, deliver, isLate, statusOf, undoDeliver, type Order } from "../lib/orders";
+import { sendDeliver, sendUndo } from "../lib/mock/driver-view-my-orders-and-mark-delivered";
+import { byDeadline, isLate, statusOf, type Order } from "../lib/orders";
 import { signOut, useSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import Avatar from "../components/Avatar";
@@ -15,7 +17,8 @@ import NoticeChip from "../components/NoticeChip";
 import StatusTag from "../components/StatusTag";
 
 const small = "text-[length:var(--size-small)] text-ink-soft";
-const quiet = "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium hover:border-accent";
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const quiet = `inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium hover:border-accent disabled:pointer-events-none disabled:opacity-50 ${focus}`;
 
 /** The driver's phone: their own stops only, the next one large, one button to mark it delivered. */
 export default function MyOrders() {
@@ -36,7 +39,11 @@ export default function MyOrders() {
   const done = mine.filter((o) => statusOf(o) === "delivered").sort(byDeadline(rules));
   const left = mine.length - done.length;
   const late = mine.filter((o) => statusOf(o) !== "delivered" && isLate(o, rules, now)).length;
-  const mark = (o: Order) => void saveOrder(deliver(o, rules, now));
+  const save = useStopSave();
+  const mark = (o: Order) => save.run(o.id, () => sendDeliver(o, rules, now));
+  const undo = (o: Order) => save.run(o.id, () => sendUndo(o, rules, now));
+  const label = (o: Order, word: string) => `${save.saving(o.id) ? words.saving : word} ${o.code}`;
+  const failure = (o: Order, tone: string) => save.failed === o.id && <p role="alert" className={`mt-2 w-full text-[length:var(--size-small)] ${tone}`}>{words.notSaved}</p>;
   const by = (o: Order) => (o.dueBy ? `${words.by} ${o.dueBy}` : words.anyTime);
 
   return (
@@ -47,13 +54,14 @@ export default function MyOrders() {
           <Avatar name={me?.name ?? session?.name ?? ""} />
           <span className="hidden min-w-0 break-all text-sm font-medium sm:line-clamp-1">{me?.name ?? session?.name}</span>
           <button type="button" aria-label={out} title={out} onClick={() => { signOut(); navigate("/"); }}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-wash hover:text-ink">
+            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-wash hover:text-ink ${focus}`}>
             <Icon name="logout" size={18} />
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 pb-16 pt-2">
+      <main aria-busy={loading} className="mx-auto max-w-5xl px-5 pb-16 pt-2">
+        <p role="status" aria-live="polite" className="sr-only">{save.anySaving ? words.saving : ""}</p>
         <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
           <div className="min-w-0">
             <h1 data-testid="mine-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.mine.heading" /></h1>
@@ -90,10 +98,12 @@ export default function MyOrders() {
                 {next.notes && <p className="mt-3 break-words rounded-sm bg-deep-ink/10 px-3 py-2 text-sm">{next.notes}</p>}
                 <div className="mt-3"><StatusTag order={next} rules={rules} now={now} /></div>
                 <button type="button" data-testid="deliver-next" data-magnetic="" onClick={() => mark(next)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-surface px-6 py-3.5 text-base font-semibold text-deep">
+                  disabled={save.saving(next.id)} aria-busy={save.saving(next.id)} aria-label={label(next, words.mark)}
+                  className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-surface px-6 py-3.5 text-base font-semibold text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-ink disabled:pointer-events-none disabled:opacity-50">
                   <Icon name="done" size={19} />
-                  <T k="pages.mine.mark" />
+                  {save.saving(next.id) ? words.saving : words.mark}
                 </button>
+                {failure(next, "text-deep-ink")}
               </DeepCard>
             ) : (
               !loading && <DeepCard title={<T k={mine.length ? "pages.mine.allDone" : "pages.mine.none"} />} />
@@ -112,10 +122,11 @@ export default function MyOrders() {
                         <p className={`break-words ${small}`}>{o.address}</p>
                         <p className={`tabular-nums ${small}`}>{by(o)}</p>
                       </div>
-                      <button type="button" onClick={() => mark(o)} aria-label={`${words.mark} ${o.code}`} className={quiet}>
+                      <button type="button" onClick={() => mark(o)} disabled={save.saving(o.id)} aria-busy={save.saving(o.id)} aria-label={label(o, words.mark)} className={quiet}>
                         <Icon name="done" size={16} />
-                        <T k="pages.mine.mark" />
+                        {save.saving(o.id) ? words.saving : words.mark}
                       </button>
+                      {failure(o, "text-danger")}
                     </li>
                   ))}
                 </ul>
@@ -132,10 +143,11 @@ export default function MyOrders() {
                         <p className={`break-words ${small}`}>{o.address}</p>
                       </div>
                       <StatusTag order={o} rules={rules} now={now} />
-                      <button type="button" onClick={() => void saveOrder(undoDeliver(o, rules, now))} aria-label={`${words.undo} ${o.code}`} className={quiet}>
+                      <button type="button" onClick={() => undo(o)} disabled={save.saving(o.id)} aria-busy={save.saving(o.id)} aria-label={label(o, words.undo)} className={quiet}>
                         <Icon name="returns" size={15} />
-                        <T k="pages.mine.undo" />
+                        {save.saving(o.id) ? words.saving : words.undo}
                       </button>
+                      {failure(o, "text-danger")}
                     </li>
                   ))}
                 </ul>
