@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { T, useContent } from "../editable";
 import { formatDate } from "../lib/format";
 import { exportWeekly, useWeeklyReport, type Week, type WeeklyReport } from "../lib/mock/weekly-report-totals-charts-and-export";
@@ -49,13 +49,25 @@ export default function Report({ initial }: { initial?: WeeklyReport }) {
   const [done, setDone] = useState("");
   // A phone has no room for five columns; a tablet has.
   const phone = useIsMobile();
-  const week: Week = t.get("week") === "last" ? "last" : "this";
+  const [params, setParams] = useSearchParams();
+  const week: Week = params.get("week") === "last" ? "last" : "this";
   const live = useWeeklyReport(week);
   const report = live ?? (initial?.week === week ? initial : undefined);
   const rows = report ? rowsOf(report, words.noDriver, t.q, t.sort) : [];
 
   function exportWeek() {
-    if (report) setDone(`${exportWeekly(report, { ...words, orders: words.total } as never)} ${words.downloaded}`);
+    if (!report) return;
+    const labels = { name: words.name, orders: words.total, delivered: words.delivered, late: words.late, onTime: words.onTime, noDriver: words.noDriver, all: words.all };
+    setDone(`${exportWeekly(report, labels)} ${words.downloaded}`);
+  }
+
+  // A pushed entry, not a replaced one, so Back returns to the week chosen before.
+  function choose(next: Week) {
+    const query = new URLSearchParams(params);
+    if (next === "last") query.set("week", "last");
+    else query.delete("week");
+    setParams(query);
+    setDone("");
   }
 
   const columns: Column<Row>[] = [
@@ -83,7 +95,7 @@ export default function Report({ initial }: { initial?: WeeklyReport }) {
         </div>
         <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
           {(["this", "last"] as const).map((w) => (
-            <button key={w} type="button" aria-pressed={week === w} onClick={() => { t.set("week", w === "last" ? "last" : ""); setDone(""); }} className={pill(week === w)}>
+            <button key={w} type="button" aria-pressed={week === w} onClick={() => choose(w)} className={pill(week === w)}>
               <Icon name="date" size={15} />
               <T k={w === "last" ? "pages.report.lastWeek" : "pages.report.thisWeek"} />
             </button>
