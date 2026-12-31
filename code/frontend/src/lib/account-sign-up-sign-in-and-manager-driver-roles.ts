@@ -14,13 +14,18 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly detail: string;
+  /** The field a 422 names, and what the server said about it. */
+  readonly field: string;
+  readonly reason: string;
 
-  constructor(status: number, code: string, message: string, detail = "") {
+  constructor(status: number, code: string, message: string, detail = "", field = "", reason = "") {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.detail = detail;
+    this.field = field;
+    this.reason = reason;
   }
 }
 
@@ -35,7 +40,7 @@ export interface ServerSession {
 export type SignInResult = { account: Account } | { error: "mismatch" };
 export type SignUpResult = { account: Account } | { error: "taken" };
 
-async function send(method: string, path: string, body?: unknown, keepalive = false): Promise<Response> {
+export async function send(method: string, path: string, body?: unknown, keepalive = false): Promise<Response> {
   try {
     return await fetch(`${apiBase}/v1${path}`, {
       method,
@@ -50,14 +55,15 @@ async function send(method: string, path: string, body?: unknown, keepalive = fa
 }
 
 interface Envelope {
-  error?: { code?: string; message?: string; details?: { code?: string }[] };
+  error?: { code?: string; message?: string; details?: { code?: string; field?: string; message?: string }[] };
 }
 
 /** The error the server's envelope describes; a body that is not one still gives a status. */
-async function failure(res: Response): Promise<ApiError> {
+export async function failure(res: Response): Promise<ApiError> {
   const body = (await res.json().catch(() => ({}))) as Envelope;
   const e = body.error;
-  return new ApiError(res.status, e?.code ?? "UNKNOWN", e?.message ?? `The server answered ${res.status}.`, e?.details?.[0]?.code ?? "");
+  const d = e?.details?.[0];
+  return new ApiError(res.status, e?.code ?? "UNKNOWN", e?.message ?? `The server answered ${res.status}.`, d?.code ?? "", d?.field ?? "", d?.message ?? "");
 }
 
 async function person(res: Response): Promise<Account> {
