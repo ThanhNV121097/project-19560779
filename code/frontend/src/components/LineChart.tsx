@@ -22,8 +22,8 @@ export default function LineChart({ points, compact = false }: { points: readonl
   // Every other label once there are too many to sit side by side.
   const every = points.length > 6 ? 2 : 1;
   return (
-    <div role="img" aria-label={label} className={compact ? "flex flex-1 flex-col text-ink-soft" : "text-ink-soft"}>
-      <div className={`flex gap-2 ${compact ? "min-h-24 flex-1" : "h-44 sm:h-56"}`}>
+    <div role="img" aria-label={label} className="text-ink-soft">
+      <div className={`flex gap-2 ${compact ? "h-40" : "h-44 sm:h-56"}`}>
         <div className={`flex w-5 shrink-0 flex-col justify-between text-right leading-none tabular-nums ${compact ? "text-[length:0.625rem]" : "text-[length:0.6875rem]"}`}>
           {ticks.map((t) => <span key={t}>{Math.round(t)}</span>)}
         </div>
