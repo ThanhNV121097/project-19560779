@@ -51,7 +51,7 @@ export default function Today() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 data-testid="today-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.today.heading" /></h1>
-          <p className="text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
+          <p className="mt-3 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <form role="search" onSubmit={find} className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
