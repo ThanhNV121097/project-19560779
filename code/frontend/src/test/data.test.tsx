@@ -119,7 +119,6 @@ describe("useCollection", () => {
     });
     await act(async () => { await saveRecord("orders", { id: "", code: "#1031" }); });
     await waitFor(() => expect(result.current.total).toBe(31));
-    await act(async () => { await deleteRecord("orders", "o31").catch(() => undefined); });
   });
 });
 
