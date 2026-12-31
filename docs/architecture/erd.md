@@ -443,3 +443,573 @@ The numeric gap at `…000400` is intentional and must not be filled: a version 
 
 None blocking. SC-19 (§1 row 7) needs PM/Test to align the story with the SRS; the build follows the SRS.
 
+
+<!-- story 3: Account sign-up, sign-in and manager/driver roles -->
+# ERD delta — Account sign-up, sign-in and manager/driver roles
+
+Plan item 3 · module `auth` · SRS `docs/auth/SRS.md` (AUTH-001..005) · Engine PostgreSQL 16.
+
+## 1. Schema changes
+
+**None.** `accounts` and `sessions` are defined by the merged ERD (§3.1, §3.2) and created by the data story's migrations 3 and 4. This story adds no table, column, constraint, index or trigger, and therefore **no migration file**. Everything below is how the code uses the existing schema, so Dev does not invent a column.
+
+Where this story's text and the merged ERD differ, the merged ERD stands:
+
+| # | Story / mock says | Merged ERD says (built) | Consequence |
+|---|---|---|---|
+| 1 | "a manager able to sign in" | `role = 'manager' AND password_hash IS NOT NULL` (ERD §3.1) | One definition, used by sign-up, the last-manager rule and delete. Demo manager Mira Okafor (`source='demo'`, no hash) does **not** count |
+| 2 | Mock ids are slugs (`priya-nair`) | `id uuid` | Pages must not compare ids with literals outside demo mode. `SignIn.tsx` picks its demo sample driver by `id === "priya-nair"`; that stays valid only in demo mode, where the mock rows still exist |
+| 3 | Mock account has no `updated_at` | `Account` shape carries `updated_at` | Additive for the frontend |
+| 4 | "own record opened through a signed cookie" (template wording) | No signing key exists; the cookie is an opaque token whose SHA-256 is in `sessions` | Nothing to sign; tests check the cookie against the table instead |
+
+## 2. How the code uses the schema
+
+### 2.1 Definitions
+
+- **Can sign in** = `password_hash IS NOT NULL`.
+- **Signable manager** = `role = 'manager' AND password_hash IS NOT NULL`.
+- Email is stored trimmed and lower-cased by the application; every comparison is `email = $1` against the lower-cased value, so `uq_accounts_email` is the single duplicate rule (a different-case duplicate is rejected before insert and by the unique index under a race).
+
+### 2.2 Queries (all parameterised)
+
+| # | Purpose | Statement shape | Index / cost |
+|---|---|---|---|
+| Q1 | Sign-in lookup | `SELECT id, name, email, role, password_hash FROM accounts WHERE email = $1` | `uq_accounts_email` |
+| Q2 | Create session | `INSERT INTO sessions (account_id, token_hash, expires_at) VALUES ($1, $2, now() + interval '14 days')` | `uq_sessions_token_hash` |
+| Q3 | Session lookup, every protected request | `SELECT a.id, a.name, a.email, a.role FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = $1 AND s.expires_at > now()` | `uq_sessions_token_hash`, then the account primary key. The role is read from `accounts` each time (AUTH-003.4) |
+| Q4 | Sign-out | `DELETE FROM sessions WHERE token_hash = $1` | `uq_sessions_token_hash`. Zero rows deleted is not an error |
+| Q5 | Purge, at sign-in only, best effort (a failure is logged and does not fail the sign-in) | `DELETE FROM sessions WHERE expires_at < now()` | `idx_sessions_expires_at` |
+| Q6 | "Is there a manager who can sign in" | `SELECT EXISTS (SELECT 1 FROM accounts WHERE role = 'manager' AND password_hash IS NOT NULL)` | seq scan, about 8 rows |
+| Q7 | Team list | `SELECT … FROM accounts WHERE ($q = '' OR unaccent(name) ILIKE unaccent($q_like) ESCAPE '\' OR unaccent(email) ILIKE unaccent($q_like) ESCAPE '\') AND (cardinality($roles) = 0 OR role = ANY($roles)) ORDER BY <whitelisted sort>, id LIMIT $n OFFSET $m` plus `SELECT count(*)` with the same `WHERE` | seq scan; the table is tiny. `$q_like` is `'%' || q || '%'` built in Go after escaping `\`, `%` and `_`. Search is on the `search` fields of the request (`name`, `email`), never on `password_hash` |
+| Q8 | Team record | `… FROM accounts WHERE id = $1` (a driver additionally `AND id = $session`) | primary key |
+| Q9 | Edit | `UPDATE accounts SET name = $2, email = $3, role = $4 WHERE id = $1 RETURNING …` (only fields present in the request change; `updated_at` moves by trigger) | primary key |
+| Q10 | Delete guards | `SELECT EXISTS (SELECT 1 FROM orders WHERE driver_id = $1)` then `DELETE FROM accounts WHERE id = $1` | `idx_orders_driver_id_date` |
+
+`password_hash` appears only in Q1 and the sign-up `INSERT`. No `SELECT` that feeds a response names it, and no struct that is encoded to JSON has a field for it (SC-7).
+
+### 2.3 Transactions and locks
+
+Both rule-bearing flows run in one transaction holding `pg_advisory_xact_lock(hashtext('accounts.roles'))` (merged ERD §3.1). The lock key is the same string everywhere so the three flows serialise against each other:
+
+| Flow | Inside the lock |
+|---|---|
+| Sign-up | Q6 → choose role → `INSERT INTO accounts` → Q2 for the first session → commit. A `23505` on `uq_accounts_email` rolls back and answers 409 `EMAIL_TAKEN`. The bcrypt hash is computed **before** the transaction opens so the lock is not held for the slow part |
+| Edit (`PUT`) | read the target `FOR UPDATE` → if the request changes role away from `manager` and the target is a signable manager and there is no other signable manager → 409 `LAST_MANAGER` → duplicate-email check (a `23505` is also mapped to 422 `ALREADY_USED`) → Q9 |
+| Delete | read the target `FOR UPDATE` (none → 404) → `SELF_DELETE` → `LAST_MANAGER` (target is a signable manager and no other exists) → `HAS_ORDERS` (Q10; a `23503` from `fk driver_id RESTRICT` is mapped to the same 409 as a backstop) → `DELETE` |
+
+"No other signable manager" is `SELECT EXISTS (SELECT 1 FROM accounts WHERE role = 'manager' AND password_hash IS NOT NULL AND id <> $target)`.
+
+Edge cases decided here:
+
+- Demoting or deleting a **non-signable** manager (the demo manager) is allowed: it cannot sign in, so it is not the last manager.
+- Promoting a demo member to manager is allowed and changes nothing for sign-in (no hash).
+- A manager demoting themself while another signable manager exists is allowed; their very next request is a driver's (role is read per request).
+- The merged ERD §9 open question (promoting a driver who still owns orders) stays open and unchanged: nothing is refused.
+
+## 3. Migration plan
+
+| Step | Forward | Backward | Safe on a populated table |
+|---|---|---|---|
+| none | — | — | The story needs the data story's migrations 3 and 4 applied; it adds no file. A deploy of this story over a populated database changes no schema |
+
+Data effects on deploy: none to existing rows. Existing sessions (none before this story) and the demo members (`password_hash NULL`) are unaffected; `source='demo'` members still cannot sign in.
+
+## 4. Open questions
+
+None blocking. Test authors need to know SC-5 ("no manager able to sign in") only holds on a database with no signable manager: that means `MANAGER_EMAIL` / `MANAGER_PASSWORD` unset (services §2.2, "Starting accounts") and the test database cleared of owner managers; with a starting manager every sign-up is a driver.
+
+
+<!-- story 4: Manager orders: add, edit and assign to drivers -->
+# ERD extension — Manager orders: add, edit and assign to drivers
+
+Story: `docs/orders/stories/manager-orders-add-edit-and-assign-to-drivers.md` · Requirements: ORD-001 to ORD-005 · Extends the `orders` entity (§3.3 of the project ERD); reads `accounts` (§3.1) and `settings` (§3.4).
+
+## 1. Result: no schema change
+
+No table, column, constraint, index or migration is added. Everything the story needs already exists on `orders`:
+
+| Need of the story | Where it already lives |
+|---|---|
+| Code, customer, address, items, notes limits (ORD-003.2, ORD-004.1) | `ck_orders_code_form`, `ck_orders_customer_length`, `ck_orders_address_length`, `ck_orders_items_length`, `ck_orders_notes_length`. The handler answers 422 first; the checks are the backstop |
+| Unique code (ORD-004.4) | `uq_orders_code`; a `23505` on that name is mapped to `422 ALREADY_USED` naming `code` |
+| Status decided only by the server (ORD-005.1-2) | `ck_orders_status_consistent` ties `status` to `driver_id` and `delivered_at`; the application writes `waiting` / `assigned` itself |
+| Table order, filters, paging (ORD-001) | `idx_orders_date`, `idx_orders_driver_id_date`, `idx_orders_delivered_at`, `idx_orders_updated_at`, `uq_orders_code` (queries in section 2) |
+| `deliveredOn` filter (ORD-001.5) | `idx_orders_delivered_at`, range cut by `bizclock` |
+| Driver name in the table and the CSV | `LEFT JOIN accounts` on `driver_id`; no copy of the name is stored |
+
+Rejected alternatives:
+
+- **A `code_number bigint` column** to make "highest code + 1" an index lookup. Already rejected in the project ERD (§3.3): a few dozen orders a day, a scan under the lock over 10,000 rows is milliseconds, and the manager can type any text as a code.
+- **A stored `late` column** so the Timing filter could use an index: stale a minute later (BOARD-001.9). The filter calls the board's `is_open_late(...)` instead.
+- **`pg_trgm` for the search**: the extension is not installed and 10,000 rows scan inside the 500 ms target (project ERD §3.3, "Not indexed").
+- **A `status` or `delivered_by` write path from this story**: the delivered state is reachable only through `deliver` (driver-view story).
+
+## 2. How the story uses the schema
+
+Every business day or minute is a parameter cut by `bizclock` and read once per request; SQL never calls `now()` or `current_date` for a business day. Per request that needs the late test the handler reads, once: `rules` (`grace_minutes`, `day_cutoff` as minute of day), `today`, `now_min`. SQL text is assembled from constant fragments plus `$n`; no identifier and no value comes from the request into the text (golangci rejects `Sprintf` SQL).
+
+### 2.1 Order list — `GET /v1/orders`
+
+Run in one `REPEATABLE READ, READ ONLY` transaction so `total` and `items` describe the same instant.
+
+```sql
+-- items
+SELECT o.id, o.code, o.customer, o.address, o.driver_id, a.name,
+       to_char(o.due_by, 'HH24:MI'), to_char(o.date, 'YYYY-MM-DD'),
+       o.status, o.delivered_late, o.items, o.notes, o.updated_at
+FROM orders o LEFT JOIN accounts a ON a.id = o.driver_id
+WHERE <conditions> ORDER BY <whitelisted sort>, o.id LIMIT $n OFFSET $m;
+
+-- total: same FROM and WHERE, no join needed unless a condition uses it
+SELECT count(*) FROM orders o WHERE <conditions>;
+```
+
+`<conditions>` is the AND of the filters present, each a fixed fragment:
+
+| Filter | Fragment | Index |
+|---|---|---|
+| `q` over `code`, `customer`, `address`, `items`, `notes` (any of the `search` fields) | `(unaccent(o.code) ILIKE unaccent($n) ESCAPE '\' OR unaccent(o.customer) ILIKE … OR …)`; `$n` is `'%' \|\| q \|\| '%'` built in Go after escaping `\`, `%`, `_` | none: scan, 10,000 rows is inside the target; `unaccent` is not immutable so no expression index |
+| `status` (repeatable) | `o.status = ANY($n::text[])` | none (low selectivity) |
+| `driverId` (repeatable) | `o.driver_id = ANY($n::uuid[])` | `idx_orders_driver_id_date` |
+| `late=overdue` | `((o.status <> 'delivered' AND is_open_late(o.date, o.due_by, $today::date, $now_min, $grace, $cutoff)) OR (o.status = 'delivered' AND o.delivered_late))` | scan of the filtered set |
+| `late=ok` | `NOT (` the fragment above `)` | same |
+| `date` | `o.date = $n::date` | `idx_orders_date` |
+| `date_from` / `date_to` | `o.date >= $n::date` / `o.date <= $n::date` | `idx_orders_date` |
+| `deliveredOn` | `o.delivered_at >= $start AND o.delivered_at < $next_start` (cut in the business zone with `time.Date(y, m, d, 0, 0, 0, 0, zone)`, not `+24h`) | `idx_orders_delivered_at` |
+| exact `code`, `customer`, `address`, `items`, `notes`, `dueBy` | `o.<column> = ANY($n::…[])` | `uq_orders_code` for `code` |
+
+`is_open_late` is the SQL function of the board design (`docs/architecture/erd/today-board-with-late-orders-flag-and-late-rule.md` §1.1). It is not redefined here.
+
+Sort whitelist (constant `ORDER BY` fragments, direction appended from a two-value switch). `id` is always the last key; `position` is unique so it makes `id` unreachable where it appears:
+
+| `sort` | Key | Why |
+|---|---|---|
+| `code` | `CASE WHEN o.code ~ '^#[0-9]{1,10}$' THEN substring(o.code from 2)::bigint END NULLS LAST, o.code` | `#999` before `#1001`: a text sort would put it after. A code that is not `#<number>` sorts last in both directions |
+| `customer`, `address` | `lower(unaccent(o.customer))`, then the raw column | "Pressing Customer twice" must give a stable, case-blind order |
+| `driverId` | `lower(unaccent(a.name)) NULLS LAST` | the driver's **name**, not the uuid; no driver last in both directions (ORD-001.2 shows a name) |
+| `dueBy` | `o.due_by NULLS LAST` | "Any time" last |
+| `status` | `CASE o.status WHEN 'waiting' THEN 1 WHEN 'assigned' THEN 2 ELSE 3 END` | workflow rank, not alphabet |
+| `date` | `o.date, o.position` | within one day the newest-added order is first when descending; a bare `id` tiebreak would be an arbitrary uuid order |
+| `updated_at` | `o.updated_at` | `idx_orders_updated_at` when it is the only key |
+| none | `o.position, o.id` | the project default (DATA-001.1) |
+
+A `page` past the end is `200` with `items: []` and the true `total`. Plan notes: the Orders screen opens at `sort=-date`, answered from `idx_orders_date` (backward) plus the `position` key; a search or the `late` filter scans the matching rows. 10,000 orders, p95 target 500 ms: a test seeds 10,000 rows.
+
+### 2.2 Day options, code preview
+
+```sql
+-- GET /v1/orders/dates
+SELECT to_char(date, 'YYYY-MM-DD') FROM orders GROUP BY date ORDER BY date DESC LIMIT 31;   -- idx_orders_date, backward
+
+-- GET /v1/orders/next-code (also the allocation read, below)
+SELECT COALESCE(max(substring(code from 2)::bigint), 1000) + 1
+FROM orders WHERE code ~ '^#[0-9]{1,10}$';
+```
+
+The regex counts only codes of at most **ten** digits, so the next code is at most `#` plus eleven digits, twelve characters, and can never break `ck_orders_code_form` (a manager may edit a code to `#99999999999`; that one is simply not counted). The preview takes no lock and reserves nothing (ORD-003.1).
+
+### 2.3 Create — one transaction, one lock order
+
+1. Validate every field that needs no database (400 / 422) before opening it.
+2. `BEGIN`; `SELECT pg_advisory_xact_lock(hashtext('orders.code'))` — **first**.
+3. If `driverId` is present: `SELECT role FROM accounts WHERE id = $1 FOR SHARE`; no row or role `manager` → `422 NOT_A_DRIVER` naming `driverId`, rollback. `FOR SHARE` keeps the account from being deleted before the commit.
+4. Allocate with the statement of 2.2 and `INSERT INTO orders (code, customer, address, driver_id, due_by, date, status, items, notes) VALUES ('#' || $next, …, CASE WHEN $driver IS NULL THEN 'waiting' ELSE 'assigned' END, …) RETURNING id`; `source` takes its default `owner`, `delivered_at` stays NULL, `delivered_late` false.
+5. Re-read the row with the list's `SELECT … WHERE o.id = $1` (this gives `driver_name`), `COMMIT`.
+
+Two dialogs that both previewed `#1211` (SC-30): the second `INSERT` waits at step 2 for the first commit, reads `#1211` as the highest, and takes `#1212`. `uq_orders_code` is the backstop and is never hit by two creates.
+
+### 2.4 Update — one transaction, same lock order
+
+1. `BEGIN`. When the body carries a `code` key, take `pg_advisory_xact_lock(hashtext('orders.code'))` **before anything else**: a rename to `#1211` must not interleave with a create that just read `#1210` as the highest. The Orders screen always sends `code`, so every edit takes it; edits are a few dozen a day.
+2. `SELECT … FROM orders WHERE id = $1 FOR UPDATE` — no row: `404`, rollback.
+3. Pure field checks on the merged result (422, every wrong field listed).
+4. If `driverId` is present and non-null: `SELECT role FROM accounts WHERE id = $1 FOR SHARE` — not a driver: `422 NOT_A_DRIVER`.
+5. If the order is `delivered` and the requested driver differs from `driver_id` (null counts as different): `409 DELIVERED_LOCKED`, nothing written.
+6. If every resulting value equals the stored one: no `UPDATE` (so `updated_at` does not move and the "-updated_at" order is not disturbed); otherwise
+   `UPDATE orders SET code = $2, customer = $3, address = $4, driver_id = $5, due_by = $6, date = $7, items = $8, notes = $9, status = $10 WHERE id = $1` where `$10` is the old status for a delivered order, else `CASE WHEN driver_id IS NULL THEN 'waiting' ELSE 'assigned' END` decided in Go. `delivered_at`, `delivered_late` and `source` are never in the statement. A `23505` on `uq_orders_code` becomes `422 ALREADY_USED` naming `code`.
+7. Re-read with the list's `SELECT`, `COMMIT`.
+
+**Lock order, stated once** (it prevents a deadlock with demo clear and with deliver): advisory `orders.code` → order row → account share lock. Create takes advisory then account; update takes advisory (when `code` is sent) then order row then account; demo clear takes advisory, then deletes orders, then accounts; deliver and undo take the order row only. No path takes them in another order.
+
+### 2.5 Export — `GET /v1/orders/export`
+
+Same `WHERE` and `ORDER BY` as 2.1, in one `REPEATABLE READ, READ ONLY` transaction: first `SELECT count(*)` (for the `X-Row-Count` header, which must be written before the body), then the rows with the 2.1 `SELECT`, with `LIMIT/OFFSET` only when the request carries `page` and `limit`. Rows are written to the response as they are scanned, so memory does not grow with the file. The late column uses the same `View` code as the list, so the file and the screen cannot disagree.
+
+## 3. Migration plan
+
+| Step | Content | Safe on a populated table? |
+|---|---|---|
+| Forward | none — no DDL in this story | n/a |
+| Backward | none — nothing to undo | n/a |
+| Data | none; existing rows already satisfy every constraint the story relies on | n/a |
+
+Dependencies, not migrations: the `orders` and `accounts` tables (data story, migrations 3 and 7) and the SQL function `is_open_late` (migration `20260105000000_is_open_late`, owned by the board story). If this backend lands before the board's, Dev adds that file **byte for byte** from the board ERD §1.1 (up and down) after checking `code/backend/migrations/` does not already hold it; identical content added on two branches merges without a conflict, and the runner records the version once. Never a second function under another name.
+
+## 4. Consistency, privacy
+
+- The browser sends no time, no flag, no status: `status` is derived in the write statement from `driver_id`; `late` and `minutesPast` are computed on read; a body key `status`, `late`, `minutesPast`, `driverName`, `id`, `updated_at` is a read-only echo (services §2.5) and is not read.
+- Customer name and address are returned to a manager and, by `GET /v1/orders/{id}` and `/v1/me/stops`, to the assigned driver only. A driver session on the list, create, update, dates, next-code and export answers `403` before any query.
+- Concurrent saves of one order are serial (row lock): last write wins, the later `updated_at` shows it. Two creates never share a code (2.3).
+- No customer name, address or search text is logged (project services §7).
+
+## 5. Open questions
+
+None blocking. One conflict with a merged statement is decided in the services file (D1): the order **list** is manager-only (SC-11), which narrows the merged §3.12 line "a driver sees only their own orders" to the by-id read and `/v1/me/stops`.
+
+
+<!-- story 5: Order record: delete and delivery panel -->
+# ERD extension — Order record: delete and delivery panel
+
+Story: `docs/orders/stories/order-record-delete-and-delivery-panel.md` · Requirements: ORD-006, ORD-007 · Extends the `orders` entity (§3.3 of the project ERD).
+
+## 1. Result: no schema change
+
+This story adds no table, no column, no constraint and no index. Everything it needs already exists on `orders`:
+
+| Need of the story | Where it already lives |
+|---|---|
+| Refuse deleting a delivered order (ORD-006.2) | `orders.status = 'delivered'`; the rule is a condition on the delete statement, not a constraint (a constraint cannot veto a `DELETE` of one row by its own state) |
+| Nothing blocks deleting an open order | No table references `orders`: `orders` holds the only foreign key (`driver_id → accounts`), so there is no child row, no `ON DELETE` to choose and no cascade |
+| Manager's "Mark delivered" records the assigned driver (ORD-007.3, AC-7) | `orders.driver_id` is not written by deliver, so it stays the delivering driver; the manager's account id is stored nowhere (deliberately: the owner left audit out) |
+| Undo clears delivery time and delivered-late mark (ORD-007.3, AC-5) | `delivered_at = NULL`, `delivered_late = false`, `status = 'assigned'`, written in one `UPDATE`; `ck_orders_status_consistent` and `ck_orders_late_only_when_delivered` are evaluated on the finished row |
+| "N minutes past its time" (ORD-007.1) | Computed on read from `due_by`, `date`, `settings.day_cutoff` and the business clock; **no column** (a stored figure would be wrong a minute later) |
+
+Rejected alternatives:
+
+- **Soft delete** (`deleted_at`): the story rules it out, and every list, count and weekly `GROUP BY` would need `WHERE deleted_at IS NULL` forever. A hard delete of an open order loses nothing the weekly totals count, because only delivered orders are counted as delivered and they cannot be deleted.
+- **A `delivered_by uuid` column**: duplicates `driver_id`, which a delivered order cannot change (409 `DELIVERED_LOCKED`); already rejected by the driver-view design.
+- **A `minutes_past` column or view**: stale by definition.
+
+## 2. How the story uses the table
+
+### 2.1 Delete — one conditional statement, no transaction
+
+```sql
+DELETE FROM orders WHERE id = $1 AND status <> 'delivered' RETURNING id;
+```
+
+- A row came back → `204`.
+- No row → one follow-up `SELECT status FROM orders WHERE id = $1`: a row means it is delivered → `409 CONFLICT` (`DELIVERED_LOCKED`); no row → `404 NOT_FOUND`.
+
+Why one conditional statement rather than "read, then delete": under READ COMMITTED a `DELETE` that waits on a row lock re-checks its `WHERE` against the committed new version of the row. So a driver's deliver that commits between the manager's press and the delete makes the delete match nothing, and the order is never lost after it was delivered. The follow-up `SELECT` only chooses the message; if the row vanished or changed in between, the answer is still correct for the instant it is read (404, or 409).
+
+The deliver and undo statements of the driver-view design take `SELECT … FOR UPDATE` first, so a deliver arriving after a delete finds no row and answers 404.
+
+Index: the primary key (`orders_pkey`) serves the `WHERE id = $1`. A non-uuid path value never reaches SQL (404 from the handler).
+
+### 2.2 Manager deliver and undo
+
+Exactly the statements of the driver-view ERD §2.2 and §2.3; the only difference is the permission check on the locked row (manager: `driver_id IS NOT NULL`, else `409 NO_DRIVER`). One rule, written once in `internal/orders`.
+
+### 2.3 `minutesPast` (read path)
+
+Computed in Go by the shared order view builder (the one that already builds `late`), from the row, the `settings` row and `bizclock` — in whole minutes of the day, never `due_by + interval`:
+
+```
+open order, date = today, limit = mins(due_by)            when due_by IS NOT NULL
+                                 mins(day_cutoff)         when due_by IS NULL
+late  = now_min > limit + (grace_minutes if due_by IS NOT NULL else 0)
+minutesPast = now_min - limit        only when late; otherwise NULL
+```
+
+Grace decides whether the order is late; it is not subtracted from the figure (SC-11: due 10:00, now 10:25 → 25; SC-12: cut-off 18:00, now 18:25 → 25). An open late order dated before today, a delivered order, and an order that is not late all get `minutesPast: null` (SC-13). No query changes: the figure rides on the existing reads (`GET /v1/orders/{id}`, the list, `PUT`, `deliver`, `undo-delivery`, `/me/stops`, the board).
+
+## 3. Migration plan
+
+| Step | Content | Safe on a populated table? |
+|---|---|---|
+| Forward | none — no DDL | n/a |
+| Backward | none — nothing to undo | n/a |
+| Data | none. Existing delivered rows already satisfy the constraints the story relies on | n/a |
+
+The story ships as code only; it needs the `orders` and `settings` tables from the `data` story and nothing else.
+
+
+<!-- story 6: Today board with late orders flag and late rule -->
+# ERD extension — Today board with late orders flag and late rule
+
+Story: `docs/board/stories/today-board-with-late-orders-flag-and-late-rule.md` · Requirements: BOARD-001 … BOARD-005 · Extends `orders` (§3.3) and `settings` (§3.4) of the project ERD; reads `accounts` (§3.1).
+
+## 1. Result: no table, column, constraint or index change; one SQL function
+
+Everything the board stores already exists. The late flag of an open order stays **unstored** (ERD §1); `orders.delivered_late` is the stored verdict at delivery and is never rewritten by this story; `settings` already holds `grace_minutes`, `day_cutoff`, `order_intake` with their range and length checks.
+
+| Need of the story | Where it lives |
+|---|---|
+| Grace 0–240, cut-off a time, intake ≤ 80 (BOARD-005.2) | `ck_settings_grace_range`, `ck_settings_intake_length`, `day_cutoff time NOT NULL`. The handler answers 422 first; the constraints are the backstop |
+| "Rule cannot be added or deleted" (BOARD-005.4) | `ck_settings_single_row` plus the 405 of the API; no code path inserts or deletes the row after the seed |
+| Today's list: open orders dated ≤ today, delivered orders dated today or delivered today (BOARD-002.1) | `idx_orders_open_date` (open branch), `idx_orders_date` (date = today), `idx_orders_delivered_at` (delivery-day range) |
+| Charts and on-time rate by **order date** (BOARD-002.4–5, 7b) | `idx_orders_date`; `GROUP BY date` with `FILTER` |
+| Per-driver counts, idle drivers included (BOARD-002.3) | `accounts` read (`role = 'driver'`, about 8 rows) joined in Go to the day's orders; no query on `orders` by driver |
+| "+N min" (BOARD-001.8) | Computed in Go from the row, the rule and the minute clock; no column |
+
+### 1.1 The one addition: `is_open_late(...)` (SQL function, no table)
+
+The project already needs the late test **in SQL** in three places the contract names — the Orders `late` filter (§3.12), the board's two charts and the report's `late` counts (§3.24) — and a SQL string cannot be assembled with `Sprintf` here (golangci rejects it), so an inline predicate would be copied into each query with its own `$n` numbering. One immutable function keeps one definition:
+
+```sql
+CREATE FUNCTION is_open_late(d date, due time, today date, now_min integer, grace integer, cutoff_min integer)
+RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+  SELECT CASE
+    WHEN d < today THEN true                                   -- BOARD-001.4
+    WHEN d > today THEN false                                  -- BOARD-001.5
+    WHEN due IS NOT NULL THEN now_min > extract(hour from due)::integer * 60
+                                      + extract(minute from due)::integer + grace   -- BOARD-001.2
+    ELSE now_min > cutoff_min                                  -- BOARD-001.3, no grace
+  END
+$$;
+```
+
+- It answers only for **open** orders; the caller adds `status <> 'delivered'`. A delivered order is "late" only through `delivered_late` (BOARD-001.6).
+- Minutes are compared as **integers of the day** (the trap in ERD §3.3): never `due + interval`, which wraps at midnight. `now_min` is the business clock cut to the whole minute (10:10:59 → 610), computed in Go from `bizclock.Now()`; `today` is `bizclock.Today()`; `grace` and `cutoff_min` are read from the `settings` row in the same request. The function reads no table and no clock, so it can never disagree with the Go side about *when* it is, only about *what the rule says*, and a parity test pins that (services file §6, SC-17).
+- Go has the twin `orders.Evaluate(...)` (services file D2) because the response also needs `minutesPast`, which SQL does not return. Two implementations exist by necessity; they are tied together by one table-driven test that runs every fixture SC-1…SC-15 through both.
+- Rejected: **a stored `late` column** (stale a minute later; BOARD-001.9 says no job); **a view** `orders_with_late` (a view cannot take the injectable clock as a parameter, and the clock must stay a request value so a test can pin it); **inline predicates per query** (three copies and a drift nobody sees until a number differs on screen).
+
+## 2. How the story uses the schema
+
+Every business day boundary is a parameter from `bizclock`, never `now()` / `current_date`. Per request the handler first reads, once: `rules` (`grace_minutes`, `day_cutoff` as minutes of the day), `today`, `weekStart` (Monday of `today`), `now_min`, and the delivery-day range `[dayStart, nextDayStart)` cut in the business zone with `time.Date(y, m, d, 0, 0, 0, 0, zone)` (not `+24h`).
+
+### 2.1 Today view — one read-only snapshot
+
+All of the board's queries run in **one transaction** `REPEATABLE READ, READ ONLY`, so the list, the figures, the charts and the rate describe the same instant even while a driver delivers (SC-18 and the "every figure agrees" purpose). `READ COMMITTED` would let a delivery land between the list and the chart query.
+
+```sql
+-- Q1 rule (also the single place the rule is read for the request)
+SELECT grace_minutes,
+       extract(hour from day_cutoff)::integer * 60 + extract(minute from day_cutoff)::integer
+FROM settings WHERE id = 'rules';
+
+-- Q2 every driver account, idle ones included (BOARD-002.3)
+SELECT id, name FROM accounts WHERE role = 'driver' ORDER BY position, id;
+
+-- Q3 the day's orders (BOARD-002.1). $1 today, $2 dayStart, $3 nextDayStart
+SELECT o.id, o.code, o.customer, o.address, o.driver_id, a.name,
+       to_char(o.due_by, 'HH24:MI'), to_char(o.date, 'YYYY-MM-DD'),
+       o.status, o.delivered_late, o.items, o.notes, o.updated_at
+FROM orders o LEFT JOIN accounts a ON a.id = o.driver_id
+WHERE (o.status <> 'delivered' AND o.date <= $1::date)
+   OR (o.status = 'delivered' AND (o.date = $1::date
+        OR (o.delivered_at >= $2 AND o.delivered_at < $3)));
+
+-- Q4 both charts in one statement (BOARD-002.4). $1 today, $2 now_min, $3 grace, $4 cutoff_min
+SELECT to_char(o.date, 'YYYY-MM-DD') AS date,
+       count(*) FILTER (WHERE o.status = 'delivered') AS delivered,
+       count(*) FILTER (WHERE (o.status = 'delivered' AND o.delivered_late)
+                           OR (o.status <> 'delivered'
+                               AND is_open_late(o.date, o.due_by, $1::date, $2, $3, $4))) AS late
+FROM orders o
+WHERE o.date IN (SELECT date FROM orders WHERE date <= $1::date GROUP BY date ORDER BY date DESC LIMIT 9)
+GROUP BY o.date ORDER BY o.date;
+
+-- Q5 on-time rate: one function shared with the report (services file D5)
+SELECT count(*) FILTER (WHERE NOT delivered_late), count(*)
+FROM orders WHERE status = 'delivered' AND date BETWEEN $1::date AND $2::date;   -- weekStart, today
+```
+
+- **Figures and per-driver counts are counted in Go over the Q3 rows** (`total = len`, `delivered` = delivered members, `open`, `assigned`, `noDriver`, `lateNow` = open members whose computed flag is `overdue`). They must equal the list on screen by construction, and the list is bounded by one day plus the open backlog, so there is nothing to push into SQL. The charts and the rate are **not** in Q3's set (they use order date over other rows), so they are `GROUP BY` in the database (convention: counts by SQL, REP-001.4).
+- **The week chart is the line chart cut at `weekStart`.** A week has at most 7 dates; the line chart holds the last 9 distinct dates ≤ today that have orders; so every date of this week that has orders is inside the line chart's set. `weekChart = lineChart where date >= weekStart`. One query, and the two can never disagree about a day.
+- Dated-after-today orders are excluded from Q4 by construction (`date <= today`) and from Q3's open branch; a **delivered** order dated tomorrow and delivered today is listed (BOARD-002.1 "delivered today") but is in no chart or rate (BOARD-002.4).
+- `delivered_late` rides on a delivered row as the stored verdict; `late` of a delivered order is `overdue` iff `delivered_late`; `minutesPast` is `null` for it.
+
+Query-plan notes. Q3's three-way `OR` is answered by a BitmapOr over `idx_orders_open_date`, `idx_orders_date` and `idx_orders_delivered_at` (ERD §5 #3). At 10,000 orders the open and the delivered-today sets are a few dozen rows, so the NFR (p95 ≤ 500 ms) holds; a test seeds 10,000 orders and asserts the read under 500 ms. Q4's inner `GROUP BY date ORDER BY date DESC LIMIT 9` walks `idx_orders_date` backwards, stopping after nine groups. No index is added: `is_open_late` is evaluated only on the ≤ 9 days' rows.
+
+### 2.2 Settings write — one statement
+
+```sql
+UPDATE settings
+SET grace_minutes = COALESCE($1, grace_minutes),
+    day_cutoff    = COALESCE($2::time, day_cutoff),
+    order_intake  = COALESCE($3, order_intake)
+WHERE id = 'rules'
+RETURNING grace_minutes, to_char(day_cutoff, 'HH24:MI'), order_intake, updated_at;
+```
+
+Absent field → `NULL` parameter → unchanged (partial write, services §3.11). `trg_settings_updated_at` stamps `updated_at`. No transaction or lock: one row, one statement; concurrent saves are last-write-wins (SRS "Conflict"). The next read of any order, the board, the report or the stops uses the new values because the rule is read per request and nothing caches it (BOARD-001.9, SC-9/SC-10: a delivered-late order keeps `delivered_late = true`, because that column is not touched).
+
+### 2.3 Assigning from the board
+
+No new statement. The board's "Give to…" is `PUT /v1/orders/{id}` with `{ "driverId": … }` (services §3.17), built by "Manager orders"; this story only calls it, so BOARD-004 and ORD-005 are one rule and `ck_orders_status_consistent` stays the backstop.
+
+## 3. Migration plan
+
+| Step | Content | Safe on a populated database? |
+|---|---|---|
+| Forward | `code/backend/migrations/20260105000000_is_open_late.up.sql` — the `CREATE FUNCTION` of §1.1 | Yes. Creates an object only; takes no lock on `orders` or `settings`; no rewrite, no backfill. Runs in the runner's one transaction |
+| Backward | `20260105000000_is_open_late.down.sql` — `DROP FUNCTION is_open_late(date, time, date, integer, integer, integer);` | Yes **provided no deployed code calls it**: roll the code back first, then the migration. The down file loses no data |
+| Data | none | n/a |
+
+The timestamp sorts after the data story's last file (`20260102000600_app_state`). If another story's migration with a later stamp lands first, nothing depends on order — the function references no table.
+
+This is a deviation from "all migrations belong to the data story" (ERD §8), stated once: that rule exists so no story creates a **table**; this is a function that the data story could not know it needed.
+
+## 4. Consistency and privacy
+
+- The browser sends no time and no flag; `late`, `minutesPast`, the figures and the series are the server's. A client cannot write `late` (read-only echo, services §2.5).
+- Customer names and addresses appear in `orders[]` of the board view for managers only; a driver gets `403` before any query.
+- The board response is `Cache-Control: no-store` so the 60-second re-read is never answered from a browser cache.
+- **Risk, recorded:** the open backlog is unbounded in principle (orders left open for weeks stay late and stay listed, BOARD-002.1). The list is not capped, because a capped list would make `total` / `lateNow` wrong. Revisit if open past-dated orders exceed about 2,000.
+
+
+<!-- story 7: Driver view: my orders and mark delivered -->
+# ERD extension — Driver view: my orders and mark delivered
+
+Story: `docs/orders/stories/driver-view-my-orders-and-mark-delivered.md` · Requirements: ORD-008, ORD-009, ORD-010, ORD-011 · Extends the `orders` entity (§3.3 of the project ERD).
+
+## 1. Result: no schema change
+
+This story adds no table, no column, no constraint and no index. Everything it reads or writes already exists on `orders`:
+
+| Need of the story | Where it already lives |
+|---|---|
+| Whose stop it is | `orders.driver_id` — the session account is matched in SQL, never a request value (ORD-008.3) |
+| Delivering driver (ORD-009.2, ORD-007 AC-7) | `orders.driver_id` itself. A delivered order's driver cannot change (409 `DELIVERED_LOCKED`), so a second "delivered by" column could only disagree with it. A manager's press records the assigned driver by simply not touching `driver_id` |
+| Delivery time | `orders.delivered_at` (`timestamptz`, server clock via `bizclock.Now()`) |
+| Delivered-late verdict | `orders.delivered_late` (`boolean`, stored at the moment of delivery) |
+| Delivery day ("delivered today") | the business-zone day of `delivered_at`, cut by `bizclock` into a `[start, next start)` range passed as parameters |
+| Late flag and minutes past of an open stop | computed on read from `settings` and the business clock; no column |
+
+Rejected alternative: a `delivered_by uuid` column (a literal reading of "stamps the delivering driver"). It would duplicate `driver_id`, need its own consistency check and give the weekly report two sources for one fact.
+
+## 2. How the story uses the existing table
+
+### 2.1 The driver's list — `GET /v1/me/stops`
+
+One query for the signed-in account `$driver`, with `$today`, `$day_start`, `$next_day_start`, `$now_min` computed by `bizclock`:
+
+```sql
+SELECT … FROM orders o JOIN settings s ON s.id = 'rules'
+WHERE o.driver_id = $driver
+  AND ( (o.status <> 'delivered' AND o.date <= $today)
+     OR (o.status = 'delivered' AND (o.date = $today
+                                     OR (o.delivered_at >= $day_start AND o.delivered_at < $next_day_start))) )
+```
+
+The result is split in the application into `open` (sorted by `date`, then limit in integer minutes `mins(due_by) + grace_minutes`, or `mins(day_cutoff)` with no grace when `due_by IS NULL`, then `code`) and `delivered` (by `delivered_at` descending). Limits are compared as integer minutes of the day, never `due_by + interval` (the late-arithmetic trap in §3.3 of the project ERD).
+
+Index: `idx_orders_driver_id_date (driver_id, date)` narrows the scan to one driver's rows (a driver has dozens of rows a day, a few thousand in a year); the delivered-yesterday-but-delivered-today arm is a filter over those rows, so no new index is justified. The query is bounded by one driver's open backlog plus one day, so it is not paged.
+
+### 2.2 Delivering — `POST /v1/orders/{id}/deliver`
+
+One transaction, one row lock:
+
+1. `SELECT … FROM orders WHERE id = $1 FOR UPDATE` (the lock makes two simultaneous presses serial; the second sees `delivered` and returns the first one's order).
+2. Permission by the locked row: driver → `driver_id = $session` else 403; manager → `driver_id IS NOT NULL` else 409 `NO_DRIVER`.
+3. Already `delivered` → return unchanged (idempotent, first `delivered_at` kept).
+4. `UPDATE orders SET status = 'delivered', delivered_at = $now, delivered_late = $late WHERE id = $1`, where `$now` is `bizclock.Now()` and `$late` is computed in Go from the locked row and the `settings` row: `date < $delivery_day OR (date = $delivery_day AND $now_min > mins(due_by) + grace_minutes)` for an order with a time, `… > mins(day_cutoff)` without one. A future-dated order delivered early is not late. `driver_id` is not written.
+
+The existing constraints are the backstop: `ck_orders_status_consistent` (delivered needs a driver and `delivered_at`), `ck_orders_late_only_when_delivered`.
+
+### 2.3 Undoing — `POST /v1/orders/{id}/undo-delivery`
+
+Same lock and permission shape. A delivered order becomes `UPDATE orders SET status = 'assigned', delivered_at = NULL, delivered_late = false WHERE id = $1` in one statement (the checks are evaluated on the finished row). A non-delivered order is returned unchanged. `driver_id` is not touched. `updated_at` moves by the existing trigger on every real change; an idempotent no-op writes nothing.
+
+## 3. Migration plan
+
+| Step | Content | Safe on a populated table? |
+|---|---|---|
+| Forward | none — no DDL | n/a |
+| Backward | none — nothing to undo | n/a |
+| Data | none; existing rows already satisfy the constraints the story relies on | n/a |
+
+The story ships as code only. Because there is no migration, it has no ordering dependency with the `data` story's migrations beyond "the `orders` and `settings` tables exist".
+
+## 4. Consistency and privacy notes
+
+- **Concurrency.** Deliver and undo lock the order row (`FOR UPDATE`); reassigning a driver (`PUT /v1/orders/{id}`, manager) and deleting take the same lock in their own transactions. A driver pressing while the manager reassigns therefore sees either the old state (success) or the new one (403, order no longer theirs) and never a half state; a deleted order gives 404.
+- **Privacy (ORD NFR, SC-34).** The list query is filtered by `driver_id = $session` in SQL; no other driver's `name` can be joined into the response. The only driver name present is the signed-in driver's own, as `driverName`.
+- **Delivery day is derived, not stored.** Storing `delivered_on date` would freeze a zone decision; `bizclock` computes the range from `delivered_at` each time, as the board and the Orders `deliveredOn` filter already do, so the three screens cannot disagree.
+
+
+<!-- story 8: Weekly report: totals, charts and export -->
+# ERD extension — Weekly report: totals, charts and export
+
+Story: `docs/reports/stories/weekly-report-totals-charts-and-export.md` · Requirements: REP-001, REP-002, REP-003 · Reads `orders` (§3.3), `accounts` (§3.1) and `settings` (§3.4) of the project ERD; writes nothing.
+
+## 1. Result: no table, column, constraint, index or migration
+
+The report is three `GROUP BY` reads over data that already exists. Nothing is stored for it: no summary table, no cache (project ERD §1: weekly totals are always aggregated from `orders`).
+
+| Need of the story | Where it lives |
+|---|---|
+| Week and day of an order = its **order date** (REP-001.3) | `orders.date` (`date`, NOT NULL), served by `idx_orders_date` (`WHERE date BETWEEN $from AND $through`). A week holds a few hundred rows at most, so the aggregate never reads the other ~10,000 |
+| Delivered | `orders.status = 'delivered'` |
+| Delivered late (stored verdict, ORD-009.2) | `orders.delivered_late`, true only when delivered (`ck_orders_late_only_when_delivered`) |
+| Open and late **now** | `is_open_late(...)` — the one SQL function added by the Today board story (`today-board-with-late-orders-flag-and-late-rule.md` ERD §1.1). Reused, never redefined or inlined |
+| Late = open late + delivered late | one `FILTER` expression, identical to the board's Q4 (below) |
+| One row per driver, idle ones included (REP-001.1) | `accounts WHERE role = 'driver'` full-joined to the week's aggregate by `orders.driver_id` |
+| The "No driver" row | the aggregate's `driver_id IS NULL` group. `ck_orders_status_consistent` makes `delivered` impossible for it, so its `delivered` is 0 by construction |
+| By-driver aggregate | `idx_orders_driver_id_date` is not needed: the week's rows are already narrowed by `idx_orders_date` and grouped in memory (hash aggregate over ≤ a few hundred rows) |
+
+No index is added. A query-plan check at 10,000 orders: the `date BETWEEN` range selects the week (index range scan), the `GROUP BY` runs on that set, `is_open_late` is evaluated only on it. Rejected: a composite `(date, driver_id)` index — it would serve a grouping that never touches more than a week of rows; revisit past ~500,000 orders.
+
+**Dependency on the board story's SQL function.** `is_open_late` and its migration (`20260105000000_is_open_late.up.sql`, board ERD §3) are required. Whichever of the board and report backends lands first creates that exact file; the other skips it (grep `migrations/` for `is_open_late` before writing). Never a second migration with a different name that re-creates it.
+
+## 2. Queries
+
+Per request the handler reads, once, from `bizclock` and `settings`: `today`, `nowMin` (minute of the day, seconds dropped), `grace`, `cutoffMin` (same `settings` read as board Q1, via `orders.LoadRules`). The week is then cut in Go on the business calendar:
+
+```
+monday          = today − ((weekday(today) + 6) mod 7) days        -- Monday = 0
+from            = monday          (this)   |  monday − 7 days (last)
+to              = from + 6 days
+countedThrough  = today           (this)   |  to              (last)
+```
+
+Dates are plain `YYYY-MM-DD` values added with `time.Date` in UTC (calendar arithmetic, never `+24h` on a zoned time). All three queries run in **one `REPEATABLE READ, READ ONLY` transaction** (same reason as board D3), so totals, days, drivers and rate describe one instant. `$1 from`, `$2 countedThrough`, `$3 today`, `$4 nowMin`, `$5 grace`, `$6 cutoffMin`. The late filter is the same text as the board's Q4:
+
+```sql
+-- Q1 per driver, "No driver" and idle drivers in one statement
+WITH w AS (
+  SELECT driver_id,
+         count(*)                                                    AS orders,
+         count(*) FILTER (WHERE status = 'delivered')                AS delivered,
+         count(*) FILTER (WHERE status = 'delivered' AND NOT delivered_late) AS on_time,
+         count(*) FILTER (WHERE (status = 'delivered' AND delivered_late)
+                             OR (status <> 'delivered'
+                                 AND is_open_late(date, due_by, $3::date, $4, $5, $6))) AS late
+  FROM orders
+  WHERE date BETWEEN $1::date AND $2::date
+  GROUP BY driver_id)
+SELECT a.id, a.name,
+       coalesce(w.orders, 0), coalesce(w.delivered, 0), coalesce(w.late, 0), coalesce(w.on_time, 0)
+FROM accounts a
+FULL OUTER JOIN w ON w.driver_id = a.id
+WHERE a.role = 'driver' OR w.orders IS NOT NULL
+ORDER BY (a.id IS NULL), lower(a.name), a.id;       -- the NULL-id row is "No driver", last
+
+-- Q2 per day (the chart), only dates that have orders
+SELECT to_char(date, 'YYYY-MM-DD'),
+       count(*),
+       count(*) FILTER (WHERE status = 'delivered'),
+       count(*) FILTER (WHERE (status = 'delivered' AND delivered_late)
+                           OR (status <> 'delivered'
+                               AND is_open_late(date, due_by, $3::date, $4, $5, $6)))
+FROM orders
+WHERE date BETWEEN $1::date AND $2::date
+GROUP BY date ORDER BY date;
+
+-- Q3 the on-time rate: the board's Q5, the one shared function orders.OnTimeRate(from, countedThrough)
+SELECT count(*) FILTER (WHERE NOT delivered_late), count(*)
+FROM orders WHERE status = 'delivered' AND date BETWEEN $1::date AND $2::date;
+```
+
+- **Totals are the sum of Q2's rows** (`orders`, `delivered`, `late`), not a fourth query: the day grouping covers every order of the week exactly once. Test invariant: sum of Q1 (drivers + No driver) equals the totals from Q2, for every fixture.
+- **A non-driver account that owns an order dated in the week** (a driver whose role was later changed) appears in Q1 through `w.orders IS NOT NULL`, so no order is dropped from the table (contract §3.24 "plus any other account that owns an order dated in the week"). A manager with no orders does not.
+- **Per-driver on-time %** is computed in Go from `on_time` and `delivered` with the same integer rounding as Q3: `(200*ok + n) / (2*n)` (half up), `null` when `n = 0`. 3 delivered, 1 late → `(400+3)/6 = 67`; 8 delivered, 2 late → `(1200+8)/16 = 75`.
+- Q3 is the board's function so SC-13 (report equals the Today view) holds by construction; it is not derived from Q2 on purpose (D5 of the board design says one function).
+- **Order-date key, not delivery day.** An order dated Sunday and delivered Monday is in last week's Q1/Q2/Q3 and never in this week's (SC-12). The `delivered_at` column and `idx_orders_delivered_at` are not used. A delivered order dated tomorrow is excluded by `date <= countedThrough`.
+- **Rule note carried from the board design (D6).** An order dated Sunday and delivered Monday has `delivered_late = true` under the rule as stored; SC-12's fixture seeds the row directly (`status='delivered'`, `delivered_at` Monday, `delivered_late=false`) and asserts only what does not depend on the verdict: it is in `last`, counted delivered, on the Sunday point, not in `this`.
+- Identifiers are never built from input: the three queries are constants, every value is `$n`.
+
+## 3. Migration plan
+
+| Step | Content | Safe on a populated database? |
+|---|---|---|
+| Forward | none — no DDL. The only prerequisite, `is_open_late`, is created by the board story's migration (or by this story's backend if it lands first, with the identical file name and body) | Yes. Creating a function takes no lock on `orders` and rewrites nothing |
+| Backward | none for this story. Rolling the code back leaves the function in place, harmless | Yes |
+| Data | none; no backfill, no seed. Demo orders from the data story already include a full previous week (data ERD: every day `P … D−1`) so `last` is non-empty on a demo install | n/a |
+
+## 4. Data touched and privacy
+
+Reads `orders.date`, `driver_id`, `status`, `delivered_late`, `due_by` and `accounts.id`, `accounts.name`. No customer name, address, email or delivery moment leaves the database in this read. The response is manager-only, `Cache-Control: no-store`.
+
