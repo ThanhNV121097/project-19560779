@@ -125,7 +125,7 @@ Behaviour:
 | AC-2 | 2 late open orders | The page loads | The chip reads "2 past their time" and "Late now" lists both with their drivers |
 | AC-3 | 1 late open order | The page loads | The chip reads "1 past its time" |
 | AC-4 | The late chip | It is pressed | The page scrolls to "Late now" |
-| AC-5 | The "Delivered" chip | It is pressed | `/orders` opens with status Delivered and today's date |
+| AC-5 | The "Delivered" chip, with an order dated yesterday delivered today | It is pressed | `/orders` opens with status Delivered and delivered-on today, and lists that order as well as those dated today |
 | AC-6 | No order is waiting | The page loads | "Every order has a driver" and "Nothing is waiting for a driver." show, with no "Assign now" |
 | AC-7 | A driver delivers an order | One minute passes | The delivered chip and the driver's card show it without a reload |
 | AC-8 | An order due 10:00 and grace 10 | The clock passes 10:10 | Within a minute it moves to "Late now" |
