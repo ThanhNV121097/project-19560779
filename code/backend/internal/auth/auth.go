@@ -166,22 +166,22 @@ func newToken() (cookie string, digest []byte, err error) {
 	return base64.RawURLEncoding.EncodeToString(raw), sum[:], nil
 }
 
-// startSession stores a session for the account and sets its cookie.
-func (s *Service) startSession(ctx context.Context, db execer, w http.ResponseWriter, accountID string) error {
+// startSession stores a session for the account and returns the cookie that
+// names it; the caller sets it once its own work has succeeded.
+func (s *Service) startSession(ctx context.Context, db execer, accountID string) (*http.Cookie, error) {
 	cookie, digest, err := newToken()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if _, err := db.Exec(ctx,
 		`INSERT INTO sessions (account_id, token_hash, expires_at) VALUES ($1, $2, now() + interval '14 days')`,
 		accountID, digest); err != nil {
-		return err
+		return nil, err
 	}
-	http.SetCookie(w, &http.Cookie{
+	return &http.Cookie{
 		Name: CookieName, Value: cookie, Path: "/", MaxAge: int(SessionTTL.Seconds()),
 		HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode,
-	})
-	return nil
+	}, nil
 }
 
 func (s *Service) clearCookie(w http.ResponseWriter) {
