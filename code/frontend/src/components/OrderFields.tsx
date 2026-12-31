@@ -82,8 +82,8 @@ export default function OrderFields({ values, errors, onChange, drivers, idPrefi
       </Field>
     ),
     status: (
-      <Field label={orders.status} group>
-        <p className="flex h-9 items-center text-sm font-normal text-ink-soft">{status}</p>
+      <Field label={orders.status}>
+        <Input id={`${idPrefix}-status`} readOnly aria-readonly="true" value={status ?? ""} className="bg-wash text-ink-soft" />
       </Field>
     ),
     customer: (
