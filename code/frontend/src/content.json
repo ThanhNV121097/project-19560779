@@ -243,13 +243,20 @@
       "undo": "Undo"
     },
     "order": {
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteNote": "This cannot be undone.",
+      "deleting": "Deleting…",
+      "failed": "That did not work. Nothing was changed; try again.",
       "mark": "Mark delivered",
+      "marking": "Marking…",
       "needsDriver": "Choose a driver above and save first.",
       "noDriver": "No driver yet",
       "past": "minutes past its time",
       "state": "Where it stands",
       "title": "Orders",
-      "undo": "Undo delivered"
+      "undo": "Undo delivered",
+      "undoing": "Undoing…"
     },
     "orders": {
       "added": "added to the board",
@@ -259,6 +266,7 @@
       "customer": "Customer",
       "date": "Date",
       "day": "Day",
+      "deleted": "deleted",
       "description": "Search, filter, edit and export every order.",
       "driver": "Driver",
       "dueBy": "Deliver by",
