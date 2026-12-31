@@ -8,6 +8,7 @@ import { signOut, useSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import Avatar from "../components/Avatar";
 import DeepCard from "../components/DeepCard";
+import Donut from "../components/Donut";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import NoticeChip from "../components/NoticeChip";
@@ -35,7 +36,6 @@ export default function MyOrders() {
   const done = mine.filter((o) => statusOf(o) === "delivered").sort(byDeadline(rules));
   const left = mine.length - done.length;
   const late = mine.filter((o) => statusOf(o) !== "delivered" && isLate(o, rules, now)).length;
-  const share = mine.length ? Math.round((100 * done.length) / mine.length) : 0;
   const mark = (o: Order) => void saveOrder(deliver(o, rules, now));
   const by = (o: Order) => (o.dueBy ? `${words.by} ${o.dueBy}` : words.anyTime);
 
@@ -54,23 +54,22 @@ export default function MyOrders() {
       </header>
 
       <main className="mx-auto max-w-5xl px-5 pb-16 pt-2">
-        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
           <div className="min-w-0">
             <h1 data-testid="mine-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.mine.heading" /></h1>
             <p className="mt-3 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
           </div>
           {mine.length > 0 && (
-            <div className="w-full lg:w-auto lg:flex-1">
-              <p className="font-display text-2xl font-semibold leading-none tabular-nums">{left} <span className="text-base font-normal text-ink-soft"><T k={left === 1 ? "pages.mine.stopLeft" : "pages.mine.stopsLeft"} /></span></p>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
-                <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${share}%` }} />
-              </div>
-            </div>
+            <>
+              <p className="order-last w-full font-display text-2xl font-semibold leading-none tabular-nums lg:order-none lg:w-auto">{left} <span className="text-base font-normal text-ink-soft"><T k={left === 1 ? "pages.mine.stopLeft" : "pages.mine.stopsLeft"} /></span></p>
+              <Donut done={done.length} total={mine.length} className="ml-auto size-24 lg:size-28" text="text-xl" />
+            </>
           )}
-          <div className="grid w-full grid-cols-2 gap-3 lg:ml-auto lg:flex lg:w-auto">
-            <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={lateWords(late)} /></>} />
-            <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<><span data-testid="done-count" className="tabular-nums">{done.length}</span> <T k="chips.delivered.line" /></>} />
-          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={lateWords(late)} /></>} />
+          <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<><span data-testid="done-count" className="tabular-nums">{done.length}</span> <T k="chips.delivered.line" /></>} />
         </div>
 
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
