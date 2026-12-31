@@ -39,9 +39,9 @@ export default function SignIn() {
 
   return (
     <section className="overflow-x-clip">
-      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-12 lg:pt-0">
+      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-4 lg:pt-0">
         <div className="rounded bg-surface p-6 shadow-card sm:p-8">
-          <T k="pages.signIn.heading" as="h1" className="text-[length:var(--size-h2)] leading-tight" />
+          <T k="pages.signIn.heading" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
           <T k="pages.signIn.lede" as="p" className="mt-2 text-sm text-ink-soft" />
           <form ref={form} noValidate onSubmit={submit} className="mt-6 flex flex-col gap-4">
             <TextField id="email" type="email" max={100} autoComplete="username" value={email} onChange={setEmail}
@@ -57,7 +57,7 @@ export default function SignIn() {
           </form>
           <p className="mt-5 text-sm text-ink-soft">
             <T k="pages.signIn.newHere" />{" "}
-            <Link to="/sign-up" className="font-medium text-accent underline underline-offset-4"><T k="pages.signIn.create" /></Link>
+            <Link to="/sign-up" className="inline-flex items-center gap-1.5 font-medium text-accent underline underline-offset-4"><Icon name="plus" size={14} /><T k="pages.signIn.create" /></Link>
           </p>
           {demo && (
             <div className="mt-5 border-t border-line pt-4">
@@ -74,7 +74,7 @@ export default function SignIn() {
           )}
         </div>
         <AuthScene>
-          <DeepCard className="mt-3" title={<T k="pages.signIn.cardTitle" />} line={<T k="pages.signIn.cardLine" />} />
+          <DeepCard title={<T k="pages.signIn.cardTitle" />} line={<T k="pages.signIn.cardLine" />} />
         </AuthScene>
       </div>
     </section>
