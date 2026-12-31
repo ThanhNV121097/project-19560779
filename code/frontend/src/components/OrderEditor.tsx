@@ -1,18 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { useContent } from "../editable";
 import { updateOrder } from "../lib/orderWrites";
-import { statusOf, type Account, type Clock, type Order, type Rules } from "../lib/orders";
+import { statusOf, type Account, type Order } from "../lib/orders";
 import { Button, Notice, PageHeader, Panel } from "./admin";
 import OrderFields, {
   EDIT_REQUIRED, describeFailure, fromOrder, neededErrors, useNeeded, type OrderErrors, type OrderValues,
 } from "./OrderFields";
 
 /** One order's fields on its own page, with the Save that writes them. */
-export default function OrderEditor({ item, drivers, rules, now }: {
+export default function OrderEditor({ item, drivers }: {
   item: Order;
   drivers: readonly Account[];
-  rules: Rules;
-  now: Clock;
 }) {
   const words = useContent<Record<string, string>>("pages.order");
   const status = useContent<Record<string, string>>("status");
@@ -30,7 +28,7 @@ export default function OrderEditor({ item, drivers, rules, now }: {
     setFailed("");
     if (Object.keys(bad).length > 0) return;
     try {
-      await updateOrder(item.id, v, rules, now);
+      await updateOrder(item.id, v);
       setSaved(true);
     } catch (err) {
       const f = describeFailure(err);
