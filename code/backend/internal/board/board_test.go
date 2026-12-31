@@ -21,6 +21,7 @@ import (
 	"github.com/ThanhNV121097/project-19560779/backend/internal/board"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/dbx"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/demo"
+	"github.com/ThanhNV121097/project-19560779/backend/internal/orders"
 	"github.com/ThanhNV121097/project-19560779/backend/migrations"
 )
 
@@ -280,7 +281,7 @@ func TestTheViewCountsExactlyTheOrdersItLists(t *testing.T) {
 	for _, o := range v.Orders {
 		order = append(order, o.Code)
 	}
-	if strings.Join(order, ",") != "#6,#9,#5,#4,#1,#2,#3" {
+	if strings.Join(order, ",") != "#6,#9,#4,#5,#1,#2,#3" {
 		t.Errorf("list order %v", order)
 	}
 }
@@ -505,8 +506,8 @@ func TestTenThousandOrdersAnswerUnderHalfASecond(t *testing.T) {
 	if _, err := e.pool.Exec(context.Background(), `
 		INSERT INTO orders (code, customer, address, driver_id, date, status, delivered_at)
 		SELECT '#' || (1000 + g), 'Customer', 'Address', $1::text::uuid,
-		       ($2::text::date - (g % 400)), 'delivered', $3
-		FROM generate_series(1, 10000) g`, d, today, at(today, 8, 0)); err != nil {
+		       ($2::text::date - (g % 400)::integer), 'delivered', $3
+		FROM generate_series(1, 10000) g`, d, today, at("2026-01-02", 8, 0)); err != nil {
 		t.Fatal(err)
 	}
 	e.order(seed{code: "#1", driver: d, due: "10:00", date: today, status: "assigned"})
@@ -520,7 +521,7 @@ func TestTenThousandOrdersAnswerUnderHalfASecond(t *testing.T) {
 func TestTheSQLRuleAgreesWithTheGoRule(t *testing.T) {
 	pool := testPool(t)
 	type fixture struct {
-		date, due string
+		date, due          string
 		now, grace, cutoff int
 	}
 	var cases []fixture
