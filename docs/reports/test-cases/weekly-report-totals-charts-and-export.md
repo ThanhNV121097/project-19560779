@@ -158,6 +158,13 @@ Check: interact_page
 Traces: SC-17 (REP-002 AC-4)
 Check: render_url
 
+**Scenario**: An open order that is late now is shown in the Late chip
+**Given**: The clock reads 2026-12-30T10:00:00+07:00. One open order dated 30 Dec 2026 with driver "Priya Nair", not delivered, which the BOARD-001 rule marks late at that clock. A manager.
+**When**: The manager opens `/report`.
+**Then**: The chip reads "Late — 1 in the week" and Priya Nair's row shows 1 in the Late column.
+Traces: SC-10 (REP-001 AC-10; REP-002 behaviour 3)
+Check: render_url
+
 **Scenario**: An empty week shows zeros, a 0% gauge and dashes, with no error
 **Given**: No orders exist in this week. A manager.
 **When**: The manager opens `/report`.
