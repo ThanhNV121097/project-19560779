@@ -322,17 +322,17 @@
       "create": "Create an account",
       "description": "Sign in to see today's orders, or your own stops.",
       "email": "Email",
+      "failed": "Something went wrong. Try again.",
       "heading": "Sign in",
       "lede": "Managers see the whole board. Drivers see their own stops.",
+      "mismatch": "That email and password do not match.",
       "missingEmail": "Type your email.",
       "missingPassword": "Type your password.",
       "newHere": "New here?",
       "password": "Password",
       "sample": "Sample accounts, shown while you preview",
       "submit": "Sign in",
-      "title": "Sign in",
-      "failed": "Something went wrong. Try again.",
-      "mismatch": "That email and password do not match."
+      "title": "Sign in"
     },
     "signUp": {
       "cardTitle": "A driver's day, in three taps",
@@ -358,9 +358,12 @@
       "title": "Create account"
     },
     "team": {
+      "cancel": "Cancel",
+      "clear": "Clear filters",
       "description": "The people who sign in, and their roles.",
       "heading": "Team",
       "role": "Role",
+      "save": "Save changes",
       "search": "Search names and emails",
       "title": "Team"
     },
