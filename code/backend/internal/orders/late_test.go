@@ -7,17 +7,12 @@ import (
 	"github.com/ThanhNV121097/project-19560779/backend/internal/bizclock"
 )
 
-<<<<<<< refs/heads/feature/manager-orders-add-edit-and-assign-to-drivers-ui
-=======
 var fixture = Rules{GraceMinutes: 10, CutoffMin: 18 * 60}
 
 func mins(h, m int) int { return h*60 + m }
 
-func ptr(n int) *int { return &n }
-
 const today = "2026-12-31"
 
->>>>>>> refs/heads/main
 func TestEvaluate(t *testing.T) {
 	r := Rules{GraceMinutes: 10, CutoffMin: 18 * 60}
 	cases := []struct {
