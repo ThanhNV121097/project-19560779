@@ -37,7 +37,8 @@ function refuse(err: unknown): never {
 
 /** The code is the server's: a preview sent back would only be ignored, so none is sent. */
 export async function createOrder(input: OrderInput): Promise<Order> {
-  const { code: _preview, ...body } = input;
+  const body: Partial<OrderInput> = { ...input };
+  delete body.code;
   try {
     return (await saveRecord("orders", body as unknown as Row)) as unknown as Order;
   } catch (err) {
