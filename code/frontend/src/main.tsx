@@ -8,6 +8,7 @@ import { PageViews } from "./site";
 import ScrollToTop from "./lib/scroll";
 import { firstRendered } from "./lib/first-data";
 import { RouteTitle } from "./seo";
+import { signIn } from "./lib/session";
 
 installEditor();
 
