@@ -260,7 +260,7 @@ Check: interact_page
 
 **Scenario**: Searching and sorting do not change what the file holds
 **Given**: This week has seven drivers. A manager is on `/report`.
-**When**: The manager types "pri" in "Search drivers", presses the "Late" heading twice, clears the search, and presses "Export report" with the search and sort still applied before the clear is confirmed in the file read.
+**When**: The manager types "pri" in "Search drivers" and presses the "Late" heading twice, so the table shows only Priya Nair, sorted by Late descending. The manager then presses "Export report" and reads the file.
 **Then**: The downloaded file holds all seven driver rows and the All drivers row, whatever the search and sort were.
 Traces: SC-30 (REP-003 AC-4, AC-5)
 Check: interact_page
