@@ -74,7 +74,7 @@ export default function Team() {
         }
       />
 
-      <EditDialog key={editing?.id ?? "closed"} account={editing} heading={words.heading}
+      <EditDialog key={editing?.id ?? "closed"} account={editing}
         onClose={() => setEditing(null)} onSaved={reload} />
 
       <Confirm
@@ -92,9 +92,8 @@ export default function Team() {
 }
 
 /** Its own component so what was typed, and what the server refused, belongs to one account. */
-function EditDialog({ account, heading, onClose, onSaved }: {
+function EditDialog({ account, onClose, onSaved }: {
   account: TeamAccount | null;
-  heading: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -146,7 +145,6 @@ function EditDialog({ account, heading, onClose, onSaved }: {
       }
     >
       {failed && <Notice tone="alert" onClose={() => setFailed("")}>{failed}</Notice>}
-      <span className="sr-only">{heading}</span>
       <Form fields={SPECS} values={values} errors={errors} columns={1}
         onChange={(key, v) => setValues((cur) => ({ ...cur, [key]: v }))} />
     </FormDialog>
