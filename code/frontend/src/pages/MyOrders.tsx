@@ -28,7 +28,7 @@ export default function MyOrders() {
   const out = useContent("board.signOut");
   const name = useContent("site.name");
   // A preview's made-up visitor has no records: it is shown one driver's day.
-  const me = account ?? (demo ? accounts.find((a) => a.id === "priya-nair") : undefined);
+  const me = account ?? accounts.find((a) => a.id === "priya-nair"); // TEMPORARY-PREVIEW
 
   const mine = orders.filter((o) => me && o.driverId === me.id && (o.date === now.day || (o.date < now.day && statusOf(o) !== "delivered")));
   const [next, ...later] = mine.filter((o) => statusOf(o) !== "delivered").sort(byDeadline(rules));
