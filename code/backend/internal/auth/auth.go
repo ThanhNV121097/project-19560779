@@ -198,9 +198,9 @@ func (s *Service) Mount(mux *http.ServeMux) {
 	mux.Handle("POST /v1/auth/sign-up", s.SignUpLimit.WrapFunc(s.signUp))
 	mux.Handle("POST /v1/auth/sign-in", s.SignInLimit.WrapFunc(s.signIn))
 	mux.HandleFunc("POST /v1/auth/sign-out", s.signOut)
-	mux.Handle("GET /v1/auth/session", any(http.HandlerFunc(s.session)))
-	mux.Handle("GET /v1/accounts", any(http.HandlerFunc(s.listAccounts)))
-	mux.Handle("GET /v1/accounts/{id}", any(http.HandlerFunc(s.getAccount)))
+	mux.Handle("GET /v1/auth/session", anyone(http.HandlerFunc(s.session)))
+	mux.Handle("GET /v1/accounts", anyone(http.HandlerFunc(s.listAccounts)))
+	mux.Handle("GET /v1/accounts/{id}", anyone(http.HandlerFunc(s.getAccount)))
 	mux.Handle("PUT /v1/accounts/{id}", manager(http.HandlerFunc(s.updateAccount)))
 	mux.Handle("DELETE /v1/accounts/{id}", manager(http.HandlerFunc(s.deleteAccount)))
 	mux.HandleFunc("POST /v1/accounts", func(w http.ResponseWriter, r *http.Request) {
