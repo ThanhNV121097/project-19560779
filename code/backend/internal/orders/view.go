@@ -3,6 +3,8 @@ package orders
 import (
 	"context"
 	"time"
+
+	"github.com/ThanhNV121097/project-19560779/backend/internal/bizclock"
 )
 
 // Moment is one request's reading of the rule and the clock, so a list never
@@ -20,7 +22,7 @@ func NewMoment(ctx context.Context, q Querier, clock Clock) (Moment, error) {
 		return Moment{}, err
 	}
 	now := clock()
-	return Moment{Today: dayOf(now), NowMin: MinuteOf(now), Rules: r}, nil
+	return Moment{Today: bizclock.Day(now), NowMin: MinuteOf(now), Rules: r}, nil
 }
 
 // Order is the wire shape of an order; pointer fields are JSON null, never omitted.
@@ -100,5 +102,3 @@ func (m Moment) View(r Row) Order {
 	}
 	return o
 }
-
-func dayOf(t time.Time) string { return t.Format(time.DateOnly) }
