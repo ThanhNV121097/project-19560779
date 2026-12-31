@@ -44,7 +44,8 @@ export default function Home() {
                     <Icon name="login" size={16} />
                     <T k="pages.home.signIn" />
                   </Link>
-                  <Link to="/sign-up" className="rounded-full border border-line bg-surface px-6 py-3 text-sm font-medium transition-colors hover:border-accent">
+                  <Link to="/sign-up" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-6 py-3 text-sm font-medium transition-colors hover:border-accent">
+                    <Icon name="plus" size={16} />
                     <T k="pages.home.createAccount" />
                   </Link>
                 </>
