@@ -185,10 +185,12 @@ export function newId(collection: string): string {
   return `${collection}-${Date.now().toString(36)}-${made}`;
 }
 
-function payload(row: Row): Record<string, unknown> {
+/** What the server owns is never sent: the schema's `readonly` fields (the late flag) and the write's own stamp. */
+function payload(name: string, row: Row): Record<string, unknown> {
+  const owned = new Set((schema.collections[name]?.fields ?? []).filter((f) => f.readonly).map((f) => f.key));
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(row)) {
-    if (key.startsWith("_") || key === "created_at" || (key === "id" && !value)) continue;
+    if (key.startsWith("_") || key === "created_at" || key === "updated_at" || owned.has(key) || (key === "id" && !value)) continue;
     out[key] = value;
   }
   return out;
@@ -196,7 +198,7 @@ function payload(row: Row): Record<string, unknown> {
 
 /** Adds a record (no id) or changes one, and answers it as the server stored it. */
 export async function saveRecord(name: string, row: Row): Promise<Row> {
-  const body = payload(row);
+  const body = payload(name, row);
   const saved = row.id
     ? await request<Row>("PUT", `${enc(name)}/${enc(row.id)}`, { body })
     : await request<Row>("POST", enc(name), { body });
