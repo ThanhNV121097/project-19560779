@@ -1,9 +1,9 @@
 import { T } from "../editable";
 import type { useStopSave } from "../hooks/useStopSave";
-import type { Clock, Order, Rules } from "../lib/orders";
+import type { Stop } from "../lib/my-stops";
 import DeepCard from "./DeepCard";
 import Icon from "./Icon";
-import StatusTag from "./StatusTag";
+import StopTag from "./StopTag";
 
 export const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const small = "text-[length:var(--size-small)] text-ink-soft";
@@ -11,25 +11,23 @@ const quiet = `inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowra
 const panel = "rounded bg-surface p-5 shadow-soft";
 
 export interface StopView {
-  rules: Rules;
-  now: Clock;
   save: ReturnType<typeof useStopSave>;
   words: Record<string, string>;
-  by: (o: Order) => string;
+  by: (o: Stop) => string;
 }
 
 /** The pressed button's name keeps the order code, also while it says "Saving…". */
-function nameOf({ save, words }: StopView, o: Order, word: string) {
+function nameOf({ save, words }: StopView, o: Stop, word: string) {
   return `${save.saving(o.id) ? words.saving : word} ${o.code}`;
 }
 
-function NotSaved({ view, order, tone }: { view: StopView; order: Order; tone: string }) {
+function NotSaved({ view, order, tone }: { view: StopView; order: Stop; tone: string }) {
   if (view.save.failed !== order.id) return null;
   return <p role="alert" className={`mt-2 w-full text-[length:var(--size-small)] ${tone}`}>{view.words.notSaved}</p>;
 }
 
 /** The stop to do now: large, with the manager's note and one big button. */
-export function NextStop({ order, view, onMark }: { order: Order; view: StopView; onMark: () => void }) {
+export function NextStop({ order, view, onMark }: { order: Stop; view: StopView; onMark: () => void }) {
   const { save, words } = view;
   const busy = save.saving(order.id);
   return (
@@ -46,7 +44,7 @@ export function NextStop({ order, view, onMark }: { order: Order; view: StopView
         </p>
       )}
       {order.notes && <p className="mt-3 break-words rounded-sm bg-deep-ink/10 px-3 py-2 text-sm">{order.notes}</p>}
-      <div className="mt-3"><StatusTag order={order} rules={view.rules} now={view.now} /></div>
+      <div className="mt-3"><StopTag order={order} /></div>
       <button type="button" data-testid="deliver-next" data-magnetic="" onClick={onMark} disabled={busy} aria-busy={busy} aria-label={nameOf(view, order, words.mark)}
         className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-surface px-6 py-3.5 text-base font-semibold text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-ink disabled:pointer-events-none disabled:opacity-50">
         <Icon name="done" size={19} />
@@ -58,7 +56,7 @@ export function NextStop({ order, view, onMark }: { order: Order; view: StopView
 }
 
 /** The stops after the next one, each with its own button. */
-export function LaterList({ orders, view, onMark }: { orders: Order[]; view: StopView; onMark: (o: Order) => void }) {
+export function LaterList({ orders, view, onMark }: { orders: Stop[]; view: StopView; onMark: (o: Stop) => void }) {
   const { save, words } = view;
   return (
     <section className={panel}>
@@ -84,7 +82,7 @@ export function LaterList({ orders, view, onMark }: { orders: Order[]; view: Sto
 }
 
 /** Today's delivered stops, each with an Undo. */
-export function DoneList({ orders, view, onUndo }: { orders: Order[]; view: StopView; onUndo: (o: Order) => void }) {
+export function DoneList({ orders, view, onUndo }: { orders: Stop[]; view: StopView; onUndo: (o: Stop) => void }) {
   const { save, words } = view;
   return (
     <section className={panel}>
@@ -96,7 +94,7 @@ export function DoneList({ orders, view, onUndo }: { orders: Order[]; view: Stop
               <p className="break-words text-sm font-medium"><span className="tabular-nums">{o.code}</span> · {o.customer}</p>
               <p className={`break-words ${small}`}>{o.address}</p>
             </div>
-            <StatusTag order={o} rules={view.rules} now={view.now} />
+            <StopTag order={o} />
             <button type="button" onClick={() => onUndo(o)} disabled={save.saving(o.id)} aria-busy={save.saving(o.id)} aria-label={nameOf(view, o, words.undo)} className={quiet}>
               <Icon name="returns" size={15} />
               {save.saving(o.id) ? words.saving : words.undo}
