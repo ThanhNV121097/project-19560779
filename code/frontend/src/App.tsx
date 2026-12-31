@@ -27,17 +27,17 @@ export default function App() {
       <Motion />
       <OrderKeeper />
       <Routes>
-        <Route element={<RequireRole roles={[]} fallback={<AccessNotice role="manager" />}><BoardShell /></RequireRole>}>
+        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><BoardShell /></RequireRole>}>
           <Route path="/today" element={<Today />} />
           <Route path="/report" element={<Report />} />
         </Route>
-        <Route element={<RequireRole roles={[]} fallback={<AccessNotice role="manager" />}><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
+        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderRecord />} />
           <Route path="/team" element={<Team />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
-        <Route path="/my-orders" element={<RequireRole roles={[]} fallback={<AccessNotice role="driver" />}><MyOrders /></RequireRole>} />
+        <Route path="/my-orders" element={<RequireRole roles={["driver"]} fallback={<AccessNotice role="driver" />}><MyOrders /></RequireRole>} />
         <Route element={<PublicShell />}>
           <Route path="/" element={<Home />} />
           <Route path="/sign-in" element={<SignIn />} />
