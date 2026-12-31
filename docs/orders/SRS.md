@@ -96,7 +96,7 @@ Behaviour:
 
 Behaviour:
 
-1. "New order" (on `/orders` and on `/today`) opens a dialog titled "New order #<code>" with fields Customer*, Address*, Delivery date* (starts at today), Deliver by (hint "Leave empty for any time that day"), What is in it, Driver (choice, first option "No driver yet", then each driver by name), Note for the driver, and buttons "Cancel" and "Add order".
+1. "New order" (on `/orders` and on `/today`) opens a dialog titled "New order #<code>", where <code> is only a preview: the next free code as the server reads it when the dialog opens, not reserved for this dialog. The dialog has fields Customer*, Address*, Delivery date* (starts at today), Deliver by (hint "Leave empty for any time that day"), What is in it, Driver (choice, first option "No driver yet", then each driver by name), Note for the driver, and buttons "Cancel" and "Add order".
 2. Required fields left empty show "This is needed" under the field and nothing is saved. Fields stop at their maxima: customer 60, address 120, what is in it 80, note 200.
 3. "Add order" saves. The server gives the order the next free code (a `#` and a number one above the highest in use, starting at `#1001`), makes its status "No driver" when no driver was chosen and "Assigned" when one was, and the dialog closes. The new order is in the table straight away, and the notice "<code> added to the board" is shown.
 4. "Cancel" or Escape closes the dialog and saves nothing.
