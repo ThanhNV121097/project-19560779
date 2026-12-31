@@ -34,7 +34,6 @@ func testPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	schema := fmt.Sprintf("demo_test_%d", time.Now().UnixNano())
-	//nolint:gosec // the schema name is made from the clock in this test, never from input
 	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +48,6 @@ func testPool(t *testing.T) *pgxpool.Pool {
 	}
 	t.Cleanup(func() {
 		pool.Close()
-		//nolint:gosec // same generated name as above
 		_, _ = admin.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE")
 		admin.Close()
 	})
