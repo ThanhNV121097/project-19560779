@@ -17,6 +17,7 @@ import (
 	"github.com/ThanhNV121097/project-19560779/backend/internal/auth"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/dbx"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/demo"
+	"github.com/ThanhNV121097/project-19560779/backend/internal/orders"
 	"github.com/ThanhNV121097/project-19560779/backend/migrations"
 )
 
@@ -68,6 +69,7 @@ func run() error {
 		Addr:              ":" + port(os.Getenv),
 		Handler: apikit.RequestID(apikit.PathGuard(routes(pool.Ping,
 			accounts.Mount,
+			orders.New(pool).Mount,
 			func(mux *http.ServeMux) { demo.Mount(mux, pool, auth.RequireRole("manager")) },
 		))),
 		ReadHeaderTimeout: 10 * time.Second,
