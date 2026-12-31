@@ -15,6 +15,7 @@ import NoticeChip from "./NoticeChip";
 export default function BoardPreview() {
   const { orders, rules, now } = useBoard();
   const onTimeWord = useContent("pages.home.preview.onTime");
+  const picture = useContent("pages.home.preview.alt");
   const todays = orders.filter((o) => o.date === now.day);
   const today = figures(todays, rules, now);
   const waiting = todays.filter((o) => !o.driverId && o.status !== "delivered");
@@ -25,13 +26,14 @@ export default function BoardPreview() {
   const count = (n: number) => <span key={n} data-count="" className="tabular-nums">{n}</span>;
   const card = "rounded-chip border border-line bg-surface p-3";
   return (
-    <div className="relative">
+    // One picture to a screen reader: nothing in it can be pressed.
+    <div role="img" aria-label={picture} className="relative">
       <div className="flex overflow-hidden rounded bg-surface shadow-card">
         <div className="hidden w-32 shrink-0 flex-col gap-5 border-r border-line p-3 md:flex">
           <Logo className="scale-75 self-start origin-left" />
           <div className="flex flex-col gap-1">
             {AREAS.map((a, i) => (
-              <span key={a.to} className={`flex items-center gap-2 rounded-full px-2 py-1.5 text-[length:0.6875rem] ${i === 0 ? "bg-accent-soft font-semibold text-accent" : "text-ink-soft"}`}>
+              <span key={a.to} className={`flex items-center gap-2 rounded-full px-2 py-1.5 text-[length:0.6875rem] ${i === 0 ? "bg-accent-soft font-semibold text-deep" : "text-ink-soft"}`}>
                 <Icon name={a.icon} size={12} />
                 <T k={`board.nav.${a.key}`} />
               </span>
