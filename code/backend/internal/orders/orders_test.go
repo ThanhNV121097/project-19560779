@@ -93,6 +93,8 @@ func setup(t *testing.T) *env {
 	svc.clock = func() time.Time { return at("2026-12-31", "09:00") }
 	mux := http.NewServeMux()
 	svc.Mount(mux)
+	// GET /v1/orders/{id} is the driver handler's, as in main.go.
+	NewDriver(pool, svc.clock).Mount(mux)
 	return &env{pool: pool, svc: svc, h: apikit.RequestID(apikit.PathGuard(mux))}
 }
 
