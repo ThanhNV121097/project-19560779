@@ -7,8 +7,6 @@ import (
 	"github.com/ThanhNV121097/project-19560779/backend/internal/bizclock"
 )
 
-func ptr(n int) *int { return &n }
-
 func TestEvaluate(t *testing.T) {
 	r := Rules{GraceMinutes: 10, CutoffMin: 18 * 60}
 	cases := []struct {
