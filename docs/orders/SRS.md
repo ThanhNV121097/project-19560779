@@ -203,6 +203,9 @@ Behaviour:
 | AC-3 | An order with no driver | The panel is read | "Choose a driver above and save first." and no button |
 | AC-4 | A late open order 25 minutes past its time | The panel is read | "25 minutes past its time" |
 | AC-5 | An order delivered late, then undone | The record is read | The delivered-late mark is gone |
+| AC-6 | An open order with no time, cut-off 18:00, now 18:25, dated today | The panel is read | "25 minutes past its time" |
+| AC-7 | An open order assigned to Priya | The manager presses "Mark delivered" | The delivering driver recorded is Priya, not the manager |
+| AC-8 | An open late order dated yesterday | The panel is read | The status shows late and no "minutes past" figure |
 
 **Failure, boundary and permission behaviour (manager orders)**
 
