@@ -29,7 +29,7 @@ func TestHealthzFollowsTheDatabase(t *testing.T) {
 }
 
 func TestAnUnknownRouteIsTheJSONNotFound(t *testing.T) {
-	h := routes(func(context.Context) error { return nil }, nil)
+	h := routes(func(context.Context) error { return nil })
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/nothing", nil))
 	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), `"NOT_FOUND"`) {
