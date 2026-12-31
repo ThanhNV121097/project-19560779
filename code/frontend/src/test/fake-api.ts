@@ -105,7 +105,50 @@ function ordered(rows: Rec[], sort: string | null): Rec[] {
   return sort.startsWith("-") ? out.reverse() : out;
 }
 
-/** Answers /api/v1/<accounts|orders|settings> from a fresh sample team and board. */
+const TODAY_DATE = "2026-12-31";
+
+/** What GET /v1/board/today answers for the sample rows: the shape of the contract, the flag as the row has it. */
+function todayView(db: Record<string, Rec[]>): Rec {
+  const names = new Map(db.accounts.map((a) => [a.id, a.name]));
+  const listed = db.orders
+    .filter((o) => (o.status !== "delivered" && String(o.date) <= TODAY_DATE) || (o.status === "delivered" && o.date === TODAY_DATE))
+    .map((o) => ({
+      id: o.id, code: o.code, customer: o.customer, address: o.address, driverId: o.driverId || null,
+      driverName: o.driverId ? names.get(o.driverId) ?? null : null, dueBy: o.dueBy ?? null, date: o.date,
+      status: o.status, late: o.late, minutesPast: null,
+    }));
+  const open = listed.filter((o) => o.status !== "delivered");
+  const days = new Map<string, { delivered: number; late: number }>();
+  for (const o of db.orders.filter((r) => String(r.date) <= TODAY_DATE)) {
+    const day = days.get(String(o.date)) ?? { delivered: 0, late: 0 };
+    if (o.status === "delivered") day.delivered += 1;
+    if (o.late === "overdue") day.late += 1;
+    days.set(String(o.date), day);
+  }
+  const line = [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-9).map(([date, v]) => ({ date, ...v }));
+  return {
+    today: TODAY_DATE,
+    weekStart: "2026-12-28",
+    orders: listed,
+    figures: {
+      total: listed.length, delivered: listed.length - open.length, open: open.length,
+      assigned: open.filter((o) => o.driverId).length, noDriver: open.filter((o) => !o.driverId).length,
+      lateNow: open.filter((o) => o.late === "overdue").length,
+    },
+    drivers: db.accounts.filter((a) => a.role === "driver").map((a) => {
+      const own = listed.filter((o) => o.driverId === a.id).sort((x, y) => Number(x.status === "delivered") - Number(y.status === "delivered"));
+      return {
+        id: a.id, name: a.name, open: own.filter((o) => o.status !== "delivered").length,
+        delivered: own.filter((o) => o.status === "delivered").length, orderIds: own.map((o) => o.id),
+      };
+    }),
+    lineChart: line,
+    weekChart: line.filter((d) => d.date >= "2026-12-28"),
+    onTimeRate: 75,
+  };
+}
+
+/** Answers /api/v1/<accounts|orders|settings> and /board/today from a fresh sample team and board. */
 export function serveSampleBoard() {
   const db: Record<string, Rec[]> = {
     accounts: ACCOUNTS.map((a) => ({ ...a })),
@@ -115,6 +158,7 @@ export function serveSampleBoard() {
   let added = 0;
   return stubFetch((url, init) => {
     const [name, id] = url.pathname.replace(/^\/api\/v1\//, "").split("/");
+    if (name === "board") return json(200, todayView(db));
     const rows = db[name];
     if (!rows) return json(404, { error: { code: "NOT_FOUND", message: "Not found." } });
     const method = init.method ?? "GET";
@@ -132,6 +176,8 @@ export function serveSampleBoard() {
       return json(204);
     }
     const saved = { ...(at >= 0 ? rows[at] : { id: `${name}-new-${(added += 1)}` }), ...body, updated_at: "2026-12-31T12:00:00+00:00" };
+    // The server decides the status: a driver given to an open order makes it assigned.
+    if (name === "orders" && body.driverId && saved.status !== "delivered") saved.status = "assigned";
     db[name] = at >= 0 ? rows.map((r, i) => (i === at ? saved : r)) : [...rows, saved];
     return json(at >= 0 ? 200 : 201, saved);
   });
