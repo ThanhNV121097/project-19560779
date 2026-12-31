@@ -49,9 +49,6 @@ const KEY = "agentteam:session";
 let memory: string | null = null;
 
 function load(): string | null {
-  const as = new URLSearchParams(window.location.search).get("as");
-  if (as === "manager") return '{"email":"mira@example.com","name":"Mira Okafor","role":"manager"}';
-  if (as === "driver") return '{"email":"priya@example.com","name":"Priya Nair","role":"driver"}';
   try {
     return localStorage.getItem(KEY);
   } catch {
