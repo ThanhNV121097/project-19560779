@@ -18,7 +18,8 @@ export default function Home() {
     <>
       <section className="relative overflow-x-clip">
         <div className="mx-auto grid max-w-page gap-12 px-[var(--gutter)] pb-20 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:pb-16 lg:pt-0">
-          <div>
+          {/* Above the circle, which reaches up over this column once the two stack. */}
+          <div className="relative z-10">
             <SplitHeading k="pages.home.headline" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
             <T k="pages.home.lede" as="p" className="mt-4 max-w-[36ch] text-ink-soft" />
             <ul className="mt-6 flex flex-col gap-2.5">
