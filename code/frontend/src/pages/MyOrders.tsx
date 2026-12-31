@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { T, useContent } from "../editable";
-import { saveOrder, useBoard, useMe } from "../lib/board";
+import { lateWords, saveOrder, useBoard, useMe } from "../lib/board";
 import { useDemo } from "../lib/demo";
 import { formatDate } from "../lib/format";
 import { byDeadline, deliver, isLate, statusOf, undoDeliver, type Order } from "../lib/orders";
@@ -70,7 +70,7 @@ export default function MyOrders() {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={late === 1 ? "chips.late.lineOne" : "chips.late.line"} /></>} />
+          <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={lateWords(late)} /></>} />
           <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<><span data-testid="done-count" className="tabular-nums">{done.length}</span> <T k="chips.delivered.line" /></>} />
         </div>
 
