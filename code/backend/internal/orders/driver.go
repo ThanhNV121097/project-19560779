@@ -265,7 +265,7 @@ func (d *Driver) apply(ctx context.Context, p auth.Principal, id string, deliver
 	case p.Role == auth.RoleDriver && !own:
 		return Order{}, denied()
 	case p.Role != auth.RoleDriver && deliver && row.DriverID == nil:
-		return Order{}, apikit.E(http.StatusConflict, apikit.CodeConflict, "This order has no driver yet.",
+		return Order{}, apikit.E(http.StatusConflict, apikit.CodeConflict, "A driver is needed before an order can be marked delivered.",
 			apikit.Detail{Code: "NO_DRIVER"})
 	}
 
