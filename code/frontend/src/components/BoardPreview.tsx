@@ -1,7 +1,9 @@
 import { T, useContent } from "../editable";
 import { useBoard } from "../lib/board";
+import { businessNow } from "../lib/format";
 import { AREAS } from "../lib/nav";
-import { figures, inWeek, onTimeRate, series, weekStart, workedDays } from "../lib/orders";
+import { addDays, figures, inWeek, onTimeRate, series, weekStart, workedDays, type DayPoint } from "../lib/orders";
+import { useSession } from "../lib/session";
 import BarChart from "./BarChart";
 import DeepCard from "./DeepCard";
 import Donut from "./Donut";
@@ -11,23 +13,77 @@ import LineChart from "./LineChart";
 import Logo from "./Logo";
 import NoticeChip from "./NoticeChip";
 
-/** The template's picture: the manager's board in small, drawn from the same records as the board. */
+interface Figures {
+  lateNow: number;
+  delivered: number;
+  total: number;
+  /** Codes of the orders with no driver. */
+  waiting: string[];
+  points: DayPoint[];
+  week: DayPoint[];
+  onTime: number | null;
+}
+
+interface Sample {
+  codes: string[];
+  delivered: number[];
+  late: number[];
+  lateNow: number;
+  onTime: number;
+  total: number;
+}
+
+/** The template's picture, the board in small. The manager sees the team's figures; anyone else an example, and no records are read. */
 export default function BoardPreview() {
+  return useSession()?.role === "manager" ? <Live /> : <Example />;
+}
+
+function Live() {
   const { orders, rules, now } = useBoard();
-  const onTimeWord = useContent("pages.home.preview.onTime");
-  const picture = useContent("pages.home.preview.alt");
   const todays = orders.filter((o) => o.date === now.day);
   const today = figures(todays, rules, now);
-  const waiting = todays.filter((o) => !o.driverId && o.status !== "delivered");
   const week = orders.filter((o) => inWeek(o, weekStart(now.day)));
-  const points = series(orders, workedDays(orders, now.day, 9), rules, now);
-  const bars = series(orders, workedDays(week, now.day, 7), rules, now);
-  const onTime = onTimeRate(week);
+  return (
+    <Board figures={{
+      lateNow: today.lateNow,
+      delivered: today.delivered,
+      total: today.total,
+      waiting: todays.filter((o) => !o.driverId && o.status !== "delivered").map((o) => o.code),
+      points: series(orders, workedDays(orders, now.day, 9), rules, now),
+      week: series(orders, workedDays(week, now.day, 7), rules, now),
+      onTime: onTimeRate(week),
+    }} />
+  );
+}
+
+function Example() {
+  const sample = useContent<Sample>("pages.home.preview.sample");
+  const { day } = businessNow();
+  const points = sample.delivered.map((delivered, i) => (
+    { day: addDays(day, i + 1 - sample.delivered.length), delivered, late: sample.late[i] ?? 0 }
+  ));
+  return (
+    <Board example figures={{
+      lateNow: sample.lateNow,
+      delivered: sample.delivered[sample.delivered.length - 1] ?? 0,
+      total: sample.total,
+      waiting: sample.codes,
+      points,
+      week: points.slice(-5),
+      onTime: sample.onTime,
+    }} />
+  );
+}
+
+function Board({ figures: f, example = false }: { figures: Figures; example?: boolean }) {
+  const onTimeWord = useContent("pages.home.preview.onTime");
+  const liveAlt = useContent("pages.home.preview.alt");
+  const exampleAlt = useContent("pages.home.preview.exampleAlt");
   const count = (n: number) => <span key={n} data-count="" className="tabular-nums">{n}</span>;
   const card = "rounded-chip border border-line bg-surface p-3";
   return (
     // One picture to a screen reader: nothing in it can be pressed.
-    <div role="img" aria-label={picture} className="relative">
+    <div role="img" aria-label={example ? exampleAlt : liveAlt} className="relative">
       <div className="flex overflow-hidden rounded bg-surface shadow-card">
         <div className="hidden w-32 shrink-0 flex-col gap-5 border-r border-line p-3 md:flex">
           <Logo className="scale-75 self-start origin-left" />
@@ -40,18 +96,22 @@ export default function BoardPreview() {
             ))}
           </div>
         </div>
-        <div className="min-w-0 flex-1 bg-ground p-3 sm:p-4">
+        {/* The foot is deeper on a phone, where the gauge card laps over it. */}
+        <div className="min-w-0 flex-1 bg-ground p-3 pb-8 sm:p-4">
           <div className="flex items-center justify-between gap-3">
-            <T k="pages.home.preview.title" as="p" className="font-display text-base font-semibold" />
+            <div className="flex items-center gap-2">
+              <T k="pages.home.preview.title" as="p" className="font-display text-base font-semibold" />
+              {example && <T k="pages.home.preview.exampleTag" className="rounded-full bg-sun-soft px-2 py-0.5 text-[length:0.6875rem] font-medium" />}
+            </div>
             <span className="hidden flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[length:0.6875rem] text-ink-soft sm:flex sm:max-w-44">
               <Icon name="search" size={11} />
               <T k="pages.home.preview.search" />
             </span>
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <NoticeChip compact tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{count(today.lateNow)} <T k="chips.late.line" /></>} />
-            <NoticeChip compact tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<>{count(today.delivered)} <T k="chips.delivered.line" /></>} />
-            <NoticeChip compact tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<>{count(today.waiting)} <T k="chips.waiting.line" /></>} />
+            <NoticeChip compact tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<>{count(f.lateNow)} <T k={f.lateNow === 1 ? "chips.late.lineOne" : "chips.late.line"} /></>} />
+            <NoticeChip compact tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<>{count(f.delivered)} <T k="chips.delivered.line" /></>} />
+            <NoticeChip compact tone="lilac" icon="account" title={<T k="chips.waiting.title" />} line={<>{count(f.waiting.length)} <T k="chips.waiting.line" /></>} />
           </div>
           <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_10.5rem]">
             <div className={card}>
@@ -62,13 +122,13 @@ export default function BoardPreview() {
                   <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-sun" /><T k="chart.late" /></span>
                 </span>
               </div>
-              <LineChart compact points={points} />
+              <LineChart compact points={f.points} />
             </div>
             <DeepCard compact title={<T k="pages.home.preview.promo" />}
-              line={<>{today.waiting} <T k={today.waiting === 1 ? "pages.home.preview.promoOne" : "pages.home.preview.promoMany"} /></>}>
+              line={<>{f.waiting.length} <T k={f.waiting.length === 1 ? "pages.home.preview.promoOne" : "pages.home.preview.promoMany"} /></>}>
               <span className="mt-3 flex flex-wrap gap-1">
-                {waiting.slice(0, 6).map((o) => (
-                  <span key={o.id} className="rounded-full bg-deep-ink/15 px-2 py-1 text-[length:0.625rem] font-medium tabular-nums">{o.code}</span>
+                {f.waiting.slice(0, 6).map((code) => (
+                  <span key={code} className="rounded-full bg-deep-ink/15 px-2 py-1 text-[length:0.625rem] font-medium tabular-nums">{code}</span>
                 ))}
               </span>
             </DeepCard>
@@ -79,20 +139,20 @@ export default function BoardPreview() {
             <div className={`${card} flex items-center justify-between gap-2`}>
               <div>
                 <T k="pages.home.preview.total" as="p" className="text-[length:0.6875rem] text-ink-soft" />
-                <p className="font-display text-xl font-semibold">{count(today.total)}</p>
+                <p className="font-display text-xl font-semibold">{count(f.total)}</p>
               </div>
-              <Donut done={today.delivered} total={today.total} className="size-11" />
+              <Donut done={f.delivered} total={f.total} className="size-11" />
             </div>
             <div className={card}>
               <T k="pages.home.preview.week" as="p" className="mb-1 text-[length:0.6875rem] leading-tight text-ink-soft" />
-              <BarChart compact points={bars} />
+              <BarChart compact points={f.week} />
             </div>
           </div>
         </div>
       </div>
-      <div className="mx-auto -mt-6 w-44 rounded bg-surface p-4 text-center shadow-card sm:absolute sm:-bottom-12 sm:-left-8 sm:mt-0 md:left-12 md:w-52">
-        <Gauge value={onTime} label={onTimeWord} />
-        <p className="mt-1 font-display text-xl font-semibold leading-none">{count(onTime ?? 0)}%</p>
+      <div className="relative mx-auto -mt-6 w-44 rounded bg-surface p-4 text-center shadow-card sm:absolute sm:-bottom-12 sm:-left-8 sm:mt-0 md:left-12 md:w-52">
+        <Gauge value={f.onTime} label={onTimeWord} />
+        <p className="mt-1 font-display text-xl font-semibold leading-none">{count(f.onTime ?? 0)}%</p>
         <T k="pages.home.preview.onTime" as="p" className="mt-1 text-[length:0.6875rem] text-ink-soft" />
       </div>
     </div>
