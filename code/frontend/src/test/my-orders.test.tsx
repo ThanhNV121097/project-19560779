@@ -29,7 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   signOut();
-  vi.unstubAllGlobals();
+  vi.unstubAllGlobals(); // before the next beforeEach stubs them again
 });
 
 const stop = (code: string, over: Partial<Stop> = {}): Stop => ({
