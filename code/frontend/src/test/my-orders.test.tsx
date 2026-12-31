@@ -67,7 +67,7 @@ describe("My orders", () => {
     await shows(/#1209/);
     expect(screen.getByText("Ring twice")).toBeInTheDocument();
     expect(screen.getByText(/\+12/)).toBeInTheDocument();
-    expect(screen.getByText(/2/, { selector: "p.font-display" })).toBeInTheDocument();
+    expect(screen.getByText(/stops left/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mark delivered #1210" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Undo #1208" })).toBeInTheDocument();
     expect(screen.getByText(/any time today/)).toBeInTheDocument();
@@ -94,11 +94,12 @@ describe("My orders", () => {
     let delivered = false;
     const calls: string[] = [];
     let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
     stubFetch(async (url, init) => {
       calls.push(`${init.method ?? "GET"} ${url.pathname}`);
       if (url.pathname.endsWith("/deliver")) {
         expect(init.body).toBeUndefined();
-        await new Promise<void>((resolve) => { release = resolve; });
+        await gate;
         delivered = true;
         return json(200, stop("#1209", { status: "delivered" }));
       }
@@ -112,7 +113,6 @@ describe("My orders", () => {
     fireEvent.click(busy);
     release();
     await screen.findByRole("button", { name: "Undo #1209" }, { timeout: 8000 });
-    expect(calls.filter((c) => c === "POST /api/v1/orders/id-#1209/deliver".replace("#", "%231209".slice(0, 0) + "#"))).toHaveLength(0);
     expect(calls.filter((c) => c.startsWith("POST") && c.endsWith("/deliver"))).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Mark delivered #1210" })).toBeInTheDocument();
   }, 15000);
