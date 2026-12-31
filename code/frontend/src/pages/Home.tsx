@@ -65,7 +65,7 @@ export default function Home() {
           </div>
           <div className="relative min-w-0 lg:-mr-8">
             <div data-parallax="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-[21rem] -mt-[21rem] size-[42rem] rounded-full bg-circle lg:-ml-[17rem]" />
-            <div className="relative sm:pb-8">
+            <div className="relative sm:pb-12">
               <BoardPreview />
             </div>
           </div>
