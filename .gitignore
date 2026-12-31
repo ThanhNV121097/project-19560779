@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build-output/
+coverage/
+vendor/
+*.exe
+
+# Local runtime
+.run/
+.cache/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
