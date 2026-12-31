@@ -23,7 +23,9 @@
   },
   "auth": {
     "scene": {
+      "chart": "Deliveries, day by day",
       "delivered": "Marked by the driver on their phone",
+      "example": "Example",
       "late": "minutes past its time turns a stop yellow",
       "waiting": "Stays at the top until someone has it"
     }
