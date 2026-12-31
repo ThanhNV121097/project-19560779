@@ -341,8 +341,8 @@ Check: fetch_url
 
 Each criterion appears in at least one case's `Traces:` line:
 
-- SC-1 to SC-13 — backend cases 1 to 13.
-- SC-14 to SC-26 — screen cases in the order of the story's list (page, last week, Back, chips, empty week, sort, no-match search, filter, driver link, 390px, driver notice, visitor notice, 150-order chip, no-driver row).
+- SC-1 to SC-13 — the Backend section, in the order of the story's list.
+- SC-14 to SC-26 — the Screen section (page, last week, Back, chips, late chip, empty week, sort, no-match search, filter, driver link, 390px, driver notice, visitor notice, 150-order chip, no-driver row).
 - SC-27 to SC-35 — export cases (download, heading row, No driver row, search and sort, screen equality, last week, `=` neutralising, quoting and BOM, empty On time cell, driver 403).
 - SC-36 — backend case 16 (timed read).
 - Extra cases with no criterion of their own: the default-week read (REP-001 behaviour 1), the 503 read with the database refused (REP-001 upstream failure), and the failed read on screen (REP-001 upstream failure; story assumption).
