@@ -69,7 +69,7 @@ Behaviour:
 | AC-13 | The same, clock pinned at 10:11:00 | Read | Late, "+11 min" |
 | AC-14 | Open order with no time, cut-off 18:00, now 18:05, dated today | Read | Late, "+5 min" |
 | AC-15 | Open order dated yesterday | Read | Late, with no "+N min" figure |
-| AC-16 | No `site.timeZone` set and the site language `vi-VN` | The day boundary is computed | It is cut in `Asia/Ho_Chi_Minh`; an order delivered at 23:30 on 30 Dec UTC+7 time counts as delivered on 30 Dec |
+| AC-16 | No `site.timeZone` set and the site language `vi-VN` | The day boundary is computed | It is cut in `Asia/Ho_Chi_Minh`; an order delivered at 17:30 UTC on 30 Dec (00:30 on 31 Dec local) has the delivery day 31 Dec |
 
 **Requirement BOARD-002 — The today view: orders, figures, charts**
 
