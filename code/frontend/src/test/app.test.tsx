@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import App from "../App";
@@ -64,6 +64,16 @@ describe("App", () => {
     open("/my-orders");
     await shows(/#1209/);
     expect(screen.queryByText(/#1210/)).not.toBeInTheDocument();
+  });
+
+  it("gives a waiting order to a driver from the board", async () => {
+    manager();
+    open("/today");
+    await shows(/Waiting for a driver/);
+    fireEvent.click(document.getElementById("assign-ord-1211")!);
+    fireEvent.click(document.querySelector("#assign-ord-1211-list li")!);
+    expect((await screen.findByTestId("assigned-note")).textContent).toContain("#1211");
+    expect(document.getElementById("assign-ord-1211")).toBeNull();
   });
 
   it("keeps a driver off the manager's board", async () => {
