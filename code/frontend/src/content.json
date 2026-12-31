@@ -244,6 +244,8 @@
       "later": "After that",
       "mark": "Mark delivered",
       "none": "No stops are assigned to you yet",
+      "notSaved": "Not saved. Check your signal and try again.",
+      "saving": "Saving…",
       "stopLeft": "stop left",
       "stopsLeft": "stops left",
       "title": "Your stops",

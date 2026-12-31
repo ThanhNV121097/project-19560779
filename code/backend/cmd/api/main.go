@@ -71,6 +71,7 @@ func run() error {
 			accounts.Mount,
 			orders.New(pool).Mount,
 			func(mux *http.ServeMux) { demo.Mount(mux, pool, auth.RequireRole("manager")) },
+			orders.NewDriver(pool, nil).Mount,
 		))),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
