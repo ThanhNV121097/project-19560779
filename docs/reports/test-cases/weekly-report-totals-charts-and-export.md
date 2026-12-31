@@ -347,4 +347,4 @@ Each criterion appears in at least one case's `Traces:` line:
 - SC-36 — the timed backend case.
 - Extra cases with no criterion of their own: the default-week read (REP-001 behaviour 1), the 503 read with the database refused (REP-001 upstream failure), and the failed read on screen (REP-001 upstream failure; story assumption).
 
-Total cases: 42 (16 backend, 15 screen, 11 export including the driver 403 read).
+Total cases: 42 (16 backend, 16 screen, 10 export including the driver 403 read).
