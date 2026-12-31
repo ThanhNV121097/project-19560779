@@ -86,7 +86,10 @@ Behaviour:
 |---|---|---|---|
 | AC-1 | 5 orders today, 2 delivered, 2 assigned, 1 with no driver, 1 of the assigned late | The today view is read | total 5, delivered 2, open 3, assigned 2, no driver 1, late now 1 |
 | AC-2 | An undelivered order from yesterday | Read | It is in the list and counted late |
-| AC-3 | A delivered order from yesterday | Read | It is not in the list |
+| AC-3 | An order dated yesterday and delivered yesterday | Read today | It is not in the list |
+| AC-3a | An open order dated yesterday | A driver delivers it today and the view is read | It stays in the list as delivered; delivered rises by 1, open drops by 1, total is unchanged, and it is not counted late now |
+| AC-3b | An order dated Sunday 27 Dec, delivered on time on Monday 28 Dec | The view is read on Monday | It is in the list and in the Delivered figure; it is in neither the bar chart nor the weekly gauge, and last week's report counts it |
+| AC-3c | An open order dated tomorrow | Read | It is not in the list and not in any chart |
 | AC-4 | 7 drivers, one with no stops | Read | 7 per-driver entries, the idle one with 0 open and 0 delivered |
 | AC-5 | Orders on 12 different days | Read | The line chart series has the last 9 days with orders |
 | AC-6 | 8 delivered this week, 2 of them delivered late | Read | On-time rate 75 |
