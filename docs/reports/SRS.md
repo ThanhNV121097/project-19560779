@@ -56,7 +56,7 @@ Behaviour:
 
 | # | Given | When | Then |
 |---|---|---|---|
-| AC-1 | 10 orders dated 28–30 Dec, 8 delivered, 2 of the delivered late | The `this` week is read | orders 10, delivered 8, late ≥ 2 (plus any open late); on-time rate 75 |
+| AC-1 | 10 orders dated 28–30 Dec, 8 delivered (2 of them late), 2 open and not late | The `this` week is read | orders 10, delivered 8, late 2; on-time rate 75 |
 | AC-2 | An order dated 31 Dec (after today) | `this` is read | It is not counted |
 | AC-3 | 150 orders in last week | `last` is read | orders 150 |
 | AC-4 | An order dated Sunday 27 Dec | `this` and `last` are read | It is in `last` and not in `this` |
