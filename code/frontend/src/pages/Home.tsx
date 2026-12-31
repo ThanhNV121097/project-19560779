@@ -6,7 +6,7 @@ import BoardPreview from "../components/BoardPreview";
 import Icon, { type IconName } from "../components/Icon";
 import TeamCard from "../components/TeamCard";
 
-const STEPS: [IconName, string][] = [["edit", "bg-accent-soft"], ["phone", "bg-sun-soft"], ["done", "bg-mint-soft"]];
+const STEPS: [IconName, string][] = [["edit", "bg-accent-soft"], ["list", "bg-sun-soft"], ["done", "bg-mint-soft"]];
 
 export default function Home() {
   const session = useSession();
