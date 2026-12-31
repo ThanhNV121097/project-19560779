@@ -254,6 +254,8 @@ Behaviour:
 | AC-9 | An earlier-dated undelivered order of A | The page loads | It is listed as an open stop, ahead of today's |
 | AC-10 | B's order id | A requests it by id | 404 |
 | AC-11 | A manager | Opens `/my-orders` | The access notice for drivers is shown |
+| AC-12 | A has an open stop dated yesterday, shown as the large card | A presses "Mark delivered" | The stop is still listed, now under "Delivered today"; "N stops left" drops by one, "Delivered — N so far today" rises by one and the ring's total is unchanged |
+| AC-13 | A has a stop dated yesterday and delivered yesterday | `/my-orders` loads today | It is not shown and not counted |
 
 **Requirement ORD-009 — Mark an order delivered**
 
