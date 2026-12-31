@@ -37,6 +37,20 @@
         }
       ],
       "story": "Account sign-up, sign-in and manager/driver roles"
+    },
+    {
+      "name": "Signed-out visitor to /my-orders is asked to sign in as a driver",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/my-orders"
+        },
+        {
+          "action": "expect",
+          "text": "Sign in with a driver account to see its orders"
+        }
+      ],
+      "story": "Driver view: my orders and mark delivered"
     }
   ]
 }

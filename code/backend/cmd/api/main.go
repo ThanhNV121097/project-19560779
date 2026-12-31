@@ -18,6 +18,7 @@ import (
 	"github.com/ThanhNV121097/project-19560779/backend/internal/board"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/dbx"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/demo"
+	"github.com/ThanhNV121097/project-19560779/backend/internal/orders"
 	"github.com/ThanhNV121097/project-19560779/backend/migrations"
 )
 
@@ -70,7 +71,11 @@ func run() error {
 		Handler: apikit.RequestID(apikit.PathGuard(routes(pool.Ping,
 			accounts.Mount,
 			func(mux *http.ServeMux) { demo.Mount(mux, pool, auth.RequireRole("manager")) },
+<<<<<<< refs/heads/feature/today-board-with-late-orders-flag-and-late-rule-ui
 			func(mux *http.ServeMux) { board.Mount(mux, pool, auth.RequireRole("manager"), nil) },
+=======
+			orders.NewDriver(pool, nil).Mount,
+>>>>>>> refs/heads/main
 		))),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
