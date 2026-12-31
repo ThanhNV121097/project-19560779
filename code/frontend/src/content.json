@@ -92,6 +92,13 @@
   "credits": {
     "label": "Link preview photo"
   },
+  "editOrder": {
+    "cancel": "Cancel",
+    "description": "Changes show on the site as soon as they are saved.",
+    "needed": "is needed",
+    "save": "Save changes",
+    "title": "Edit"
+  },
   "footer": {
     "line": "Runsheet, the delivery board for one team."
   },
@@ -237,12 +244,15 @@
       "later": "After that",
       "mark": "Mark delivered",
       "none": "No stops are assigned to you yet",
+      "notSaved": "Not saved. Check your signal and try again.",
+      "saving": "Saving…",
       "stopLeft": "stop left",
       "stopsLeft": "stops left",
       "title": "Your stops",
       "undo": "Undo"
     },
     "order": {
+<<<<<<< refs/heads/feature/order-record-delete-and-delivery-panel-ui
       "cancel": "Cancel",
       "delete": "Delete",
       "deleteNote": "This cannot be undone.",
@@ -250,9 +260,17 @@
       "failed": "That did not work. Nothing was changed; try again.",
       "mark": "Mark delivered",
       "marking": "Marking…",
+=======
+      "back": "Back to the list",
+      "mark": "Mark delivered",
+      "missing": "This record is not here",
+      "missingNote": "It may have been deleted since the link was made.",
+>>>>>>> refs/heads/main
       "needsDriver": "Choose a driver above and save first.",
       "noDriver": "No driver yet",
       "past": "minutes past its time",
+      "save": "Save changes",
+      "saved": "Saved.",
       "state": "Where it stands",
       "title": "Orders",
       "undo": "Undo delivered",
@@ -262,6 +280,7 @@
       "added": "added to the board",
       "address": "Address",
       "anyTime": "Any time",
+      "clear": "Clear filters",
       "code": "Order",
       "customer": "Customer",
       "date": "Date",
@@ -270,7 +289,10 @@
       "description": "Search, filter, edit and export every order.",
       "driver": "Driver",
       "dueBy": "Deliver by",
+      "edit": "Edit",
+      "empty": "Nothing here yet",
       "exportAll": "Export all",
+      "exportThese": "Export these",
       "exported": "orders downloaded",
       "heading": "Orders",
       "items": "What is in it",
@@ -278,6 +300,8 @@
       "newOrder": "New order",
       "no": "No",
       "noDriver": "No driver yet",
+      "noMatch": "Nothing matches those filters",
+      "noMatchNote": "Clear a filter to see more.",
       "notes": "Note",
       "onTime": "On time",
       "search": "Search orders",
@@ -303,6 +327,7 @@
       "inWeek": "in the week",
       "lastWeek": "Last week",
       "late": "Late",
+      "loadFailed": "Could not load the report.",
       "name": "Driver",
       "noDriver": "No driver",
       "onTime": "On time",
@@ -330,21 +355,23 @@
       "create": "Create an account",
       "description": "Sign in to see today's orders, or your own stops.",
       "email": "Email",
+      "failed": "Something went wrong. Try again.",
       "heading": "Sign in",
       "lede": "Managers see the whole board. Drivers see their own stops.",
+      "mismatch": "That email and password do not match.",
       "missingEmail": "Type your email.",
       "missingPassword": "Type your password.",
       "newHere": "New here?",
       "password": "Password",
       "sample": "Sample accounts, shown while you preview",
       "submit": "Sign in",
-      "title": "Sign in",
-      "unknown": "No account uses that email."
+      "title": "Sign in"
     },
     "signUp": {
       "cardTitle": "A driver's day, in three taps",
       "description": "Create a driver account for the delivery board.",
       "email": "Email",
+      "failed": "Something went wrong. Try again.",
       "have": "Already have one?",
       "heading": "Create your account",
       "lede": "New accounts start as drivers. The manager can change that.",
@@ -364,9 +391,12 @@
       "title": "Create account"
     },
     "team": {
+      "cancel": "Cancel",
+      "clear": "Clear filters",
       "description": "The people who sign in, and their roles.",
       "heading": "Team",
       "role": "Role",
+      "save": "Save changes",
       "search": "Search names and emails",
       "title": "Team"
     },
@@ -398,6 +428,7 @@
       "newOrder": "New order",
       "onTime": "On time this week",
       "openShort": "open",
+      "refused": "could not be given to that driver. It is still waiting.",
       "search": "Search orders",
       "stillOpen": "still to deliver",
       "title": "Today",

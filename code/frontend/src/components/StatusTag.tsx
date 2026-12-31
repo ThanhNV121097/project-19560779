@@ -2,12 +2,15 @@ import { useContent } from "../editable";
 import { isLate, minutesOver, statusOf, type Clock, type Order, type Rules } from "../lib/orders";
 import Icon from "./Icon";
 
-/** An order's state as a word with its mark; late says by how long, unless `brief`. */
-export default function StatusTag({ order, rules, now, brief = false }: { order: Order; rules: Rules; now: Clock; brief?: boolean }) {
+/**
+ * An order's state as a word with its mark; late says by how long, unless `brief`.
+ * Given no rules and clock it reads the server's own flag and figure (`late`, `minutesPast`).
+ */
+export default function StatusTag({ order, rules, now, brief = false }: { order: Order; rules?: Rules; now?: Clock; brief?: boolean }) {
   const words = useContent<Record<string, string>>("status");
   const status = statusOf(order);
-  const late = isLate(order, rules, now);
-  const over = minutesOver(order, rules, now);
+  const late = rules && now ? isLate(order, rules, now) : order.late === "overdue";
+  const over = rules && now ? minutesOver(order, rules, now) : (order.minutesPast ?? 0);
   const [tone, icon, text] = late
     ? (["bg-sun-soft", "alert", status === "delivered" ? words.deliveredLate : words.late] as const)
     : status === "delivered"

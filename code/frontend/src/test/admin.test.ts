@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   blank, columnsFromFields, fieldsOf, labelOf, missing, titleOf, type FieldSpec,
 } from "../components/admin/fields";
 import { deleteRow, newId, saveRow } from "../components/admin/store";
 import { collections, schema, setCollection, type Row } from "../data";
+import { json, stubFetch } from "./fake-api";
 
 // THE MANAGEMENT SCREENS' ONE PIECE OF LOGIC.
 //
@@ -55,31 +56,58 @@ describe("the fields a management screen derives", () => {
   });
 });
 
-describe("what Save does in a design", () => {
+describe("what Save does against the API", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
   const rows: Row[] = [
     { id: "a", name: "First" },
     { id: "b", name: "Second" },
     { id: "c", name: "Third" },
   ];
 
-  it("edits in place, keeping the person's place in the list", async () => {
+  it("changes a record with PUT, keeping the person's place in the list", async () => {
     setCollection("things", rows.map((r) => ({ ...r })));
-    await saveRow("things", { id: "b", name: "Second, edited" });
+    const sent = stubFetch((_url, init) => json(200, JSON.parse(String(init.body))));
+    await saveRow("things", { id: "b", name: "Second, edited", _source: "assumed", created_at: "x" });
+    const [url, init] = sent.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/v1\/things\/b$/);
+    expect(init).toMatchObject({ method: "PUT", credentials: "include" });
+    expect(JSON.parse(String(init.body))).toEqual({ id: "b", name: "Second, edited" });
     const after = collections().things;
     expect(after.map((r) => r.id)).toEqual(["a", "b", "c"]);
     expect(after[1].name).toBe("Second, edited");
   });
 
-  it("gives a new record an id and puts it at the end", async () => {
+  it("adds a record with POST and the id the server made, at the end", async () => {
     setCollection("things", rows.map((r) => ({ ...r })));
+    const sent = stubFetch((_url, init) => json(201, { ...JSON.parse(String(init.body)), id: "made-by-server" }));
     const saved = await saveRow("things", { id: "", name: "Fourth" });
-    expect(saved.id).toBeTruthy();
+    const [url, init] = sent.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/v1\/things$/);
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ name: "Fourth" });
+    expect(saved.id).toBe("made-by-server");
     expect(collections().things.map((r) => r.name)).toEqual(["First", "Second", "Third", "Fourth"]);
   });
 
-  it("removes exactly the row asked for", async () => {
+  it("throws the server's words and changes nothing when it refuses", async () => {
     setCollection("things", rows.map((r) => ({ ...r })));
+    stubFetch(() => json(422, { error: { code: "VALIDATION_FAILED", message: "Some values are not valid.",
+      details: [{ field: "customer", code: "TOO_LONG", message: "Customer is at most 60 characters." }] } }));
+    await expect(saveRow("things", { id: "b", name: "x" })).rejects.toThrow("Customer is at most 60 characters.");
+    expect(collections().things.map((r) => r.name)).toEqual(["First", "Second", "Third"]);
+  });
+
+  it("says so when the server cannot be reached", async () => {
+    stubFetch(() => { throw new TypeError("Failed to fetch"); });
+    await expect(saveRow("things", { id: "b", name: "x" })).rejects.toThrow("could not be reached");
+  });
+
+  it("removes exactly the row asked for, with DELETE", async () => {
+    setCollection("things", rows.map((r) => ({ ...r })));
+    const sent = stubFetch(() => json(204));
     await deleteRow("things", "b");
+    expect((sent.mock.calls[0] as [string, RequestInit])[1].method).toBe("DELETE");
     expect(collections().things.map((r) => r.id)).toEqual(["a", "c"]);
   });
 

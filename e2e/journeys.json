@@ -1,0 +1,202 @@
+{
+  "journeys": [
+    {
+      "name": "Sign-up with empty fields shows the field errors",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-up"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 500
+        },
+        {
+          "action": "expect",
+          "path": "/sign-up",
+          "text": "Type your name."
+        }
+      ],
+      "story": "Account sign-up, sign-in and manager/driver roles"
+    },
+    {
+      "name": "Access notice on Today for a signed-out visitor",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/today"
+        },
+        {
+          "action": "expect",
+          "path": "/today",
+          "text": "This page is for the manager"
+        }
+      ],
+      "story": "Account sign-up, sign-in and manager/driver roles"
+    },
+    {
+      "name": "Signed-out visitor to /my-orders is asked to sign in as a driver",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/my-orders"
+        },
+        {
+          "action": "expect",
+          "text": "Sign in with a driver account to see its orders"
+        }
+      ],
+      "story": "Driver view: my orders and mark delivered"
+    },
+    {
+      "name": "Manager opens the weekly report",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:MANAGER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:MANAGER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/report"
+        },
+        {
+          "action": "expect",
+          "path": "/report",
+          "text": "Take the week with you"
+        }
+      ],
+      "story": "Weekly report: totals, charts and export"
+    },
+    {
+      "name": "Manager signs in and reaches the orders list",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:MANAGER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:MANAGER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/orders"
+        },
+        {
+          "action": "expect",
+          "path": "/orders",
+          "text": "New order"
+        }
+      ],
+      "story": "Manager orders: add, edit and assign to drivers"
+    },
+    {
+      "name": "An unknown order opens the not-here page",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:MANAGER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:MANAGER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/orders/00000000-0000-4000-8000-000000000000"
+        },
+        {
+          "action": "expect",
+          "text": "This record is not here"
+        }
+      ],
+      "story": "Manager orders: add, edit and assign to drivers"
+    },
+    {
+      "name": "A driver opening the manager list sees the access notice",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:DRIVER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:DRIVER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/orders"
+        },
+        {
+          "action": "expect",
+          "text": "This page is for the manager"
+        }
+      ],
+      "story": "Manager orders: add, edit and assign to drivers"
+    }
+  ]
+}

@@ -19,11 +19,22 @@ func TestAHashChecksOnlyItsOwnPassword(t *testing.T) {
 	}
 }
 
-func TestHashRefusesWhatBcryptWouldCut(t *testing.T) {
+func TestHashRefusesAShortPassword(t *testing.T) {
 	if _, err := Hash("short"); !errors.Is(err, ErrTooShort) {
 		t.Errorf("short: %v", err)
 	}
-	if _, err := Hash(strings.Repeat("a", 73)); !errors.Is(err, ErrTooLong) {
-		t.Errorf("long: %v", err)
+}
+
+func TestALongPasswordHashesAndEveryByteCounts(t *testing.T) {
+	long := strings.Repeat("é", 100) // 200 bytes: past what bcrypt reads
+	h, err := Hash(long)
+	if err != nil {
+		t.Fatalf("100 characters: %v", err)
+	}
+	if !Check(h, long) {
+		t.Error("the long password does not check against its own hash")
+	}
+	if Check(h, strings.Repeat("é", 99)+"e") {
+		t.Error("a different tail checked as the same password")
 	}
 }

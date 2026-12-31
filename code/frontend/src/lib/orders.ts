@@ -11,8 +11,12 @@ export interface Order {
   date: string;
   dueBy?: string;
   driverId?: string;
+  /** Read-only, from the server: the driver's name. */
+  driverName?: string | null;
   status?: Status;
   late?: "overdue" | "ok";
+  /** Read-only, from the server: minutes past the deliver-by time of an open late order of today. */
+  minutesPast?: number | null;
   updated_at?: string;
   _source?: "owner" | "assumed" | `web:${string}`;
 }
@@ -175,9 +179,4 @@ export function driverRows(orders: readonly Order[], accounts: readonly Account[
       const own = orders.filter((o) => o.driverId === a.id);
       return { id: a.id, name: a.name, onTime: onTimeRate(own), ...figures(own, rules, now) };
     });
-}
-
-/** The day the sample records were written for: the newest date among those marked as samples. */
-export function sampleDay(orders: readonly Order[]): string {
-  return orders.reduce((max, o) => (o._source === "assumed" && o.date > max ? o.date : max), "");
 }
