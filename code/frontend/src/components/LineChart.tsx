@@ -39,7 +39,7 @@ export default function LineChart({ points, compact = false }: { points: readonl
       </div>
       <div className={`ml-7 mt-2 flex justify-between ${compact ? "text-[length:0.625rem]" : "text-[length:0.6875rem]"}`}>
         {points.map((p, i) => (
-          <span key={p.day} className={i % every === (points.length - 1) % every ? "" : "invisible w-0"}>{shortDay(p.day)}</span>
+          <span key={p.day} className={i % every === (points.length - 1) % every ? "" : "invisible w-0 overflow-hidden whitespace-nowrap"}>{shortDay(p.day)}</span>
         ))}
       </div>
     </div>
