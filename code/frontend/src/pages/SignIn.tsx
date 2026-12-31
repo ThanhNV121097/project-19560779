@@ -4,8 +4,8 @@ import { T } from "../editable";
 import { useAccounts } from "../lib/board";
 import { useDemo } from "../lib/demo";
 import { focusFirstInvalid } from "../lib/forms";
-import { requestSignIn } from "../lib/mock/account-sign-up-sign-in-and-manager-driver-roles";
-import { signIn } from "../lib/session";
+import { requestSignIn } from "../lib/account-sign-up-sign-in-and-manager-driver-roles";
+import { signIn, startSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import type { Account } from "../lib/orders";
 import AuthScene from "../components/AuthScene";
@@ -15,9 +15,27 @@ import TextField from "../components/TextField";
 
 type Errors = { email?: "missingEmail" | "mismatch" | "failed"; password?: boolean };
 
+/** The two sample accounts, asked for only while previewing: the running site has no such request. */
+function Samples({ enter }: { enter: (account: Account) => void }) {
+  const accounts = useAccounts();
+  const samples = [accounts.find((a) => a.role === "manager"), accounts.find((a) => a.id === "priya-nair")];
+  return (
+    <div className="mt-5 border-t border-line pt-4">
+      <T k="pages.signIn.sample" as="p" className="text-[length:var(--size-small)] text-ink-soft" />
+      <div className="mt-2 flex flex-wrap gap-2">
+        {samples.map((a) => a && (
+          <button key={a.id} type="button" onClick={() => enter(a)} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-accent">
+            <Icon name="account" size={15} />
+            <T k={`board.roles.${a.role}`} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function SignIn() {
   usePageMeta("pages.signIn.title", "pages.signIn.description");
-  const accounts = useAccounts();
   const navigate = useNavigate();
   const demo = useDemo();
   const form = useRef<HTMLFormElement>(null);
@@ -25,11 +43,12 @@ export default function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const samples = [accounts.find((a) => a.role === "manager"), accounts.find((a) => a.id === "priya-nair")];
+
+  const land = (account: Account) => navigate(account.role === "driver" ? "/my-orders" : "/today");
 
   function enter(account: Account) {
     signIn(account.email, account.name, account.role);
-    navigate(account.role === "driver" ? "/my-orders" : "/today");
+    land(account);
   }
 
   function refuse(next: Errors) {
@@ -45,8 +64,10 @@ export default function SignIn() {
     busy.current = true;
     try {
       const result = await requestSignIn(typed, password);
-      if ("account" in result) enter(result.account);
-      else refuse({ email: result.error });
+      if ("account" in result) {
+        startSession(result.account);
+        land(result.account);
+      } else refuse({ email: result.error });
     } catch {
       refuse({ email: "failed" });
     } finally {
@@ -76,19 +97,7 @@ export default function SignIn() {
             <T k="pages.signIn.newHere" />{" "}
             <Link to="/sign-up" className="inline-flex items-center gap-1.5 font-medium text-accent underline underline-offset-4"><Icon name="plus" size={14} /><T k="pages.signIn.create" /></Link>
           </p>
-          {demo && (
-            <div className="mt-5 border-t border-line pt-4">
-              <T k="pages.signIn.sample" as="p" className="text-[length:var(--size-small)] text-ink-soft" />
-              <div className="mt-2 flex flex-wrap gap-2">
-                {samples.map((a) => a && (
-                  <button key={a.id} type="button" onClick={() => enter(a)} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-accent">
-                    <Icon name="account" size={15} />
-                    <T k={`board.roles.${a.role}`} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          {demo && <Samples enter={enter} />}
         </div>
         <AuthScene>
           <DeepCard title={<T k="pages.signIn.cardTitle" />} line={<T k="pages.signIn.cardLine" />} />
