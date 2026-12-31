@@ -267,7 +267,7 @@ Behaviour:
 2. The server records the delivery time and the delivering driver, and works out whether it was delivered late: it is "delivered late" when the delivery time, cut to the minute, is later than the order's limit on its date (BOARD-001.2 and .6), or when the order is dated before the day it is delivered. The driver's device clock is never used.
 3. The call is idempotent: pressing twice, or a retry after a lost answer, leaves one delivery with its first delivery time and answers success.
 4. A driver delivering an order that is not theirs, or has no driver, gets 403 and nothing changes. With no session, 401.
-5. On success the stop moves to "Delivered today", "N stops left" drops by one, "Delivered — N so far today" rises by one, the ring updates, and the next open stop becomes the large card. The manager's Today board and Orders table show it "Delivered" (or "Delivered late") on their next read.
+5. On success the stop moves to "Delivered today", "N stops left" drops by one, "Delivered — N so far today" rises by one, the ring updates, and the next open stop becomes the large card. This holds for a stop dated earlier than today: it stays on the list (ORD-008.3) and is counted by the delivery day, and the manager's "Delivered" chip rises with it (BOARD-002.2). The manager's Today board and Orders table show it "Delivered" (or "Delivered late") on their next read.
 6. The button is large enough to press with a thumb (at least 44 × 44 px) at 390px wide.
 
 **Acceptance criteria**
