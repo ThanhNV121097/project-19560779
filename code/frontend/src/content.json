@@ -2,7 +2,11 @@
   "_invented": [
     "pages.home.preview.sample.codes.0",
     "pages.home.preview.sample.codes.1",
-    "pages.home.preview.sample.codes.2"
+    "pages.home.preview.sample.codes.2",
+    "pages.home.preview.sample.delivered",
+    "pages.home.preview.sample.late",
+    "pages.home.preview.sample.lateNow",
+    "pages.home.preview.sample.total"
   ],
   "access": {
     "board": "Go to the board",
@@ -197,7 +201,6 @@
             1
           ],
           "lateNow": 1,
-          "onTime": 92,
           "total": 14
         },
         "search": "Search orders",
