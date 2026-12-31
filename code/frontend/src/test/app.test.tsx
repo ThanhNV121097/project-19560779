@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { signIn, signOut } from "../lib/session";
+import { serveSampleBoard } from "./fake-api";
 
 // jsdom has none of these, and the motion kit and the management kit ask for them.
 beforeAll(() => {
@@ -22,6 +23,11 @@ beforeAll(() => {
   vi.stubGlobal("IntersectionObserver", Watcher);
   vi.stubGlobal("ResizeObserver", Watcher);
   window.scrollTo = () => undefined;
+});
+
+// The records come from the API; each test gets a fresh sample team and board to ask.
+beforeEach(() => {
+  serveSampleBoard();
 });
 
 afterEach(() => {
