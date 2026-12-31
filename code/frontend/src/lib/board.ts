@@ -14,7 +14,7 @@ export function useRules(): Rules {
   return item ? { graceMinutes: Number(item.graceMinutes), dayCutoff: item.dayCutoff } : DEFAULT_RULES;
 }
 
-/** While only the sample records have something for "today", the board reads their day. */
+/** Until today has orders of the business's own and no samples, the board reads the sample day. */
 function useClock(orders: readonly Order[]): Clock {
   const demo = useDemo();
   const [, tick] = useState(0);
@@ -26,7 +26,9 @@ function useClock(orders: readonly Order[]): Clock {
   }, []);
   const real = businessNow();
   const sample = sampleDay(orders);
-  const useSample = sample && (demo || !orders.some((o) => o.date === real.day));
+  const today = orders.filter((o) => o.date === real.day);
+  const realWork = today.length > 0 && !today.some((o) => o._source === "assumed");
+  const useSample = sample && (demo || !realWork);
   return useSample ? { day: sample, time: SAMPLE_TIME } : real;
 }
 
