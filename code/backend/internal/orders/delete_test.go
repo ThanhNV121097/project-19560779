@@ -130,13 +130,13 @@ func TestTheManagerDeliversAndUndoesWithTheAssignedDriverRecorded(t *testing.T) 
 	if back["status"] != "assigned" || back["driverId"] != priyaID || back["late"] != "overdue" || back["minutesPast"] != float64(25) {
 		t.Errorf("undone: %v", back)
 	}
-	var at *time.Time
-	var late bool
-	if err := e.pool.QueryRow(context.Background(), `SELECT delivered_at, delivered_late FROM orders WHERE id = $1::uuid`, id).Scan(&at, &late); err != nil {
+	var leftAt *time.Time
+	var leftLate bool
+	if err := e.pool.QueryRow(context.Background(), `SELECT delivered_at, delivered_late FROM orders WHERE id = $1::uuid`, id).Scan(&leftAt, &leftLate); err != nil {
 		t.Fatal(err)
 	}
-	if at != nil || late {
-		t.Errorf("undo left delivered_at %v, delivered_late %v", at, late)
+	if leftAt != nil || leftLate {
+		t.Errorf("undo left delivered_at %v, delivered_late %v", leftAt, leftLate)
 	}
 
 	// No driver: refused, nothing changes. A time sent by the client is refused too.
