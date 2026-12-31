@@ -68,11 +68,7 @@ func (s *Service) readTx(ctx context.Context) (pgx.Tx, error) {
 
 // moment reads the rule inside tx and cuts now with it.
 func (s *Service) moment(ctx context.Context, q Querier) (Moment, error) {
-	rules, err := LoadRules(ctx, q)
-	if err != nil {
-		return Moment{}, err
-	}
-	return NewMoment(rules, s.clock()), nil
+	return NewMoment(ctx, q, s.clock)
 }
 
 func scanRow(row pgx.Row) (Row, error) {
@@ -96,7 +92,7 @@ func scanOrders(rows pgx.Rows, m Moment) ([]Order, error) {
 }
 
 // oneSQL reads one order; $2, when set, is the only driver whose order it may be.
-const oneSQL = `SELECT ` + rowColumns + rowFrom + ` WHERE o.id = $1::uuid AND ($2::text IS NULL OR o.driver_id = $2::text::uuid)`
+const oneSQL = `SELECT ` + Columns + ` FROM ` + From + ` WHERE o.id = $1::uuid AND ($2::text IS NULL OR o.driver_id = $2::text::uuid)`
 
 // readOne is the order id as the API shows it, or pgx.ErrNoRows.
 func (s *Service) readOne(ctx context.Context, q Querier, id string, onlyDriver *string) (Order, error) {
