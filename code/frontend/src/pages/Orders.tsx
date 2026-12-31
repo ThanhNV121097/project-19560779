@@ -48,7 +48,7 @@ export default function Orders() {
 
   const columns: Column<Row>[] = [
     { key: "code", label: words.code, sortable: true, render: (r) => <span className="tabular-nums">{String(r.code)}</span> },
-    { key: "customer", label: words.customer, sortable: true, render: (r) => String(r.customer) },
+    { key: "customer", label: words.customer, sortable: true, render: (r) => <span className="block min-w-24">{String(r.customer)}</span> },
     { key: "driverId", label: words.driver, sortable: true, secondary: true, render: (r) => driverName(r.driverId) || <span className="text-ink-soft">{words.noDriver}</span> },
     { key: "status", label: words.status, sortable: true, render: (r) => <OrderBadge order={r as unknown as Order} rules={rules} now={now} /> },
     { key: "dueBy", label: words.dueBy, secondary: true, render: (r) => String(r.dueBy || words.anyTime) },
