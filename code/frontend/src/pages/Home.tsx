@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { T, useList } from "../editable";
 import { SplitHeading } from "../motion";
-import { useAccounts } from "../lib/board";
 import { useSession } from "../lib/session";
 import BoardPreview from "../components/BoardPreview";
 import Icon, { type IconName } from "../components/Icon";
+import TeamCard from "../components/TeamCard";
 
 const STEPS: [IconName, string][] = [["edit", "bg-accent-soft"], ["phone", "bg-sun-soft"], ["done", "bg-mint-soft"]];
 
@@ -12,9 +12,6 @@ export default function Home() {
   const session = useSession();
   const points = useList<string>("pages.home.points");
   const steps = useList<{ title: string; line: string }>("pages.home.steps");
-  const team = useAccounts();
-  const drivers = team.filter((a) => a.role === "driver").length;
-  const managers = team.length - drivers;
   const own = session?.role === "driver" ? "/my-orders" : "/today";
   const primary = "inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink shadow-card";
   return (
@@ -51,17 +48,7 @@ export default function Home() {
                 </>
               )}
             </div>
-            <div className="mt-8 inline-flex items-center gap-3 rounded-chip bg-surface py-3 pl-3 pr-5 shadow-soft">
-              <span className="inline-flex size-10 items-center justify-center rounded-full bg-accent text-accent-ink"><Icon name="people" size={18} /></span>
-              <span>
-                <span className="block text-sm font-semibold">
-                  <span data-count="" key={team.length} className="tabular-nums">{team.length}</span> <T k="pages.home.onTeam" />
-                </span>
-                <span className="block text-[length:var(--size-small)] text-ink-soft">
-                  {managers} <T k={managers === 1 ? "pages.home.manager" : "pages.home.managers"} />, {drivers} <T k={drivers === 1 ? "pages.home.driver" : "pages.home.drivers"} />
-                </span>
-              </span>
-            </div>
+            {session?.role === "manager" && <TeamCard />}
           </div>
           <div className="relative min-w-0 lg:-mr-8">
             <div data-parallax="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-[21rem] -mt-[21rem] size-[42rem] rounded-full bg-circle lg:-ml-[17rem]" />
