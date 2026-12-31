@@ -42,6 +42,17 @@
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
   --color-wash: var(--wash);
+  --color-accent-soft: var(--accent-soft);
+  --color-circle: var(--circle);
+  --color-deep: var(--deep);
+  --color-deep-ink: var(--deep-ink);
+  --color-sun: var(--sun);
+  --color-sun-soft: var(--sun-soft);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-needle: var(--needle);
+  --shadow-card: var(--shadow-md);
+  --shadow-soft: var(--shadow-sm);
 
   --font-display: var(--font-display), system-ui, sans-serif;
   --font-body: var(--font-body), sans-serif;
