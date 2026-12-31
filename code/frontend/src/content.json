@@ -296,7 +296,7 @@
     },
     "settings": {
       "cutoff": "Cut-off for an order with no time",
-      "cutoffHint": "24-hour time, e.g. 18:00",
+      
       "description": "When an order counts as late.",
       "grace": "Minutes of grace after the deliver-by time",
       "heading": "Settings",
