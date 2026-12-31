@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * EVERY CHOICE FROM A LIST IS THIS, NEVER A BARE <select>.
@@ -18,8 +18,8 @@ import { useEffect, useId, useRef, useState } from "react";
  *
  * WHAT IT IS. A button that says the chosen option, and a listbox under it.
  * The keyboard works the way a listbox is expected to (arrows, Home, End,
- * Enter, Escape, type-ahead), the open list closes on an outside click or a
- * scroll, and the button carries the combobox roles a screen reader needs.
+ * Enter, Escape, type-ahead), the open list closes on an outside click or when
+ * the page moves it, and the button carries the combobox roles a screen reader needs.
  *
  * WHAT IT IS NOT. It does not reach for a portal, a popper or a focus trap:
  * a site's select sits in the flow of its own section, and a dependency per
@@ -53,21 +53,34 @@ export default function Select({
   const listId = `${id ?? auto}-list`;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // Above the button when there is no room below: a list hanging off the screen has to be scrolled to.
+  const [up, setUp] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const typed = useRef({ text: "", at: 0 });
 
   const chosen = options.findIndex((o) => o.value === value);
   const label = chosen >= 0 ? options[chosen].label : placeholder;
 
-  // Closing: an outside click, a scroll of the page under it, or Escape. A
-  // list left open while the page moves is a list floating over the wrong
-  // row, which is worse than no list.
+  useLayoutEffect(() => {
+    const at = box.current?.getBoundingClientRect();
+    const tall = (list.current?.offsetHeight ?? 0) + 8;
+    setUp(open && !!at && at.bottom + tall > window.innerHeight && at.top > tall);
+  }, [open]);
+
+  // Closing: an outside click, the page moving the button, or Escape. The list's
+  // own scrolling, and a late scroll event from bringing the button into view,
+  // leave the button where it was and the list open.
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
-    const shut = () => setOpen(false);
+    const at = box.current?.getBoundingClientRect();
+    const shut = () => {
+      const now = box.current?.getBoundingClientRect();
+      if (at && now && (Math.abs(now.top - at.top) > 4 || Math.abs(now.left - at.left) > 4)) setOpen(false);
+    };
     document.addEventListener("pointerdown", away);
     window.addEventListener("scroll", shut, true);
     return () => {
@@ -161,14 +174,16 @@ export default function Select({
       </button>
       {open && (
         <ul
+          ref={list}
           id={listId}
           role="listbox"
           tabIndex={-1}
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 max-h-64 overflow-auto rounded border border-field bg-surface py-1 shadow-lg"
+          className={`absolute left-0 right-0 z-20 max-h-64 overflow-auto rounded border border-field bg-surface py-1 shadow-lg ${up ? "bottom-full mb-1" : "top-full mt-1"}`}
         >
           {options.map((o, i) => (
             <li
               key={o.value}
+              id={`${listId}-${o.value}`}
               role="option"
               aria-selected={o.value === value}
               onMouseEnter={() => setActive(i)}
