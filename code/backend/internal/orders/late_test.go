@@ -12,12 +12,12 @@ func ptr(n int) *int { return &n }
 func TestEvaluate(t *testing.T) {
 	r := Rules{GraceMinutes: 10, CutoffMin: 18 * 60}
 	cases := []struct {
-		name   string
-		date   string
-		due    *int
-		now    int
-		late   bool
-		past   int // 0 = nil
+		name string
+		date string
+		due  *int
+		now  int
+		late bool
+		past int // 0 = nil
 	}{
 		{"at its time", "2026-12-31", ptr(600), 600, false, 0},
 		{"inside the grace", "2026-12-31", ptr(600), 610, false, 0},
