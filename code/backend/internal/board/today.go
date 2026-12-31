@@ -133,7 +133,7 @@ func (s *server) build(ctx context.Context, now time.Time) (View, error) {
 func read(ctx context.Context, tx pgx.Tx, now time.Time) (View, error) {
 	now = now.In(bizclock.Zone())
 	today := bizclock.Day(now)
-	nowMin := orders.MinuteOfDay(now)
+	nowMin := orders.MinuteOf(now)
 	weekStart := mondayOf(now)
 	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, bizclock.Zone())
 	nextDay := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, bizclock.Zone())
@@ -226,7 +226,7 @@ func readOrders(ctx context.Context, tx pgx.Tx, today string, dayStart, nextDay 
 		}
 		var dueMin *int
 		if o.DueBy != nil {
-			if m, ok := orders.ParseHM(*o.DueBy); ok {
+			if m, ok := orders.ParseMinutes(*o.DueBy); ok {
 				dueMin = &m
 			}
 		}
