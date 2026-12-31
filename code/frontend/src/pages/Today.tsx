@@ -67,8 +67,8 @@ export default function Today() {
       </header>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <NoticeChip tone="sun" icon="alert" to="/orders?late=overdue" title={<T k="chips.late.title" />} line={<>{count(totals.lateNow)} <T k="chips.late.line" /></>} />
-        <NoticeChip tone="mint" icon="done" to="/orders?status=delivered" title={<T k="chips.delivered.title" />} line={<>{count(totals.delivered)} <T k="chips.delivered.line" /></>} />
+        <NoticeChip tone="sun" icon="alert" onClick={() => document.getElementById("late")?.scrollIntoView()} title={<T k="chips.late.title" />} line={<>{count(totals.lateNow)} <T k="chips.late.line" /></>} />
+        <NoticeChip tone="mint" icon="done" to={`/orders?status=delivered&date=${now.day}`} title={<T k="chips.delivered.title" />} line={<>{count(totals.delivered)} <T k="chips.delivered.line" /></>} />
         <NoticeChip tone="lilac" icon="account" to="/orders?status=waiting" title={<T k="chips.waiting.title" />} line={<>{count(totals.waiting)} <T k="chips.waiting.line" /></>} />
       </div>
 
