@@ -29,7 +29,6 @@ interface Sample {
   delivered: number[];
   late: number[];
   lateNow: number;
-  onTime: number;
   total: number;
 }
 
@@ -62,6 +61,10 @@ function Example() {
   const points = sample.delivered.map((delivered, i) => (
     { day: addDays(day, i + 1 - sample.delivered.length), delivered, late: sample.late[i] ?? 0 }
   ));
+  const week = points.slice(-5);
+  // Worked out from the bars drawn beside it, so the two never disagree.
+  const done = week.reduce((sum, p) => sum + p.delivered, 0);
+  const late = week.reduce((sum, p) => sum + p.late, 0);
   return (
     <Board example figures={{
       lateNow: sample.lateNow,
@@ -69,8 +72,8 @@ function Example() {
       total: sample.total,
       waiting: sample.codes,
       points,
-      week: points.slice(-5),
-      onTime: sample.onTime,
+      week,
+      onTime: done ? Math.round((100 * (done - late)) / done) : null,
     }} />
   );
 }
