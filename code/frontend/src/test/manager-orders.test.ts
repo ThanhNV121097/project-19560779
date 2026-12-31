@@ -63,7 +63,9 @@ describe("the order writes", () => {
 describe("the CSV export", () => {
   function stubFile() {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:orders"), revokeObjectURL: vi.fn() }));
+    // jsdom has no object URLs, so there is nothing to spy on: define them.
+    Object.defineProperty(URL, "createObjectURL", { value: vi.fn(() => "blob:orders"), configurable: true, writable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: vi.fn(), configurable: true, writable: true });
     const fetcher = answer(200, undefined, {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'attachment; filename="orders-2026-12-31.csv"',
