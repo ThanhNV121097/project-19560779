@@ -19,7 +19,7 @@ func TestHealthzFollowsTheDatabase(t *testing.T) {
 		{"database does not", errors.New("refused"), http.StatusServiceUnavailable},
 	}
 	for _, c := range cases {
-		h := routes(func(context.Context) error { return c.ping })
+		h := routes(func(context.Context) error { return c.ping }, nil)
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
 		if rec.Code != c.want {
@@ -29,7 +29,7 @@ func TestHealthzFollowsTheDatabase(t *testing.T) {
 }
 
 func TestAnUnknownRouteIsTheJSONNotFound(t *testing.T) {
-	h := routes(func(context.Context) error { return nil })
+	h := routes(func(context.Context) error { return nil }, nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/nothing", nil))
 	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), `"NOT_FOUND"`) {
