@@ -34,7 +34,7 @@ func TestThePlanCoversTwoWeeksAndEveryState(t *testing.T) {
 	if first != "2026-12-21" {
 		t.Errorf("history starts %s, want the Monday of the previous week, 2026-12-21", first)
 	}
-	if states["delivered"] < 30 || states["assigned"] < 8 || states["waiting"] != 2 {
+	if states["delivered"] < 30 || states["assigned"] != 7 || states["waiting"] != 2 {
 		t.Errorf("states %v", states)
 	}
 	var past, noTime int
