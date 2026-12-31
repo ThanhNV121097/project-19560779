@@ -175,7 +175,7 @@ export function serveSampleBoard() {
       db[name] = rows.filter((r) => r.id !== id);
       return json(204);
     }
-    const saved = { ...(at >= 0 ? rows[at] : { id: `${name}-new-${(added += 1)}` }), ...body, updated_at: "2026-12-31T12:00:00+00:00" };
+    const saved: Rec = { ...(at >= 0 ? rows[at] : { id: `${name}-new-${(added += 1)}` }), ...body, updated_at: "2026-12-31T12:00:00+00:00" };
     // The server decides the status: a driver given to an open order makes it assigned.
     if (name === "orders" && body.driverId && saved.status !== "delivered") saved.status = "assigned";
     db[name] = at >= 0 ? rows.map((r, i) => (i === at ? saved : r)) : [...rows, saved];
