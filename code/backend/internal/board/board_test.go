@@ -540,7 +540,7 @@ func TestTheSQLRuleAgreesWithTheGoRule(t *testing.T) {
 		var dueMin *int
 		var due *string
 		if c.due != "" {
-			m, ok := orders.ParseHM(c.due)
+			m, ok := orders.ParseMinutes(c.due)
 			if !ok {
 				t.Fatal(c.due)
 			}
