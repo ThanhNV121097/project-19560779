@@ -1,4 +1,9 @@
 {
+  "_invented": [
+    "pages.home.preview.sample.codes.0",
+    "pages.home.preview.sample.codes.1",
+    "pages.home.preview.sample.codes.2"
+  ],
   "access": {
     "board": "Go to the board",
     "driver": {
@@ -296,7 +301,6 @@
     },
     "settings": {
       "cutoff": "Cut-off for an order with no time",
-      
       "description": "When an order counts as late.",
       "grace": "Minutes of grace after the deliver-by time",
       "heading": "Settings",
