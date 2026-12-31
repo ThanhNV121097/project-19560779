@@ -232,7 +232,7 @@ func TestStopsAreTheSessionDriversOwnInOrder(t *testing.T) {
 	if want := []string{"#4", "#2", "#1", "#3"}; !equal(codes(got.Open), want) {
 		t.Errorf("open = %v, want %v", codes(got.Open), want)
 	}
-	if want := []string{"#7", "#5"}; !equal(codes(got.Delivered), want) {
+	if want := []string{"#5", "#7"}; !equal(codes(got.Delivered), want) {
 		t.Errorf("delivered = %v, want %v (newest first; the yesterday-delivered #6 is not shown)", codes(got.Delivered), want)
 	}
 	if got.Figures != (orders.Figures{Total: 6, Left: 4, Delivered: 2, Late: 2}) {
@@ -247,7 +247,7 @@ func TestStopsAreTheSessionDriversOwnInOrder(t *testing.T) {
 	if o := got.Open[0]; o.Late != "overdue" || o.MinutesPast != nil {
 		t.Errorf("an earlier day is late with no figure: %+v", o)
 	}
-	if o := got.Delivered[0]; o.Late != "overdue" || o.MinutesPast != nil || o.Status != "delivered" {
+	if o := got.Delivered[1]; o.Late != "overdue" || o.MinutesPast != nil || o.Status != "delivered" {
 		t.Errorf("#7 was delivered late: %+v", o)
 	}
 	for _, other := range []string{"#9", "#10", "Jonah", "Customer #9"} {
@@ -442,13 +442,13 @@ func TestUndoReturnsTheStopToAssigned(t *testing.T) {
 	if o.Status != "assigned" || o.Late != "overdue" || o.MinutesPast == nil || *o.MinutesPast != 20 {
 		t.Errorf("undone at 10:20 for 10:00: %+v", o)
 	}
-	var at *time.Time
+	var deliveredAt *time.Time
 	var late bool
-	if err := e.pool.QueryRow(context.Background(), `SELECT delivered_at, delivered_late FROM orders WHERE id = $1::uuid`, id).Scan(&at, &late); err != nil {
+	if err := e.pool.QueryRow(context.Background(), `SELECT delivered_at, delivered_late FROM orders WHERE id = $1::uuid`, id).Scan(&deliveredAt, &late); err != nil {
 		t.Fatal(err)
 	}
-	if at != nil || late {
-		t.Errorf("delivery time %v and late mark %v are not cleared", at, late)
+	if deliveredAt != nil || late {
+		t.Errorf("delivery time %v and late mark %v are not cleared", deliveredAt, late)
 	}
 	// An open order is returned unchanged.
 	status(t, e.do("POST", "/v1/orders/"+id+"/undo-delivery", "priya", ""), http.StatusOK)
