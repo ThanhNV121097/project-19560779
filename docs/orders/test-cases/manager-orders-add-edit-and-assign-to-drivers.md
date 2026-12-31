@@ -438,7 +438,7 @@ Check: fetch_url
 
 **Scenario**: The same refusal is shown to the manager on the edit dialog (SC-44, page)
 **Given**: signed in as the manager; order "#1208" is delivered to "Priya Nair"; the edit dialog of "#1208" is open
-**When": the Driver is set to "Sam Whitfield" and "Save changes" is pressed
+**When**: the Driver is set to "Sam Whitfield" and "Save changes" is pressed
 **Then**: the notice shows exactly "A delivered order cannot be reassigned. Undo the delivery first."; the Driver field and the table still show "Priya Nair" after the dialog is closed
 Traces: SC-44 (ORD-005 AC-5)
 Check: interact_page
