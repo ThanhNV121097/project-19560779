@@ -39,8 +39,8 @@ export default function SignIn() {
 
   return (
     <section className="overflow-x-clip">
-      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-4 lg:pt-0">
-        <div className="rounded bg-surface p-6 shadow-card sm:p-8">
+      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-16 lg:pt-0">
+        <div className="relative z-10 rounded bg-surface p-6 shadow-card sm:p-8">
           <T k="pages.signIn.heading" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
           <T k="pages.signIn.lede" as="p" className="mt-2 text-sm text-ink-soft" />
           <form ref={form} noValidate onSubmit={submit} className="mt-6 flex flex-col gap-4">
