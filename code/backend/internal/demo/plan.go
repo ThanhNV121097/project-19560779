@@ -138,7 +138,7 @@ func clamp(v, lo, hi int) int {
 // past keeps a time inside today and before now; future keeps it at least
 // half an hour ahead and before midnight.
 func (p *planner) past(v int) int   { return clamp(v, 0, p.minute-1) }
-func (p *planner) future(v int) int { return clamp(v, p.minute+30, 24*60-1) }
+func (p *planner) future(v int) int { return clamp(v, min(p.minute+30, 24*60-1), 24*60-1) }
 
 // deliveredLate is the delivery verdict by the board's whole-minute rule: a
 // later day than the order's is late; with a time, past time plus grace; with
