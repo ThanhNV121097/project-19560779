@@ -33,11 +33,11 @@ func LoadRules(ctx context.Context, q Querier) (Rules, error) {
 	if err != nil {
 		return Rules{}, fmt.Errorf("read the late rule: %w", err)
 	}
-	min, ok := ParseMinutes(cutoff)
+	cut, ok := ParseMinutes(cutoff)
 	if !ok {
 		return Rules{}, fmt.Errorf("the late rule's cut-off %q is not a time", cutoff)
 	}
-	return Rules{GraceMinutes: grace, CutoffMin: min}, nil
+	return Rules{GraceMinutes: grace, CutoffMin: cut}, nil
 }
 
 // ParseMinutes is the minute of the day of an "HH:MM" time.
