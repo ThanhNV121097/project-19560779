@@ -18,7 +18,7 @@ function Areas({ onPick, ids = false }: { onPick?: () => void; ids?: boolean }) 
         return (
           <Link key={a.to} to={a.to} onClick={onPick} aria-current={here ? "page" : undefined}
             data-testid={ids ? `nav-${a.key}` : undefined}
-            className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${here ? "bg-accent-soft text-accent" : "text-ink-soft hover:text-ink"}`}>
+            className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${here ? "bg-accent-soft text-deep" : "text-ink-soft hover:text-ink"}`}>
             <Icon name={a.icon} size={17} />
             <T k={`board.nav.${a.key}`} />
           </Link>
