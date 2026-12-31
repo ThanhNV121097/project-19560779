@@ -19,7 +19,7 @@ export default function Home() {
   const primary = "inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink shadow-card";
   return (
     <>
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-x-clip">
         <div className="mx-auto grid max-w-page gap-12 px-[var(--gutter)] pb-20 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-center lg:pb-16 lg:pt-0">
           <div>
             <SplitHeading k="pages.home.headline" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
