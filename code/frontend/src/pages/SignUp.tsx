@@ -44,9 +44,9 @@ export default function SignUp() {
 
   return (
     <section className="overflow-x-clip">
-      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-12 lg:pt-0">
+      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-4 lg:pt-0">
         <div className="rounded bg-surface p-6 shadow-card sm:p-8">
-          <T k="pages.signUp.heading" as="h1" className="text-[length:var(--size-h2)] leading-tight" />
+          <T k="pages.signUp.heading" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
           <T k="pages.signUp.lede" as="p" className="mt-2 text-sm text-ink-soft" />
           <form ref={form} noValidate onSubmit={(e) => void submit(e)} className="mt-5 flex flex-col gap-3.5">
             <TextField id="name" max={60} autoComplete="name" value={name} onChange={setName}
@@ -65,11 +65,11 @@ export default function SignUp() {
           </form>
           <p className="mt-5 text-sm text-ink-soft">
             <T k="pages.signUp.have" />{" "}
-            <Link to="/sign-in" className="font-medium text-accent underline underline-offset-4"><T k="pages.signUp.signIn" /></Link>
+            <Link to="/sign-in" className="inline-flex items-center gap-1.5 font-medium text-accent underline underline-offset-4"><Icon name="login" size={14} /><T k="pages.signUp.signIn" /></Link>
           </p>
         </div>
         <AuthScene>
-          <DeepCard className="mt-3" title={<T k="pages.signUp.cardTitle" />}>
+          <DeepCard title={<T k="pages.signUp.cardTitle" />}>
             <ol className="mt-4 flex flex-col gap-2.5 text-sm text-deep-ink/85">
               {steps.map((_, i) => (
                 <li key={i} className="flex items-center gap-3">
