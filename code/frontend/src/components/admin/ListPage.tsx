@@ -99,7 +99,7 @@ export default function ListPage({
     <DashboardLayout title={title} nav={nav} brand={brand} actions={<>{actions}{addButton}</>}>
       {children}
       <Failed text={failed} onClose={() => setFailed("")} />
-      {error && <Notice tone="alert">{error.message}</Notice>}
+      <Failed text={error?.message ?? ""} />
       {(search || filters.length > 0) && (
         <TableFilters onClear={t.filtering ? t.clear : undefined}>
           {search && <SearchBox value={t.q} onChange={t.setQ} placeholder={searchPlaceholder} />}
