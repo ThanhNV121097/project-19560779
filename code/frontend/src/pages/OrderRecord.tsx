@@ -30,11 +30,11 @@ export default function OrderRecord() {
       {item ? (
         <>
           {/* Keyed on the order, so another order's page starts from ITS values and not what was typed here. */}
-          <OrderEditor key={item.id} item={item} drivers={drivers} rules={rules} now={now} />
+          <OrderEditor key={item.id} item={item} drivers={drivers} />
           <Panel title={words.state}>
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
               <div className="flex flex-wrap items-center gap-3">
-                <OrderBadge order={item} rules={rules} now={now} />
+                <OrderBadge order={item} />
                 <span className="break-words">{driver ?? words.noDriver}</span>
                 {over > 0 && <span className="tabular-nums text-ink-soft">{over} {words.past}</span>}
               </div>
