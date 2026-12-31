@@ -1,8 +1,7 @@
 import { T, useContent } from "../editable";
-import { lateWords, useBoard } from "../lib/board";
-import { businessNow } from "../lib/format";
+import { lateWords, useBoard, useExample } from "../lib/board";
 import { AREAS } from "../lib/nav";
-import { addDays, figures, inWeek, onTimeRate, series, weekStart, workedDays, type DayPoint } from "../lib/orders";
+import { figures, inWeek, onTimeRate, series, weekStart, workedDays, type DayPoint } from "../lib/orders";
 import { useSession } from "../lib/session";
 import BarChart from "./BarChart";
 import DeepCard from "./DeepCard";
@@ -22,14 +21,6 @@ interface Figures {
   points: DayPoint[];
   week: DayPoint[];
   onTime: number | null;
-}
-
-interface Sample {
-  codes: string[];
-  delivered: number[];
-  late: number[];
-  lateNow: number;
-  total: number;
 }
 
 /** The template's picture, the board in small. The manager sees the team's figures; anyone else an example, and no records are read. */
@@ -56,11 +47,7 @@ function Live() {
 }
 
 function Example() {
-  const sample = useContent<Sample>("pages.home.preview.sample");
-  const { day } = businessNow();
-  const points = sample.delivered.map((delivered, i) => (
-    { day: addDays(day, i + 1 - sample.delivered.length), delivered, late: sample.late[i] ?? 0 }
-  ));
+  const { sample, points } = useExample();
   const week = points.slice(-5);
   // Worked out from the bars drawn beside it, so the two never disagree.
   const done = week.reduce((sum, p) => sum + p.delivered, 0);
