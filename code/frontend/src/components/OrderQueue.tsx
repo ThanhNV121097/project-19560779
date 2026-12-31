@@ -14,7 +14,7 @@ export default function OrderQueue({ id, title, empty, orders, aside }: {
     <section id={id} className="rounded bg-surface p-5 shadow-soft">
       <h2 className="flex items-center justify-between gap-3 text-[length:var(--size-h3)] leading-tight">
         {title}
-        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-sm leading-none tabular-nums text-accent">{orders.length}</span>
+        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-sm leading-none tabular-nums text-deep">{orders.length}</span>
       </h2>
       {orders.length === 0 ? (
         <p className="mt-4 text-sm text-ink-soft">{empty}</p>
