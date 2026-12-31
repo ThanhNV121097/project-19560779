@@ -11,7 +11,8 @@ import type { Account } from "../orders";
 
 export const SAMPLE_PASSWORD = "sample-pass";
 
-export type AuthResult = { account: Account } | { error: "mismatch" | "taken" };
+export type SignInResult = { account: Account } | { error: "mismatch" };
+export type SignUpResult = { account: Account } | { error: "taken" };
 
 const chosen = new Map<string, string>();
 
@@ -19,7 +20,7 @@ function byEmail(email: string): Row | undefined {
   return (collections().accounts ?? []).find((a) => String(a.email).toLowerCase() === email);
 }
 
-export async function requestSignIn(email: string, password: string): Promise<AuthResult> {
+export async function requestSignIn(email: string, password: string): Promise<SignInResult> {
   const row = byEmail(email.trim().toLowerCase());
   const expected = row ? chosen.get(row.id) ?? (row._source === "assumed" ? SAMPLE_PASSWORD : undefined) : undefined;
   if (!row || expected !== password) return { error: "mismatch" };
@@ -27,7 +28,7 @@ export async function requestSignIn(email: string, password: string): Promise<Au
 }
 
 /** The first account becomes the manager when nobody can manage; every later one is a driver. */
-export async function requestSignUp(name: string, email: string, password: string): Promise<AuthResult> {
+export async function requestSignUp(name: string, email: string, password: string): Promise<SignUpResult> {
   const typed = email.trim().toLowerCase();
   if (byEmail(typed)) return { error: "taken" };
   const managed = (collections().accounts ?? []).some((a) => a.role === "manager");
