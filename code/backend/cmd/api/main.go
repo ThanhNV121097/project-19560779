@@ -13,8 +13,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/ThanhNV121097/project-19560779/backend/internal/apikit"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/auth"
 	"github.com/ThanhNV121097/project-19560779/backend/internal/dbx"
@@ -68,11 +66,10 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              ":" + port(os.Getenv),
-<<<<<<< refs/heads/feature/site-data-from-the-database-be
-		Handler:           apikit.RequestID(apikit.PathGuard(routes(pool.Ping, pool))),
-=======
-		Handler:           apikit.RequestID(apikit.PathGuard(routes(pool.Ping, accounts.Mount))),
->>>>>>> refs/heads/main
+		Handler: apikit.RequestID(apikit.PathGuard(routes(pool.Ping,
+			accounts.Mount,
+			func(mux *http.ServeMux) { demo.Mount(mux, pool, auth.RequireRole("manager")) },
+		))),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,
@@ -92,13 +89,6 @@ func run() error {
 	return nil
 }
 
-<<<<<<< refs/heads/feature/site-data-from-the-database-be
-// routes is the whole API. Each story adds its handlers here, one line each.
-func routes(ping func(context.Context) error, pool *pgxpool.Pool) http.Handler {
-	mux := http.NewServeMux()
-	mux.Handle("GET /healthz", apikit.Health(ping))
-	demo.Mount(mux, pool, requireManager)
-=======
 // routes is the whole API. Each story adds its handlers here, one mount each.
 func routes(ping func(context.Context) error, mounts ...func(*http.ServeMux)) http.Handler {
 	mux := http.NewServeMux()
@@ -106,20 +96,10 @@ func routes(ping func(context.Context) error, mounts ...func(*http.ServeMux)) ht
 	for _, mount := range mounts {
 		mount(mux)
 	}
->>>>>>> refs/heads/main
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		apikit.Write(w, r, apikit.NotFound())
 	})
 	return mux
-}
-
-// requireManager stands in for the sign-in story's auth.RequireRole("manager")
-// until it merges: with no session to read, every caller is unauthenticated.
-// That story replaces this one argument in routes() and nothing else.
-func requireManager(_ http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		apikit.Write(w, r, apikit.Unauthenticated())
-	})
 }
 
 // port is $PORT, else $APP_PORT, else 8080.
