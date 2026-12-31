@@ -71,10 +71,43 @@ describe("App", () => {
     open("/today");
     await shows(/Waiting for a driver/);
     fireEvent.click(document.getElementById("assign-ord-1211")!);
-    fireEvent.click(document.querySelector("#assign-ord-1211-list li")!);
+    fireEvent.click(document.getElementById("assign-ord-1211-list-priya-nair")!);
     expect((await screen.findByTestId("assigned-note")).textContent).toContain("#1211");
     expect(document.getElementById("assign-ord-1211")).toBeNull();
   });
+
+  it("keeps the assign list open while the list scrolls", async () => {
+    manager();
+    open("/today");
+    await shows(/Waiting for a driver/);
+    fireEvent.click(document.getElementById("assign-ord-1214")!);
+    fireEvent.scroll(document.getElementById("assign-ord-1214-list")!);
+    expect(document.getElementById("assign-ord-1214-list")).not.toBeNull();
+  });
+
+  it("lists each driver's stops on the board", async () => {
+    manager();
+    open("/today");
+    const card = await screen.findByTestId("driver-priya-nair");
+    expect(card.querySelectorAll("li").length).toBeGreaterThan(1);
+    expect(card.querySelector("a")?.getAttribute("href")).toMatch(/date=\d{4}-\d{2}-\d{2}/);
+  });
+
+  it("shows a visitor an example board, never the team's orders", async () => {
+    open("/");
+    await shows(/#2041/);
+    expect(screen.queryByText(/#1211/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/people on the team/)).not.toBeInTheDocument();
+  });
+
+  it("edits an order's date and time with native inputs and no raw flag", async () => {
+    manager();
+    open("/orders/ord-1209");
+    await shows(/Where it stands/);
+    expect(document.querySelector('input[type="date"]')).not.toBeNull();
+    expect(document.querySelector('input[type="time"]')).not.toBeNull();
+    expect(screen.queryByText("overdue")).not.toBeInTheDocument();
+  }, 15000);
 
   it("keeps a driver off the manager's board", async () => {
     driver();
