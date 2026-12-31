@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { useContent } from "../editable";
 import type { Account } from "../lib/orders";
 import { Button, FormDialog, Notice } from "./admin";
 import OrderFields, {
@@ -62,9 +61,4 @@ export default function OrderFormDialog({ title, description, initial, drivers, 
       </form>
     </FormDialog>
   );
-}
-
-/** The words of the dialogs, in one place for both wrappers. */
-export function useDialogWords() {
-  return { add: useContent<Record<string, string>>("newOrder"), edit: useContent<Record<string, string>>("editOrder") };
 }
