@@ -170,6 +170,11 @@ function bump(name: string) {
   listeners.forEach((l) => l());
 }
 
+/** Every mounted hook reading `name` reads it again: for a change the server made through its own route (deliver, undo), not through saveRecord. */
+export function refetch(name: string): void {
+  bump(name);
+}
+
 /*
  * WRITES: POST /v1/<name> to add, PUT /v1/<name>/<id> to change, DELETE
  * /v1/<name>/<id>. Each sends the session cookie and throws an Error whose
