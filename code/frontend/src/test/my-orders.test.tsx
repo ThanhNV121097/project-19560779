@@ -1,12 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import type { MyStops, Stop } from "../lib/my-stops";
 import { signIn, signOut } from "../lib/session";
 import { json, stubFetch } from "./fake-api";
 
-beforeAll(() => {
+// Stubbed afresh for each test: afterEach unstubs every global, fetch included.
+beforeEach(() => {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("reduce"),
     media: query,
