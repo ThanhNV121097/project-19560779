@@ -1,0 +1,82 @@
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { T } from "../editable";
+import { useAccounts } from "../lib/board";
+import { useDemo } from "../lib/demo";
+import { focusFirstInvalid } from "../lib/forms";
+import { signIn } from "../lib/session";
+import { usePageMeta } from "../seo";
+import type { Account } from "../lib/orders";
+import AuthScene from "../components/AuthScene";
+import DeepCard from "../components/DeepCard";
+import Icon from "../components/Icon";
+import TextField from "../components/TextField";
+
+export default function SignIn() {
+  usePageMeta("pages.signIn.title", "pages.signIn.description");
+  const accounts = useAccounts();
+  const navigate = useNavigate();
+  const demo = useDemo();
+  const form = useRef<HTMLFormElement>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ email?: "missing" | "unknown"; password?: boolean }>({});
+  const samples = [accounts.find((a) => a.role === "manager"), accounts.find((a) => a.id === "priya-nair")];
+
+  function enter(account: Account) {
+    signIn(account.email, account.name, account.role);
+    navigate(account.role === "driver" ? "/my-orders" : "/today");
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const typed = email.trim().toLowerCase();
+    const account = accounts.find((a) => a.email.toLowerCase() === typed);
+    if (account && password) return enter(account);
+    setErrors({ email: !typed ? "missing" : account ? undefined : "unknown", password: !password });
+    window.requestAnimationFrame(() => focusFirstInvalid(form.current));
+  }
+
+  return (
+    <section className="overflow-x-clip">
+      <div className="mx-auto grid max-w-page items-center gap-10 px-[var(--gutter)] pb-16 pt-4 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-16 lg:pb-12 lg:pt-0">
+        <div className="rounded bg-surface p-6 shadow-card sm:p-8">
+          <T k="pages.signIn.heading" as="h1" className="text-[length:var(--size-h2)] leading-tight" />
+          <T k="pages.signIn.lede" as="p" className="mt-2 text-sm text-ink-soft" />
+          <form ref={form} noValidate onSubmit={submit} className="mt-6 flex flex-col gap-4">
+            <TextField id="email" type="email" max={100} autoComplete="username" value={email} onChange={setEmail}
+              label={<T k="pages.signIn.email" />}
+              error={errors.email && <T k={errors.email === "missing" ? "pages.signIn.missingEmail" : "pages.signIn.unknown"} />} />
+            <TextField id="password" type="password" max={100} autoComplete="current-password" value={password} onChange={setPassword}
+              label={<T k="pages.signIn.password" />}
+              error={errors.password && <T k="pages.signIn.missingPassword" />} />
+            <button type="submit" data-testid="signin-submit" data-magnetic="" className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink shadow-card">
+              <Icon name="login" size={16} />
+              <T k="pages.signIn.submit" />
+            </button>
+          </form>
+          <p className="mt-5 text-sm text-ink-soft">
+            <T k="pages.signIn.newHere" />{" "}
+            <Link to="/sign-up" className="font-medium text-accent underline underline-offset-4"><T k="pages.signIn.create" /></Link>
+          </p>
+          {demo && (
+            <div className="mt-5 border-t border-line pt-4">
+              <T k="pages.signIn.sample" as="p" className="text-[length:var(--size-small)] text-ink-soft" />
+              <div className="mt-2 flex flex-wrap gap-2">
+                {samples.map((a) => a && (
+                  <button key={a.id} type="button" onClick={() => enter(a)} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium hover:border-accent">
+                    <Icon name="account" size={15} />
+                    <T k={`board.roles.${a.role}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <AuthScene>
+          <DeepCard className="mt-3" title={<T k="pages.signIn.cardTitle" />} line={<T k="pages.signIn.cardLine" />} />
+        </AuthScene>
+      </div>
+    </section>
+  );
+}
