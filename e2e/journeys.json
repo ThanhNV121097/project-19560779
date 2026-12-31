@@ -51,6 +51,43 @@
         }
       ],
       "story": "Driver view: my orders and mark delivered"
+    },
+    {
+      "name": "Manager opens the weekly report",
+      "steps": [
+        {
+          "action": "open",
+          "path": "/sign-in"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=email]",
+          "value": "{{secret:MANAGER_EMAIL}}"
+        },
+        {
+          "action": "type",
+          "selector": "input[type=password]",
+          "value": "{{secret:MANAGER_PASSWORD}}"
+        },
+        {
+          "action": "click",
+          "selector": "button[type=submit]"
+        },
+        {
+          "action": "wait",
+          "ms": 1500
+        },
+        {
+          "action": "open",
+          "path": "/report"
+        },
+        {
+          "action": "expect",
+          "path": "/report",
+          "text": "Take the week with you"
+        }
+      ],
+      "story": "Weekly report: totals, charts and export"
     }
   ]
 }
