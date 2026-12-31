@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { allowed, useSession } from "../lib/session";
+import { allowed, useSession, useSessionReady } from "../lib/session";
 
 /**
  * The one way an area of the site is kept to the roles it belongs to.
@@ -37,6 +37,9 @@ export default function RequireRole({ roles, children, fallback }: {
   fallback?: ReactNode;
 }) {
   const session = useSession();
+  // Until the server has said who is signed in, neither the page nor the refusal is drawn.
+  const ready = useSessionReady();
+  if (!ready) return null;
   if (allowed(session, roles)) return <>{children}</>;
   if (fallback !== undefined) return <>{fallback}</>;
   return (
