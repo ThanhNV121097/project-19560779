@@ -90,7 +90,7 @@ export default function BoardPreview() {
           </div>
         </div>
       </div>
-      <div className="mx-auto -mt-6 w-44 rounded bg-surface p-4 text-center shadow-card sm:absolute sm:-bottom-8 sm:-left-8 sm:mt-0 md:left-12 md:w-56">
+      <div className="mx-auto -mt-6 w-44 rounded bg-surface p-4 text-center shadow-card sm:absolute sm:-bottom-12 sm:-left-8 sm:mt-0 md:left-12 md:w-52">
         <Gauge value={onTime} label={onTimeWord} />
         <p className="mt-1 font-display text-xl font-semibold leading-none">{count(onTime ?? 0)}%</p>
         <T k="pages.home.preview.onTime" as="p" className="mt-1 text-[length:0.6875rem] text-ink-soft" />
