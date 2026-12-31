@@ -138,7 +138,7 @@ func TestDeliveredLate(t *testing.T) {
 		{"no time, at the cut-off", "2026-12-31", nil, at("2026-12-31", "18:00"), false},
 		// 17:30 UTC on the 30th is half past midnight on the 31st at the business.
 		{"the delivery day is the business's", "2026-12-30", ptr(600), time.Date(2026, 12, 30, 17, 30, 0, 0, time.UTC), true},
-		{"SC-16 dated the 31st, delivered 00:30 on the 31st", "2026-12-31", ptr(0), time.Date(2026, 12, 30, 17, 30, 0, 0, time.UTC), false},
+		{"SC-16 dated the 31st, delivered 00:30 on the 31st", "2026-12-31", ptr(60), time.Date(2026, 12, 30, 17, 30, 0, 0, time.UTC), false},
 	}
 	for _, c := range cases {
 		if got := DeliveredLate(c.date, c.due, c.at, r); got != c.late {
