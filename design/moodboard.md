@@ -11,7 +11,7 @@
 | https://www.shipora.com/ | Order table with status chips; assign panel that lists a driver with their open stops | The assign list on the board shows each driver's open stops |
 | https://www.shipday.com/ | Unassigned order to driver in one choice | One select per waiting order, on the board |
 | https://zippykind.com/ | Drivers have their own login and see only their stops; one tap at the door | `/my-orders` shows only that driver's stops, one button each |
-| https://dribbble.com/search/delivery-driver-app | "3 stops left" headline, progress bar, next stop largest | The driver's first screen |
+| https://dribbble.com/search/delivery-driver-app | "3 stops left" headline, progress shown, next stop largest | The driver's first screen, with progress as one ring |
 | https://dribbble.com/search/login-page | Split screen: form one side, a piece of the product on a colour field the other | Sign-in and sign-up, with the giant circle as the field |
 | https://dribbble.com/search/delivery-dashboard | Figures first, one chart wide, the thing waiting called out | The board and the weekly report |
 
@@ -23,7 +23,7 @@
 | WAVY LINE CHART | Delivered (indigo) and late (yellow) per day |
 | GAUGE DIAL | Share of this week's deliveries that were on time |
 | INDIGO PROMO CARD | The one job waiting: orders with no driver. On the driver's phone, the next stop |
-| GIANT CIRCLE BACKDROP | Behind the board preview on `/`, and behind the side panel on sign-in and sign-up |
+| GIANT CIRCLE BACKDROP | Behind the board preview on `/`, and behind the side panel on sign-in and sign-up. The preview shows the team's figures to the signed-in manager only; anyone else sees a day marked "Example" |
 | Balance + bar chart column | Delivered this week, per day (the team shows no money) |
 | Task totals | Orders today (donut) and delivered today (progress bar) |
 
