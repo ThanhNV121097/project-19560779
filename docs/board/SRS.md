@@ -72,8 +72,8 @@ Behaviour:
 
 Behaviour:
 
-1. A manager-only read returns today's orders plus earlier orders still not delivered, each with the order's fields, the driver's name, status and late flag.
-2. It returns the figures the board shows, over those same orders: total, delivered, open, assigned (open with a driver), no driver (open without), late now (open and late).
+1. A manager-only read returns the day's orders, each with the order's fields, the driver's name, status and late flag. They are, explicitly: the **open** orders dated today or earlier, and the **delivered** orders that are dated today or were delivered today (the delivery day, item 7). So an order dated yesterday that a driver delivers this morning stays in the list as delivered; an order dated yesterday and delivered yesterday is not in it.
+2. It returns the figures the board shows, over exactly those orders: total, delivered (the delivered orders of item 1, which is what "Delivered — N so far today" counts, so it rises when an earlier-dated stop is delivered today), open, assigned (open with a driver), no driver (open without), late now (open and late).
 3. It returns per-driver counts for every driver account, drivers with no stops included: open, delivered, and the driver's stops, open ones first in order of their limit, then delivered ones.
 4. It returns the series for the line chart "last working days": for each of the last nine days up to today that had orders, the number delivered that day and the number late (open late plus delivered late); and for the bar chart "this week": the same for the days of the current week (Monday start) that had orders, at most seven.
 5. It returns the on-time rate of this week: of the orders delivered in this week, the percentage not delivered late, rounded to a whole number; none delivered gives no rate (the gauge is empty and the figure reads 0%).
