@@ -92,6 +92,13 @@
   "credits": {
     "label": "Link preview photo"
   },
+  "editOrder": {
+    "cancel": "Cancel",
+    "description": "Changes show on the site as soon as they are saved.",
+    "needed": "is needed",
+    "save": "Save changes",
+    "title": "Edit"
+  },
   "footer": {
     "line": "Runsheet, the delivery board for one team."
   },
@@ -243,10 +250,15 @@
       "undo": "Undo"
     },
     "order": {
+      "back": "Back to the list",
       "mark": "Mark delivered",
+      "missing": "This record is not here",
+      "missingNote": "It may have been deleted since the link was made.",
       "needsDriver": "Choose a driver above and save first.",
       "noDriver": "No driver yet",
       "past": "minutes past its time",
+      "save": "Save changes",
+      "saved": "Saved.",
       "state": "Where it stands",
       "title": "Orders",
       "undo": "Undo delivered"
@@ -255,6 +267,7 @@
       "added": "added to the board",
       "address": "Address",
       "anyTime": "Any time",
+      "clear": "Clear filters",
       "code": "Order",
       "customer": "Customer",
       "date": "Date",
@@ -262,7 +275,10 @@
       "description": "Search, filter, edit and export every order.",
       "driver": "Driver",
       "dueBy": "Deliver by",
+      "edit": "Edit",
+      "empty": "Nothing here yet",
       "exportAll": "Export all",
+      "exportThese": "Export these",
       "exported": "orders downloaded",
       "heading": "Orders",
       "items": "What is in it",
@@ -270,6 +286,8 @@
       "newOrder": "New order",
       "no": "No",
       "noDriver": "No driver yet",
+      "noMatch": "Nothing matches those filters",
+      "noMatchNote": "Clear a filter to see more.",
       "notes": "Note",
       "onTime": "On time",
       "search": "Search orders",
