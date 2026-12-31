@@ -95,7 +95,7 @@ export function useTableQuery(defaults: { size?: number; sort?: string } = {}): 
       setPage: (p) => put("page", p > 1 ? String(p) : "", true),
       setSize: (s) => put("size", String(s)),
       toggleSort: (field) => put("sort", sort === field ? `-${field}` : sort === `-${field}` ? "" : field),
-      setQ: (text) => put("q", text.trim()),
+      // Not trimmed: the box shows this value, so a trimmed space would be eaten as it is typed ("cafe leon" → "cafeleon"). The data layer trims what it sends.
       set: (name, value) => put(name, Array.isArray(value) ? value.join(",") : String(value ?? "")),
       setRange: (name, from, to) =>
         write((next) => {
