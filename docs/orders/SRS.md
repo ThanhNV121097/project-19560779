@@ -193,7 +193,7 @@ Behaviour:
 
 1. `/orders/:id` has a panel "Where it stands" with the order's status badge, the driver's name or "No driver yet", and, for an open order that is late today, "N minutes past its time" (N is the minutes past of BOARD-001.2, the same figure as "+N min" on the board: counted from the order's deliver-by time, or from the day cut-off for an order with no time; an open late order dated earlier than today gets no figure).
 2. An assigned open order has the button "Mark delivered"; a delivered order has "Undo delivered"; an order with no driver shows "Choose a driver above and save first." and no button.
-3. "Mark delivered" does what the driver's button does (ORD-009) for any order that has a driver. "Undo delivered" returns the order to "Assigned", clears its delivery time and its delivered-late mark.
+3. "Mark delivered" does what the driver's button does (ORD-009) for any order that has a driver. The delivering driver recorded is the order's assigned driver, not the manager; the manager's own account is not recorded. "Undo delivered" returns the order to "Assigned", clears its delivery time and its delivered-late mark.
 4. A driver's call to the manager's undo answers 403 for an order that is not theirs.
 
 **Acceptance criteria**
