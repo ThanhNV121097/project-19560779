@@ -530,7 +530,7 @@ Both arrays are bounded by one driver's day, so they are not paged.
 | Field | Type | Nullable | Description |
 |---|---|---|---|
 | `today`, `weekStart` | string | no | business date and the Monday of this week |
-| `orders` | Order[] | no | the **open** orders dated today or earlier, plus the **delivered** orders dated today or delivered today (BOARD-002.1); an order dated tomorrow or later is never in it. Order: late-flag orders first not required — the screen orders them; the server orders by `date`, limit, `code` |
+| `orders` | Order[] | no | the **open** orders dated today or earlier, plus the **delivered** orders dated today or delivered today (BOARD-002.1); an order dated tomorrow or later is never in it. Sorted by `date`, then limit, then `code`; the screen regroups them |
 | `figures.total` | integer | no | `orders.length` |
 | `figures.delivered` / `open` | integer | no | delivered members / open members of `orders` |
 | `figures.assigned` / `noDriver` | integer | no | open with / without a driver |
@@ -683,7 +683,7 @@ Every SRS requirement that reads or writes data maps to at least one endpoint, a
 | Requirement | Endpoint(s) |
 |---|---|
 | AUTH-001 sign-up | §3.2 |
-| AUTH-002 sign-in (4: cookie; 6: demo members can't sign in; 7 demo-mode sample buttons is front-end only, they sign in through §3.3 with sample accounts of the Studio preview) | §3.3, §3.10 (grace line on the page) |
+| AUTH-002 sign-in (the demo-mode sample buttons are Studio-preview only and call no endpoint of their own) | §3.3, §3.10 (grace line on the page) |
 | AUTH-003 session and sign-out | §3.4, §3.5 |
 | AUTH-004 roles in pages and API | §2.2 middleware; §3.5; §3.6, §3.7 |
 | AUTH-005 Team page | §3.6, §3.8, §3.9 |
