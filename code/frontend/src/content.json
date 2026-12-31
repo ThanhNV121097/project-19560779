@@ -297,6 +297,7 @@
       "inWeek": "in the week",
       "lastWeek": "Last week",
       "late": "Late",
+      "loadFailed": "Could not load the report.",
       "name": "Driver",
       "noDriver": "No driver",
       "onTime": "On time",
