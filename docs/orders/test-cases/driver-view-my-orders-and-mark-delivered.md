@@ -288,8 +288,6 @@ Check: interact_page
 Traces: SC-34 (ORD-008 AC-8, privacy rule)
 Check: fetch_url
 
-**Scenario**: The driver undoes their own delivery on the manager's terms is not needed; undo of a stop not theirs from the page is refused — PLACEHOLDER-REMOVED
-
 ## Not checked here
 
 - **Real radio loss on a phone.** The offline case (SC-30) simulates the failed request with an aborted network call; a phone losing signal mid-press cannot be produced on the test machine.
