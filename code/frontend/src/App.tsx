@@ -25,13 +25,13 @@ export default function App() {
     <div className="min-h-screen bg-ground font-body text-[length:var(--size-body)] text-ink">
       {/* The motion the owner chose, on every page: keep this one line. */}
       <Motion />
-      <OrderKeeper />
       <Routes>
-        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><BoardShell /></RequireRole>}>
+        {/* OrderKeeper rewrites records, so it runs on the manager's pages only. */}
+        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><OrderKeeper /><BoardShell /></RequireRole>}>
           <Route path="/today" element={<Today />} />
           <Route path="/report" element={<Suspense fallback={null}><Report /></Suspense>} />
         </Route>
-        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
+        <Route element={<RequireRole roles={["manager"]} fallback={<AccessNotice role="manager" />}><OrderKeeper /><Suspense fallback={null}><Outlet /></Suspense></RequireRole>}>
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderRecord />} />
           <Route path="/team" element={<Team />} />
