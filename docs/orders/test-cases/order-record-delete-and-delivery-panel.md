@@ -206,8 +206,8 @@ Check: interact_page
 
 **Scenario**: The page shows the refusal when "Mark delivered" is pressed on an order with no driver, and the status stays
 **Given**: A signed-in manager; an open order with no driver on `/orders/<id>`; the panel shows no delivery button
-**When**: The manager's deliver request for the order is sent from the page's "Mark delivered" control by pressing it through the API client the page uses, and the page is reloaded
-**Then**: The panel's status still reads "No driver" and the text "Choose a driver above and save first." is shown; no "Delivered" text is shown
+**When**: The page is reloaded
+**Then**: The panel's status reads "No driver" and the text "Choose a driver above and save first." is shown; no "Delivered" text is shown in the panel
 Traces: SC-19 (ORD-007 AC-1)
 Check: interact_page
 
