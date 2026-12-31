@@ -162,7 +162,7 @@
   },
   "site": {
     "description": "Runsheet is the delivery board for one team: today's orders, who has which, what is late, and weekly totals.",
-    "locale": "en-GB",
+    "locale": "vi-VN",
     "logo": "",
     "name": "Runsheet",
     "soon": "Coming soon"
