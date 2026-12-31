@@ -11,6 +11,7 @@ import { Button, Empty, Notice, RowMenu } from "../components/admin";
 import { writeError } from "../components/admin/store";
 import DashboardLayout from "../components/DashboardLayout";
 import DataTable, { type Column } from "../components/DataTable";
+import DeleteOrderDialog from "../components/DeleteOrderDialog";
 import EditOrderDialog from "../components/EditOrderDialog";
 import Logo from "../components/Logo";
 import NewOrderDialog from "../components/NewOrderDialog";
@@ -28,6 +29,7 @@ export default function Orders() {
   const t = useTableQuery({ size: 20, sort: "-date" });
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
+  const [deleting, setDeleting] = useState<Order | null>(null);
   const [note, setNote] = useState("");
   const [problem, setProblem] = useState("");
   const drivers = useCollection<Account>("accounts", { where: { role: "driver" }, pageSize: 100 }).items;
@@ -121,7 +123,12 @@ export default function Orders() {
         href={(r) => `/orders/${r.id}`}
         onExport={() => void download({ page: shown.page, size: t.size })}
         exportLabel={`${words.exportThese} ${shown.items.length}`}
-        actions={(row) => <RowMenu items={[{ label: words.edit, onClick: () => setEditing(row as unknown as Order) }]} />}
+        actions={(row) => (
+          <RowMenu items={[
+            { label: words.edit, onClick: () => setEditing(row as unknown as Order) },
+            { label: words.delete, danger: true, onClick: () => setDeleting(row as unknown as Order) },
+          ]} />
+        )}
         empty={(
           <Empty
             title={t.filtering ? words.noMatch : words.empty}
@@ -134,6 +141,10 @@ export default function Orders() {
       {adding && (
         <NewOrderDialog drivers={drivers} onClose={() => setAdding(false)}
           onSaved={(code) => { setAdding(false); setNote(`${code} ${words.added}`); }} />
+      )}
+      {deleting && (
+        <DeleteOrderDialog key={deleting.id} order={deleting} onClose={() => setDeleting(null)}
+          onDone={() => { setNote(`${deleting.code} ${words.deleted}`); setDeleting(null); }} />
       )}
       {editing && (
         <EditOrderDialog key={editing.id} order={editing} drivers={drivers}
