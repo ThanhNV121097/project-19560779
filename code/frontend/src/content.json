@@ -117,6 +117,21 @@
       "open": "Open menu"
     }
   },
+  "newOrder": {
+    "address": "Address",
+    "cancel": "Cancel",
+    "customer": "Customer",
+    "date": "Delivery date",
+    "driver": "Driver",
+    "dueBy": "Deliver by",
+    "dueHint": "Leave empty for any time that day",
+    "items": "What is in it",
+    "noDriver": "No driver yet",
+    "notes": "Note for the driver",
+    "required": "This is needed",
+    "save": "Add order",
+    "title": "New order"
+  },
   "notFound": {
     "home": "Back to the home page",
     "lede": "The address may be mistyped, or the page has moved. Everything else is where it was.",
@@ -204,6 +219,43 @@
       "submit": "Create account",
       "taken": "That email already has an account.",
       "title": "Create account"
+    },
+    "today": {
+      "added": "added to the board",
+      "allGiven": "Nothing is waiting for a driver.",
+      "allGivenTitle": "Every order has a driver",
+      "allOrders": "All orders",
+      "anyTime": "Any time today",
+      "assignNow": "Assign now",
+      "assignTitle": "Give the waiting orders a driver",
+      "card": {
+        "by": "by",
+        "clear": "No open stops",
+        "delivered": "delivered",
+        "late": "late",
+        "next": "Next:",
+        "open": "open"
+      },
+      "chart": "Delivered and late, last working days",
+      "description": "Today's orders, who has each one and what is late.",
+      "done": "Delivered today",
+      "driverFor": "Driver for order",
+      "due": "Due",
+      "giveTo": "Give to…",
+      "given": "is now with",
+      "heading": "Today",
+      "lateEmpty": "Nothing is running late.",
+      "lateTitle": "Late now",
+      "newOrder": "New order",
+      "onTime": "On time this week",
+      "openShort": "open",
+      "search": "Search orders",
+      "stillOpen": "still to deliver",
+      "title": "Today",
+      "total": "Orders today",
+      "waitingTitle": "Waiting for a driver",
+      "week": "This week",
+      "who": "Who has what"
     }
   },
   "site": {
