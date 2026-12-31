@@ -50,13 +50,14 @@ export default function Today() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 data-testid="today-title" className="text-[length:var(--size-h2)] leading-tight"><T k="pages.today.heading" /></h1>
+          <h1 data-testid="today-title" className="text-[length:var(--size-h1)] leading-tight"><T k="pages.today.heading" /></h1>
           <p className="text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <form role="search" onSubmit={find} className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 focus-within:border-accent sm:w-64 sm:flex-none">
-            <Icon name="search" size={15} className="text-ink-soft" />
-            <input aria-label={words.search} placeholder={words.search} maxLength={60} value={search} onChange={(e) => setSearch(e.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <form role="search" onSubmit={find} className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+            <Icon name="search" size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft" />
+            <input aria-label={words.search} placeholder={words.search} maxLength={60} value={search} onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-full border border-field bg-surface py-2.5 pl-10 pr-4 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft" />
           </form>
           <button type="button" data-testid="new-order" data-magnetic="" onClick={() => setAdding(true)}
             className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink shadow-card">
