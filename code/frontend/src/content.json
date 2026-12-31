@@ -154,6 +154,7 @@
         "Weekly totals you can export"
       ],
       "preview": {
+        "alt": "A picture of the manager's board: late, delivered and waiting orders, a line chart and a gauge",
         "chart": "Deliveries",
         "onTime": "On time this week",
         "promo": "Give the waiting orders a driver",
