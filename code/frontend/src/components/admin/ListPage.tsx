@@ -99,7 +99,7 @@ export default function ListPage({
     <DashboardLayout title={title} nav={nav} brand={brand} actions={<>{actions}{addButton}</>}>
       {children}
       <Failed text={failed} onClose={() => setFailed("")} />
-      <Failed text={error?.message ?? ""} />
+      <ListError error={error} />
       {(search || filters.length > 0) && (
         <TableFilters onClear={t.filtering ? t.clear : undefined}>
           {search && <SearchBox value={t.q} onChange={t.setQ} placeholder={searchPlaceholder} />}
@@ -220,6 +220,11 @@ function RecordDialog({ collection, specs, record, heading, onClose }: {
         onChange={(key, v) => setValues((cur) => ({ ...cur, [key]: v }))} />
     </FormDialog>
   );
+}
+
+/** The list's own request failed: said above the table, which shows no rows. */
+function ListError({ error }: { error: Error | null }) {
+  return error ? <Notice tone="alert">{error.message}</Notice> : null;
 }
 
 /** A write that did not reach where the records are kept, said where it was tried. */
