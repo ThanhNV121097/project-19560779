@@ -64,7 +64,8 @@ export default function BoardPreview() {
               line={<>{today.waiting} <T k={today.waiting === 1 ? "pages.home.preview.promoOne" : "pages.home.preview.promoMany"} /></>} />
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10.5rem]">
-            <div className={`${card} hidden sm:block`} />
+            {/* Room for the gauge card, which lies over the board's lower left. */}
+            <div className="hidden sm:block" />
             <div className={`${card} flex items-center justify-between gap-2`}>
               <div>
                 <T k="pages.home.preview.total" as="p" className="text-[length:0.6875rem] text-ink-soft" />
