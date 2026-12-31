@@ -390,6 +390,7 @@
       "newOrder": "New order",
       "onTime": "On time this week",
       "openShort": "open",
+      "refused": "could not be given to that driver. It is still waiting.",
       "search": "Search orders",
       "stillOpen": "still to deliver",
       "title": "Today",
