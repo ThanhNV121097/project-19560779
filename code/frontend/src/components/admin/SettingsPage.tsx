@@ -29,6 +29,14 @@ import { Button, Notice, Panel } from "./index";
 import { Form } from "./Form";
 import { missing, type FieldSpec } from "./fields";
 
+/** The field messages of a refused save: a 422's `details`, by field. */
+function refusedFields(e: unknown): Record<string, string> {
+  const details = (e as { details?: { field?: string; message?: string }[] } | null)?.details ?? [];
+  const out: Record<string, string> = {};
+  for (const d of details) if (d.field && d.message) out[d.field] = d.message;
+  return out;
+}
+
 export default function SettingsPage({ title, nav, brand, groups, values, onSave, children }: {
   title: string;
   nav: readonly NavGroup[];
@@ -36,24 +44,37 @@ export default function SettingsPage({ title, nav, brand, groups, values, onSave
   groups: readonly { title?: string; description?: string; fields: readonly FieldSpec[] }[];
   /** What the fields start as. */
   values?: Record<string, unknown>;
-  /** Where a real save goes. Without it the values stay on the screen. */
-  onSave?: (values: Record<string, unknown>) => void;
+  /**
+   * Where a real save goes. Without it the values stay on the screen. A promise is waited for:
+   * "Saved." shows once it resolves, and a rejection's `details` (`{ field, message }`) land under
+   * their fields, any other rejection in a notice.
+   */
+  onSave?: (values: Record<string, unknown>) => void | Promise<unknown>;
   children?: React.ReactNode;
 }) {
   const [current, setCurrent] = useState<Record<string, unknown>>(values ?? {});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [failure, setFailure] = useState("");
   const all = groups.flatMap((g) => g.fields);
 
-  function save() {
+  async function save() {
     const bad = missing(all, current);
     setErrors(bad);
+    setFailure("");
     if (Object.keys(bad).length > 0) {
       setSaved(false);
       return;
     }
-    onSave?.(current);
-    setSaved(true);
+    try {
+      await onSave?.(current);
+      setSaved(true);
+    } catch (e) {
+      setSaved(false);
+      const refused = refusedFields(e);
+      setErrors(refused);
+      if (Object.keys(refused).length === 0) setFailure(e instanceof Error ? e.message : "Nothing was saved.");
+    }
   }
 
   return (
@@ -61,9 +82,10 @@ export default function SettingsPage({ title, nav, brand, groups, values, onSave
       title={title}
       nav={nav}
       brand={brand}
-      actions={<Button kind="primary" icon="check" onClick={save}>Save changes</Button>}
+      actions={<Button kind="primary" icon="check" onClick={() => void save()}>Save changes</Button>}
     >
       {saved && <Notice tone="done" onClose={() => setSaved(false)}>Saved.</Notice>}
+      {failure && <Notice tone="alert" onClose={() => setFailure("")}>{failure}</Notice>}
       {groups.map((g, i) => (
         <Panel key={g.title ?? `group-${i}`} title={g.title} description={g.description} className="max-w-3xl">
           <Form
