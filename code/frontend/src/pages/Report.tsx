@@ -71,7 +71,7 @@ export default function Report() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <T k="pages.report.heading" as="h1" className="text-[length:var(--size-h2)] leading-tight" />
+          <T k="pages.report.heading" as="h1" className="text-[length:var(--size-h1)] leading-tight" />
           <p className="text-sm text-ink-soft">{formatDate(start, "medium")} {words.to} {formatDate(addDays(start, 6), "medium")}</p>
         </div>
         <div className="flex gap-1 rounded-full border border-line bg-surface p-1">
