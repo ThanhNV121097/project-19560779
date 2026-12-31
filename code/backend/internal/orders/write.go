@@ -8,8 +8,8 @@ import (
 	"mime"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
@@ -117,7 +117,7 @@ func required(field, label string, max int, raw json.RawMessage) (string, *apiki
 		d := detail(field, "REQUIRED", label+" is needed.")
 		return "", &d
 	case utf8.RuneCountInString(s) > max:
-		d := detail(field, "TOO_LONG", label+" is at most "+itoa(max)+" characters.")
+		d := detail(field, "TOO_LONG", label+" is at most "+strconv.Itoa(max)+" characters.")
 		return "", &d
 	}
 	return s, nil
@@ -136,7 +136,7 @@ func optionalText(field, label string, max int, raw json.RawMessage) (string, *a
 		d := detail(field, "INVALID_FORMAT", label+" holds a character that cannot be saved.")
 		return "", &d
 	case utf8.RuneCountInString(s) > max:
-		d := detail(field, "TOO_LONG", label+" is at most "+itoa(max)+" characters.")
+		d := detail(field, "TOO_LONG", label+" is at most "+strconv.Itoa(max)+" characters.")
 		return "", &d
 	}
 	return s, nil
@@ -426,5 +426,3 @@ func (s *Service) change(ctx context.Context, id string, raw map[string]json.Raw
 	}
 	return o, tx.Commit(ctx)
 }
-
-var _ = time.Second
