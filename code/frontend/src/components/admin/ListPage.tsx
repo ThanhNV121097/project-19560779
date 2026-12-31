@@ -54,7 +54,7 @@ export interface ListFilter {
 
 export default function ListPage({
   collection, title, nav, brand, columns, fields, filters = [], search = true,
-  searchPlaceholder, rowHref, add = true, remove = true, caption, actions, children,
+  searchPlaceholder, rowHref, add = true, remove = true, removeDialog, caption, actions, children,
 }: {
   /** The collection this screen lists, as src/data/schema.json names it. */
   collection: string;
@@ -73,6 +73,8 @@ export default function ListPage({
   /** False where records are not created here — an orders list. */
   add?: boolean;
   remove?: boolean;
+  /** Asks the Delete question itself where deleting has rules of its own; calls onDone once the record is gone. */
+  removeDialog?: (p: { row: Row; onClose: () => void; onDone: () => void }) => React.ReactNode;
   caption?: string;
   /** Beside Add in the top bar: Export, Import, whatever this list has. */
   actions?: React.ReactNode;
@@ -153,12 +155,16 @@ export default function ListPage({
       <RecordDialog key={editing?.id ?? "closed"} collection={collection} specs={specs} record={editing}
         heading={title} onClose={() => setEditing(null)} />
 
-      <Confirm
-        open={confirming !== null}
-        onClose={() => setConfirming(null)}
-        onConfirm={() => { if (confirming) void deleteRow(collection, confirming.id).catch((e: unknown) => setFailed(writeError(e))); }}
-        title={confirming ? `Delete ${titleOf(confirming)}?` : ""}
-      />
+      {removeDialog
+        ? confirming && removeDialog({ row: confirming, onClose: () => setConfirming(null), onDone: () => setConfirming(null) })
+        : (
+          <Confirm
+            open={confirming !== null}
+            onClose={() => setConfirming(null)}
+            onConfirm={() => { if (confirming) void deleteRow(collection, confirming.id).catch((e: unknown) => setFailed(writeError(e))); }}
+            title={confirming ? `Delete ${titleOf(confirming)}?` : ""}
+          />
+        )}
     </DashboardLayout>
   );
 }
