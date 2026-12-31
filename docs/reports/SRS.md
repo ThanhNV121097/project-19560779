@@ -47,7 +47,7 @@ Behaviour:
    - the by-driver table: one row per driver account with total, delivered, late and on-time %, including drivers with nothing that week (zeros);
    - one more row for the orders with no driver (total, late, delivered 0).
 2. "Late" is the same figure as on the Today board: open orders that are late now plus orders delivered late (BOARD-001). It is never recomputed differently here.
-3. An order belongs to the week of its delivery date (the order's date field), not of the day it was delivered.
+3. The key is the **order date**: an order belongs to the week and to the day of its `date` field, not of the day it was delivered. This is the same key the Today board uses for its line chart, bar chart and "On time this week" gauge (BOARD-002.7); only the Today board's "delivered today" figures use the delivery day. The per-day series counts, for each order date, that date's orders that are delivered and that date's orders that are late. Weeks, "today" and days are cut in the business time zone (BOARD-001.1).
 4. The counts are made by the database over every order of the week. A week with 150 orders returns 150, not the first page of 100.
 5. A week with no orders returns zeros, no rate, an empty series and a row of zeros for each driver. It is a normal answer, not an error.
 6. 401 with no session, 403 for a driver; a week value other than `this` or `last` answers 422 naming `week`.
