@@ -45,7 +45,7 @@ Behaviour:
 3. An order with no deliver-by time is late when it is not delivered and now is later than its limit, the `dayCutoff`, on its delivery date.
 4. Any order not delivered whose delivery date is before today is late.
 5. An order whose delivery date is after today is never late.
-6. A delivered order is never counted as late now. It is recorded as **delivered late** when its delivery time was later than the limit of rules 2 or 3 on its delivery date (or its delivery date was before the day it was delivered), and keeps that record; changing the rule later does not rewrite old deliveries.
+6. A delivered order is never counted as late now. It is recorded as **delivered late** when its delivery time was later than its limit (rules 2 and 3) on its delivery date (or its delivery date was before the day it was delivered), and keeps that record; changing the rule later does not rewrite old deliveries.
 7. Every order the server returns (the orders list, one order, the today view, the driver's list) carries the flag: open orders `overdue` or `ok`; delivered orders `overdue` only if delivered late. The Orders table shows it (ORD-001).
 8. For an open late order of today, the server also gives how many minutes it is past its limit (its deliver-by time when it has one, otherwise the cut-off), shown as "+N min" on the tag.
 9. Changing the grace minutes or the cut-off changes which orders are shown late on the next read, with no delay and no job to run.
