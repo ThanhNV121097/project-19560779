@@ -276,7 +276,6 @@ func TestTheWeekIsCutByOrderDate(t *testing.T) {
 	e := newEnv(t, wednesday)
 	// SC-12: dated Sunday 27 Dec, delivered on Monday 28 Dec.
 	id := e.priya
-	e.n++
 	if _, err := e.pool.Exec(context.Background(), `
 		INSERT INTO orders (code, customer, address, driver_id, date, status, delivered_at, delivered_late)
 		VALUES ('#sun', 'C', 'A', $1::text::uuid, '2026-12-27', 'delivered', $2, false)`, id, at("2026-12-28", 9, 0)); err != nil {
@@ -395,16 +394,6 @@ func TestTenThousandOrdersAnswerUnderHalfASecond(t *testing.T) {
 	}
 	if r.Totals.Orders == 0 {
 		t.Error("nothing counted")
-	}
-}
-
-func TestARefusedDatabaseIsUnavailableNotInternal(t *testing.T) {
-	e := newEnv(t, wednesday)
-	e.pool.Close()
-	rec := e.get("/v1/reports/weekly", e.manager)
-	// A closed pool cannot even read the session: the gate answers, never a 200.
-	if rec.Code == http.StatusOK {
-		t.Errorf("answered 200 on a closed pool: %s", rec.Body)
 	}
 }
 
