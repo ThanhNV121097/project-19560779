@@ -8,7 +8,6 @@ import { signOut, useSession } from "../lib/session";
 import { usePageMeta } from "../seo";
 import Avatar from "../components/Avatar";
 import DeepCard from "../components/DeepCard";
-import Donut from "../components/Donut";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import NoticeChip from "../components/NoticeChip";
@@ -61,20 +60,17 @@ export default function MyOrders() {
             <p className="mt-3 text-sm text-ink-soft">{formatDate(now.day, "long")}</p>
           </div>
           {mine.length > 0 && (
-            <>
-              <div className="order-last w-full lg:order-none lg:w-auto lg:flex-1">
-                <p className="font-display text-2xl font-semibold leading-none tabular-nums">{left} <span className="text-base font-normal text-ink-soft"><T k={left === 1 ? "pages.mine.stopLeft" : "pages.mine.stopsLeft"} /></span></p>
-                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
-                  <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${share}%` }} />
-                </div>
+            <div className="w-full lg:w-auto lg:flex-1">
+              <p className="font-display text-2xl font-semibold leading-none tabular-nums">{left} <span className="text-base font-normal text-ink-soft"><T k={left === 1 ? "pages.mine.stopLeft" : "pages.mine.stopsLeft"} /></span></p>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-accent-soft" aria-hidden="true">
+                <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${share}%` }} />
               </div>
-              <Donut done={done.length} total={mine.length} className="ml-auto size-20 lg:size-28" />
-            </>
+            </div>
           )}
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k="chips.late.line" /></>} />
+          <NoticeChip tone="sun" icon="alert" title={<T k="chips.late.title" />} line={<><span className="tabular-nums">{late}</span> <T k={late === 1 ? "chips.late.lineOne" : "chips.late.line"} /></>} />
           <NoticeChip tone="mint" icon="done" title={<T k="chips.delivered.title" />} line={<><span data-testid="done-count" className="tabular-nums">{done.length}</span> <T k="chips.delivered.line" /></>} />
         </div>
 
@@ -82,7 +78,7 @@ export default function MyOrders() {
           <div className="flex flex-col gap-4">
             {next ? (
               <DeepCard title={<><span className="tabular-nums">{next.code}</span> · {by(next)}</>}>
-                <p className="mt-4 line-clamp-2 break-words font-display text-2xl font-semibold leading-tight">{next.customer}</p>
+                <p className="mt-4 break-words font-display text-2xl font-semibold leading-tight">{next.customer}</p>
                 <p className="mt-2 flex items-start gap-2 text-deep-ink/85">
                   <Icon name="address" size={17} className="mt-0.5" />
                   <span className="min-w-0 break-words">{next.address}</span>
@@ -93,7 +89,7 @@ export default function MyOrders() {
                     <span className="min-w-0 break-words">{next.items}</span>
                   </p>
                 )}
-                {next.notes && <p className="mt-3 line-clamp-4 break-words rounded-sm bg-deep-ink/10 px-3 py-2 text-sm">{next.notes}</p>}
+                {next.notes && <p className="mt-3 break-words rounded-sm bg-deep-ink/10 px-3 py-2 text-sm">{next.notes}</p>}
                 <div className="mt-3"><StatusTag order={next} rules={rules} now={now} /></div>
                 <button type="button" data-testid="deliver-next" data-magnetic="" onClick={() => mark(next)}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-surface px-6 py-3.5 text-base font-semibold text-deep">
@@ -114,8 +110,8 @@ export default function MyOrders() {
                   {later.map((o) => (
                     <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
                       <div className="min-w-0 flex-1 basis-48">
-                        <p className="line-clamp-2 break-words text-sm font-semibold"><span className="tabular-nums">{o.code}</span> · {o.customer}</p>
-                        <p className={`line-clamp-2 break-words ${small}`}>{o.address}</p>
+                        <p className="break-words text-sm font-semibold"><span className="tabular-nums">{o.code}</span> · {o.customer}</p>
+                        <p className={`break-words ${small}`}>{o.address}</p>
                         <p className={`tabular-nums ${small}`}>{by(o)}</p>
                       </div>
                       <button type="button" onClick={() => mark(o)} aria-label={`${words.mark} ${o.code}`} className={quiet}>
@@ -134,8 +130,8 @@ export default function MyOrders() {
                   {done.map((o) => (
                     <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
                       <div className="min-w-0 flex-1 basis-40">
-                        <p className="line-clamp-2 break-words text-sm font-medium"><span className="tabular-nums">{o.code}</span> · {o.customer}</p>
-                        <p className={`line-clamp-1 break-words ${small}`}>{o.address}</p>
+                        <p className="break-words text-sm font-medium"><span className="tabular-nums">{o.code}</span> · {o.customer}</p>
+                        <p className={`break-words ${small}`}>{o.address}</p>
                       </div>
                       <StatusTag order={o} rules={rules} now={now} />
                       <button type="button" onClick={() => void saveOrder(undoDeliver(o, rules, now))} aria-label={`${words.undo} ${o.code}`} className={quiet}>
