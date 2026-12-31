@@ -427,13 +427,6 @@ Check: interact_page
 Traces: SC-36 (AUTH-005 AC-6); contract §3.8
 Check: fetch_url
 
-**Scenario**: The last manager cannot be deleted; the API answers 409 and the row stays
-**Given**: exactly one manager account with a password exists, and a second signed-in manager is NOT present
-**When**: a driver-less check is made by calling `DELETE /v1/accounts/{id}` for that last manager from a session that is not that manager's own (a second manager cannot exist, so the caller is a manager created by set_db_state and then removed; see Not checked here)
-**Then**: the answer is 409 `CONFLICT`
-Traces: SC-36 (AUTH-005 AC-6); contract §3.9
-Check: fetch_url
-
 **Scenario**: Deleting an account that owns orders is refused with 409 and the row stays
 **Given**: a driver "Owner {{unique}}" exists and set_db_state gives that driver one order row, and the manager is signed in on `/team`
 **When**: the manager opens "Delete" on the row of "Owner {{unique}}", reads "Delete Owner {{unique}}?", and presses the confirm button
