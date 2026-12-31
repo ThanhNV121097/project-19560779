@@ -57,7 +57,7 @@ export interface Column<T> {
 export default function DataTable<T>({
   columns, rows, rowKey, total, page, pages, size, sort, onSort, onPage, onSize,
   loading = false, empty, href, actions, sizes = [20, 50, 100], caption,
-  export: exportable = true, exportName, onExport,
+  export: exportable = true, exportName, onExport, exportLabel,
 }: {
   columns: readonly Column<T>[];
   rows: readonly T[];
@@ -86,6 +86,8 @@ export default function DataTable<T>({
   /** Replaces the built-in export where the page can fetch every row, not
       only the page on screen. */
   onExport?: () => void;
+  /** The export button's words when `onExport` replaces the built-in one. */
+  exportLabel?: string;
 }) {
   const from = total === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(page * size, total);
@@ -178,7 +180,7 @@ export default function DataTable<T>({
             <Button variant="outline" size="sm"
               onClick={() => (onExport ? onExport() : downloadCsv(columns, rows, exportName ?? caption ?? "records"))}>
               <Icon name="download" size={16} />
-              {onExport ? "Export" : `Export these ${rows.length}`}
+              {onExport ? exportLabel ?? "Export" : `Export these ${rows.length}`}
             </Button>
           )}
           <nav aria-label="Pages" className="flex items-center gap-1">
