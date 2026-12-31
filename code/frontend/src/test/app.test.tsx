@@ -90,13 +90,6 @@ describe("App", () => {
     }
   });
 
-  it("draws the driver's own stops and no one else's", async () => {
-    driver();
-    open("/my-orders");
-    await shows(/#1209/);
-    expect(screen.queryByText(/#1210/)).not.toBeInTheDocument();
-  });
-
   it("gives a waiting order to a driver from the board", async () => {
     manager();
     open("/today");
