@@ -21,8 +21,7 @@ export default function OrderRecord() {
   useRecordMeta(item ? { name: item.code, fact: item.customer } : null);
   const words = useContent<Record<string, string>>("pages.order");
   const nav = useAdminNav();
-  const { accounts, rules, now } = useBoard();
-  const driver = accounts.find((a) => a.id === item?.driverId)?.name;
+  const { accounts } = useBoard();
   const [deleting, setDeleting] = useState(false);
   const drivers = accounts.filter((a) => a.role === "driver");
 
@@ -33,7 +32,7 @@ export default function OrderRecord() {
         <>
           {/* Keyed on the order, so another order's page starts from ITS values and not what was typed here. */}
           <OrderEditor key={item.id} item={item} drivers={drivers} onDelete={() => setDeleting(true)} />
-          <OrderStatePanel order={item} driverName={driver} rules={rules} now={now} />
+          <OrderStatePanel order={item} />
           {deleting && (
             <DeleteOrderDialog row={item as unknown as Row} onClose={() => setDeleting(false)}
               onDone={() => navigate("/orders")} />
