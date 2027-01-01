@@ -170,6 +170,11 @@ function bump(name: string) {
   listeners.forEach((l) => l());
 }
 
+/** Every mounted hook on `name` reads again: for a change the server made that no save or delete here reports (deliver, undo). */
+export function refetch(name: string): void {
+  bump(name);
+}
+
 /*
  * WRITES: POST /v1/<name> to add, PUT /v1/<name>/<id> to change, DELETE
  * /v1/<name>/<id>. Each sends the session cookie and throws an Error whose
