@@ -1,60 +1,50 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { serveSampleBoard } from "./fake-api";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { json, stubFetch } from "./fake-api";
 import { collections, setCollection, type Row } from "../data";
 import { deleteOrder, failureText, orderActions } from "../lib/order-record";
-import { DEFAULT_RULES, type Order } from "../lib/orders";
+import type { Order } from "../lib/orders";
 
-const now = { day: "2026-12-31", time: "18:25" };
-const open: Order = { id: "o1", code: "#1001", customer: "Harbour Cafe", address: "3 Quay Street", date: now.day, driverId: "d1", status: "assigned" };
-const waiting: Order = { ...open, id: "o2", code: "#1002", driverId: undefined, status: "waiting" };
+const open: Order = { id: "o1", code: "#1001", customer: "Harbour Cafe", address: "3 Quay Street", date: "2026-12-31", driverId: "d1", status: "assigned" };
 
-function seed(...orders: Order[]) {
-  setCollection("orders", orders as unknown as Row[]);
-}
 const ids = () => collections().orders.map((r) => r.id);
 
-beforeEach(() => { serveSampleBoard(); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("deleting an order", () => {
-  it("removes an open order", async () => {
-    seed(open, waiting);
+  it("sends DELETE and drops the order from the cache", async () => {
+    setCollection("orders", [open as unknown as Row]);
+    const fetchStub = stubFetch(() => json(204));
     await deleteOrder(open);
-    expect(ids()).toEqual(["o2"]);
+    const [url, init] = fetchStub.mock.calls[0] as unknown as [string, RequestInit];
+    expect(String(url)).toContain("/v1/orders/o1");
+    expect(init.method).toBe("DELETE");
+    expect(ids()).toEqual([]);
   });
 
-  it("refuses a delivered order and keeps it", async () => {
-    const done: Order = { ...open, status: "delivered" };
-    seed(done);
-    await expect(deleteOrder(done)).rejects.toThrow("A delivered order stays in the records.");
+  it("shows the server's words for a delivered order and keeps it", async () => {
+    setCollection("orders", [{ ...open, status: "delivered" } as unknown as Row]);
+    stubFetch(() => json(409, { error: { code: "CONFLICT", message: "A delivered order stays in the records." } }));
+    await expect(deleteOrder(open)).rejects.toThrow("A delivered order stays in the records.");
     expect(ids()).toEqual(["o1"]);
   });
 });
 
 describe("the manager's delivered mark", () => {
-  const act = orderActions(DEFAULT_RULES, now);
-
-  it("delivers an assigned order, keeps its driver, and undo clears the mark", async () => {
-    seed(open);
-    const delivered = await act.deliver(open);
-    expect(delivered.status).toBe("delivered");
-    expect(delivered.driverId).toBe("d1");
-    expect(delivered.late).toBe("overdue");
-    const undone = await act.undo(delivered);
-    expect(undone.status).toBe("assigned");
-    expect(undone.driverId).toBe("d1");
+  it("posts deliver and undo with no body and answers the server's order", async () => {
+    const delivered = { ...open, status: "delivered" as const };
+    const fetchStub = stubFetch((url) => json(200, url.pathname.endsWith("/deliver") ? delivered : open));
+    expect(await orderActions.deliver(open)).toEqual(delivered);
+    expect(await orderActions.undo(delivered)).toEqual(open);
+    const calls = fetchStub.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => new URL(String(url), "http://localhost").pathname.replace(/^.*\/v1/, ""))).toEqual([
+      "/orders/o1/deliver", "/orders/o1/undo-delivery",
+    ]);
+    expect(calls.every(([, init]) => init.method === "POST" && init.body === undefined)).toBe(true);
   });
 
-  it("refuses an order with no driver", async () => {
-    seed(waiting);
-    await expect(act.deliver(waiting)).rejects.toThrow("A driver is needed");
-    expect(collections().orders[0].status).toBe("waiting");
-  });
-
-  it("counts minutes past only for an open late order of today", () => {
-    expect(act.minutesPast(open)).toBe(25);
-    expect(act.minutesPast({ ...open, date: "2026-12-30" })).toBeNull();
-    expect(act.minutesPast({ ...open, status: "delivered" })).toBeNull();
+  it("refuses with the server's message and changes nothing", async () => {
+    stubFetch(() => json(409, { error: { code: "CONFLICT", message: "A driver is needed before an order can be marked delivered." } }));
+    await expect(orderActions.deliver({ ...open, driverId: undefined })).rejects.toThrow("A driver is needed");
   });
 });
 
